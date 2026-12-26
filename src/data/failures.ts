@@ -9,7 +9,7 @@ export const FAILURE_CASE_STUDIES: FailureCaseStudy[] = [
     whatHappened:
       'Air Canada’s website chatbot advised a grieving passenger that he could purchase a full-price ticket and apply retroactively for a bereavement discount within 90 days—contradicting the airline’s actual written tariff policy.',
     rootCause:
-      'The chatbot lacked a deterministic source-of-truth boundary and had no policy guard preventing it from inventing binding fare/refund commitments.',
+      'Our reading: the chatbot lacked a deterministic source-of-truth boundary and had no policy guard preventing it from inventing binding fare/refund commitments.',
     outcome:
       'The British Columbia Civil Resolution Tribunal rejected Air Canada’s argument that the chatbot was a separate legal entity and ordered the airline to pay CA$812.02 total in damages, interest, and fees.',
     keyTakeaways: [
@@ -102,7 +102,7 @@ export const FAILURE_QUIZ: FailureQuizQuestion[] = [
     ],
     correctIndex: 0,
     explanation:
-      'Deflection without 48-hour re-contact and split CSAT masks unresolved issues—the exact lesson from Klarna’s 2025 pivot.',
+      'Deflection without 48-hour re-contact and split CSAT can hide unresolved issues, the risk to watch for after Klarna’s 2025 pivot.',
   },
   {
     id: 'quiz-3',

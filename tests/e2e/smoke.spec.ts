@@ -426,4 +426,14 @@ test.describe('Roadmap to FDE E2E Validation Suite', () => {
     await page.getByRole('button', { name: /Progress:/ }).click();
     await expect(page.getByRole('button', { name: 'Confirm Reset' })).toHaveCount(0);
   });
+
+  test('TC-20: Copy says so when the browser refuses to copy', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } });
+      document.execCommand = () => false;
+    });
+    await page.goto('./#/templates');
+    await page.getByRole('button', { name: /^Copy/ }).first().click();
+    await expect(page.getByRole('button', { name: 'Copy failed' })).toBeVisible();
+  });
 });
