@@ -6,6 +6,7 @@ const reasons = DECISION_STEPS.flatMap((s) => (s.exit ? [s.exit.reason] : []));
 
 test('VIS-01: every escalation the code can give is in the diagram, in the order it is checked', () => {
   expect(reasons).toEqual(['sensitive topic', 'no permitted source', 'source out of date']);
+  expect(DECISION_STEPS.map((s) => s.exit?.when)).toEqual(['Yes', undefined, 'No', 'No']);
   for (const c of CASES) {
     const outcome = handle(c.question, c.account, EVAL_DATE);
     if (outcome.action === 'escalate') expect(reasons).toContain(outcome.reason);
@@ -38,6 +39,7 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript((t) => localStorage.setItem('fde_map_state_v1', JSON.stringify({ version: 1, theme: t, stackLens: 'vendor-neutral', completedProofIds: [], completedLabIds: [], diagnosticScores: null })), theme);
     for (const path of ['./', './roadmap/', './example/']) {
       await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       for (const width of [320, 375, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} ${width}`).toBeLessThanOrEqual(0);
@@ -45,17 +47,18 @@ for (const theme of ['light', 'dark']) {
         expect(clipped, `${path} ${width} clipped`).toBe(0);
       }
       // Arrows and icons need 3:1 against the page.
-      const ratio = await page.locator('figure svg').first().evaluate((svg) => {
+      const ratios = await page.locator('figure svg').evaluateAll((svgs) => svgs.map((svg) => {
         const lum = (css: string) => (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
         const [a, b] = [lum(getComputedStyle(svg).color), lum(getComputedStyle(document.documentElement).backgroundColor)].sort((x, y) => y - x);
         return (a + 0.05) / (b + 0.05);
-      });
-      expect(ratio).toBeGreaterThanOrEqual(3);
+      }));
+      expect(Math.min(...ratios), path).toBeGreaterThanOrEqual(3);
     }
     await page.goto('./');
     await page.locator('[data-stage-id="hear"]').focus();
     await page.keyboard.press('Tab');
     await expect(page.locator('[data-stage-id="prototype"]')).toBeFocused();
+    await expect(page.locator('[data-stage-id="prototype"]')).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/roadmap\/prototype\/$/);
   });

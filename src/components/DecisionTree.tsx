@@ -6,7 +6,7 @@ export function DecisionTree() {
     <figure aria-labelledby="tree-title" className="card space-y-3">
       <figcaption>
         <h3 id="tree-title">How a question is handled</h3>
-        <p className="muted text-sm">Illustrative keyword-based sample; no AI model. When in doubt, a person takes over.</p>
+        <p className="muted text-sm">Illustrative keyword-based sample; no AI model. If a check stops it, a person takes over.</p>
       </figcaption>
       <ol className="space-y-1">
         {DECISION_STEPS.map((step) => (
