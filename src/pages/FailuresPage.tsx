@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useItemFocus } from '../hooks/useItemFocus';
 import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
 import {
   AIR_CANADA_DISCOVERY_QUESTIONS,
@@ -6,9 +7,10 @@ import {
   FAILURE_QUIZ,
   KLARNA_MONDAY_METRICS,
 } from '../data/failures';
-import { Badge, Card } from '../components/ui/Primitives';
+import { Badge, Card, SourceLinks } from '../components/ui/Primitives';
 
 export function FailuresPage() {
+  useItemFocus();
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
   return (
@@ -25,7 +27,8 @@ export function FailuresPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {FAILURE_CASE_STUDIES.map((cs) => (
-          <Card key={cs.id} className="flex flex-col justify-between space-y-4">
+          <div key={cs.id} data-item-id={`cs-${cs.id}`} tabIndex={-1} className="flex flex-col rounded-xl">
+          <Card className="flex flex-1 flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge tone="warn">{cs.dateLabel}</Badge>
@@ -47,7 +50,7 @@ export function FailuresPage() {
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5">
                 <div className="font-mono text-xs uppercase text-[var(--accent)]">FDE Takeaways</div>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[var(--text-primary)]">
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-[var(--text-primary)]">
                   {cs.keyTakeaways.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -55,10 +58,12 @@ export function FailuresPage() {
               </div>
             </div>
 
-            <div className="border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
-              Source: {cs.citation}
+            <div className="border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
+              <p className="mb-1">Source: {cs.citation}</p>
+              <SourceLinks links={cs.links} />
             </div>
           </Card>
+          </div>
         ))}
       </div>
 
@@ -101,7 +106,7 @@ export function FailuresPage() {
                   <span className="text-sm font-semibold text-[var(--text-primary)]">{m.metric}</span>
                   <Badge tone="info">{m.target}</Badge>
                 </div>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">{m.whyItMatters}</p>
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">{m.whyItMatters}</p>
               </div>
             ))}
           </div>
@@ -154,7 +159,7 @@ export function FailuresPage() {
                   })}
                 </div>
                 {answered && (
-                  <p className="text-xs text-[var(--status-info)]">
+                  <p className="text-sm text-[var(--status-info)]">
                     <strong>Explanation:</strong> {q.explanation}
                   </p>
                 )}

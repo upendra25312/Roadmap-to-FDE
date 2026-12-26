@@ -6,46 +6,71 @@ import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { Badge } from '../ui/Primitives';
 
 interface DiagnosticModalProps {
-  isOpen: boolean;
   savedScores: Record<StageId, number> | null;
   onClose: () => void;
   onSave: (scores: Record<StageId, number>) => void;
   onOpenStage: (stageId: StageId) => void;
 }
 
-const QUESTIONS: { stageId: StageId; prompt: string }[] = [
-  { stageId: 'hear', prompt: 'I can run sponsor + operator discovery and lock a 1-page outcome spec with 20 acceptance cases.' },
-  { stageId: 'prototype', prompt: 'I can build a working slice on messy client data in days and compute cost-per-task.' },
-  { stageId: 'build', prompt: 'I can wire index-time ACLs, typed MCP tools with HITL gates, and CI-blocking unhappy-path tests.' },
-  { stageId: 'ship', prompt: 'I can prove quality with golden-set evals, OWASP 2026 red-teaming, and CI release gates.' },
-  { stageId: 'run', prompt: 'I can run live business dashboards, write post-incident eval notes, and hand over to client ops.' },
-];
+const QUESTIONS: Record<StageId, string[]> = {
+  hear: [
+    'Have you written a one-page outcome spec that a client sponsor signed off?',
+    'Have you turned operator interviews into 20 acceptance cases?',
+  ],
+  prototype: [
+    'Have you built a working slice on real, messy client data within a week?',
+    'Have you calculated a cost-per-task that includes human escalation?',
+  ],
+  build: [
+    'Have you enforced document-level permissions before retrieval?',
+    'Have you put a human approval gate in front of a tool that writes data?',
+    'Have your tests covered timeouts, rate limits and malformed output?',
+  ],
+  ship: [
+    'Have you shipped a CI eval gate that blocked a release?',
+    'Have you red-teamed a system against the OWASP LLM Top 10?',
+  ],
+  run: [
+    'Have you reviewed a live quality dashboard with a business owner?',
+    'Have you turned a production incident into a new regression case?',
+    'Has a client team run your system without you?',
+  ],
+};
 
-export function DiagnosticModal({
-  isOpen,
-  savedScores,
-  onClose,
-  onSave,
-  onOpenStage,
-}: DiagnosticModalProps) {
+const STAGE_IDS = Object.keys(QUESTIONS) as StageId[];
+const TOTAL_QUESTIONS = STAGE_IDS.reduce((n, id) => n + QUESTIONS[id].length, 0);
+
+/** Scores stay on the 1-5 scale of fde_map_state_v1: 1 = no "yes", 5 = all "yes". */
+function toScores(answers: Record<string, boolean>): Record<StageId, number> {
+  return Object.fromEntries(
+    STAGE_IDS.map((id) => {
+      const yes = QUESTIONS[id].filter((q) => answers[q]).length;
+      return [id, 1 + Math.round((4 * yes) / QUESTIONS[id].length)];
+    })
+  ) as Record<StageId, number>;
+}
+
+export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage }: DiagnosticModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scores, setScores] = useState<Record<StageId, number>>(
-    savedScores ?? { hear: 3, prototype: 3, build: 2, ship: 2, run: 2 }
-  );
-  const [submitted, setSubmitted] = useState(Boolean(savedScores));
+  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+  const [result, setResult] = useState(savedScores);
 
-  useFocusTrap(isOpen, containerRef, onClose);
+  useFocusTrap(true, containerRef, onClose);
 
-  if (!isOpen) return null;
-
-  const lowestEntry = (Object.entries(scores) as [StageId, number][]).sort(
-    (a, b) => a[1] - b[1]
-  )[0];
-  const bottleneckStage = STAGES.find((s) => s.id === lowestEntry[0]) ?? STAGES[0];
+  const answered = Object.keys(answers).length;
+  const lowest = result ? Math.min(...STAGE_IDS.map((id) => result[id])) : 0;
+  const clear = lowest >= 5;
+  const focusStages = result ? STAGES.filter((s) => result[s.id] === lowest) : [];
 
   const handleSubmit = () => {
+    const scores = toScores(answers);
     onSave(scores);
-    setSubmitted(true);
+    setResult(scores);
+  };
+
+  const open = (stageId: StageId) => {
+    onClose();
+    onOpenStage(stageId);
   };
 
   return (
@@ -61,10 +86,10 @@ export function DiagnosticModal({
           <div>
             <Badge tone="accent">60-SECOND SELF-CHECK</Badge>
             <h2 id="diagnostic-title" className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-              Find Your Last-Mile Bottleneck
+              Find Your Suggested Focus
             </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Rate your current confidence from 1 (Needs work) to 5 (Production-ready).
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Answer yes only for things you have actually done. This is a prompt for reflection, not an assessment.
             </p>
           </div>
           <button
@@ -78,63 +103,80 @@ export function DiagnosticModal({
         </div>
 
         <div className="mt-5 space-y-3">
-          {QUESTIONS.map((q, idx) => (
+          {STAGES.map((stage) => (
             <div
-              key={q.stageId}
+              key={stage.id}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[var(--accent)]">
-                  0{idx + 1} · {q.stageId.toUpperCase()}
-                </span>
-                <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
-                  {scores[q.stageId]} / 5
-                </span>
+              <div className="font-mono text-xs text-[var(--accent)]">
+                {stage.number} · {stage.name.toUpperCase()}
               </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{q.prompt}</p>
-              <input
-                type="range"
-                min={1}
-                max={5}
-                value={scores[q.stageId]}
-                aria-label={`Confidence for ${q.stageId}`}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setScores((prev) => ({ ...prev, [q.stageId]: val }));
-                }}
-                className="mt-2 w-full accent-[var(--accent)]"
-              />
+              {QUESTIONS[stage.id].map((question) => (
+                <div
+                  key={question}
+                  role="group"
+                  aria-label={question}
+                  className="mt-2 flex items-center justify-between gap-3"
+                >
+                  <p className="text-sm text-[var(--text-primary)]">{question}</p>
+                  <div className="flex shrink-0 gap-1">
+                    {[true, false].map((value) => (
+                      <button
+                        key={String(value)}
+                        type="button"
+                        aria-pressed={answers[question] === value}
+                        onClick={() => setAnswers((prev) => ({ ...prev, [question]: value }))}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                          answers[question] === value
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
+                            : 'border-[var(--border-strong)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {value ? 'Yes' : 'No'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>
 
-        {submitted && (
-          <div className="mt-4 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-4">
+        {result && (
+          <div
+            role="status"
+            className="mt-4 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-4"
+          >
             <div className="font-mono text-xs font-semibold uppercase text-[var(--accent)]">
-              Recommended Next Focus
+              Suggested Focus
             </div>
             <p className="mt-1 text-sm text-[var(--text-primary)]">
-              Your primary bottleneck is{' '}
-              <strong>
-                Stage {bottleneckStage.number}: {bottleneckStage.name}
-              </strong>{' '}
-              ({lowestEntry[1]}/5). {bottleneckStage.tagline}
+              {clear
+                ? 'No clear bottleneck. Next: run the loop on a new workflow, starting with discovery.'
+                : `Lowest score ${lowest}/5: ${focusStages
+                    .map((s) => `Stage ${s.number}: ${s.name}`)
+                    .join(', ')}.`}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenStage(bottleneckStage.id);
-              }}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--text-on-accent)]"
-            >
-              Open {bottleneckStage.name} Playbook
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(clear ? STAGES.slice(0, 1) : focusStages).map((stage) => (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => open(stage.id)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--text-on-accent)]"
+                >
+                  Open {stage.name} Playbook
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+          <span className="mr-auto text-xs text-[var(--text-secondary)]">
+            {answered}/{TOTAL_QUESTIONS} answered
+          </span>
           <button
             type="button"
             onClick={onClose}
@@ -145,9 +187,10 @@ export function DiagnosticModal({
           <button
             type="button"
             onClick={handleSubmit}
-            className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--text-on-accent)]"
+            disabled={answered < TOTAL_QUESTIONS}
+            className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--text-on-accent)] disabled:opacity-50"
           >
-            {submitted ? 'Update Result' : 'Save & Reveal Bottleneck'}
+            Show Suggested Focus
           </button>
         </div>
       </div>

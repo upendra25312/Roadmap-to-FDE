@@ -1,5 +1,10 @@
-import { INDIA_COMPENSATION_BANDS, MAY_2026_CAPITAL_EVENTS } from '../data/market';
-import { Badge, Card } from '../components/ui/Primitives';
+import {
+  INDIA_COMPENSATION_BANDS,
+  INDIA_PUBLISHED_COMPARISON,
+  MARKET_LAST_CHECKED,
+  MAY_2026_CAPITAL_EVENTS,
+} from '../data/market';
+import { Badge, Card, SourceLinks } from '../components/ui/Primitives';
 
 export function MarketPage() {
   const maxLpa = Math.max(...INDIA_COMPENSATION_BANDS.map((b) => b.maxLpa));
@@ -12,8 +17,9 @@ export function MarketPage() {
           Enterprise AI Deployment Capital &amp; Compensation Bands
         </h1>
         <p className="max-w-[68ch] text-sm text-[var(--text-secondary)] sm:text-base">
-          Why Forward Deployed Engineering became the decisive enterprise AI hiring model in 2026—and directional India compensation ranges.
+          Why Forward Deployed Engineering became the decisive enterprise AI hiring model in 2026—and unverified India compensation estimates.
         </p>
+        <p className="text-sm text-[var(--text-secondary)]">Sources last checked {MARKET_LAST_CHECKED}.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -24,10 +30,11 @@ export function MarketPage() {
               <span className="font-mono text-sm font-bold text-[var(--accent)]">{ev.amount}</span>
             </div>
             <h2 className="text-lg font-bold text-[var(--text-primary)]">{ev.title}</h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-secondary)]">
               <strong className="text-[var(--text-primary)]">Backers:</strong> {ev.backers}
             </p>
             <p className="text-sm text-[var(--text-secondary)]">{ev.takeaway}</p>
+            <SourceLinks links={ev.links} />
           </Card>
         ))}
       </div>
@@ -35,11 +42,15 @@ export function MarketPage() {
       <Card className="space-y-4">
         <div className="rounded-xl border border-[var(--status-warn)]/40 bg-[var(--status-warn)]/10 p-4">
           <div className="font-mono text-xs font-bold uppercase text-[var(--status-warn)]">
-            Directional / Approximate Market Ranges — Not Guaranteed Offers
+            Unverified Estimates — Not Guaranteed Offers
           </div>
-          <p className="mt-1 text-xs text-[var(--text-primary)]">
-            Values below represent directional, approximate community-reported India CTC ranges (LPA = Lakhs Per Annum) synthesized from public reports (fdeinterviews.com, Simpliaxis, Glassdoor India). Actual offers vary by equity, location, and domain depth.
+          <p className="mt-1 text-sm text-[var(--text-primary)]">
+            We could not trace the India CTC bands below (LPA = Lakhs Per Annum) to a readable source. Treat them as the curator's rough estimates and check current offers before relying on them.
           </p>
+          <p className="mt-2 text-sm text-[var(--text-primary)]">{INDIA_PUBLISHED_COMPARISON.summary}</p>
+          <div className="mt-2">
+            <SourceLinks links={[INDIA_PUBLISHED_COMPARISON.link]} />
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -70,7 +81,7 @@ export function MarketPage() {
                     }}
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">{band.notes}</p>
+                <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{band.notes}</p>
               </div>
             );
           })}

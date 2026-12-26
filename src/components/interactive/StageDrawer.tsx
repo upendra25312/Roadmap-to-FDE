@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, X } from 'lucide-react';
 import type { StackLens, StageId, StageTabId } from '../../types/roadmap';
-import { STAGES } from '../../data/stages';
+import { STAGES, TOTAL_CHECKPOINTS } from '../../data/stages';
 import { TOOLS } from '../../data/tools';
 import { TEMPLATES } from '../../data/templates';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
@@ -57,13 +57,12 @@ export function StageDrawer({
   const stageTemplates = TEMPLATES.filter((tpl) => tpl.stageIds.includes(stage.id));
 
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      onChangeTab(TABS[(idx + 1) % TABS.length].id);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      onChangeTab(TABS[(idx - 1 + TABS.length) % TABS.length].id);
-    }
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = TABS[(idx + step + TABS.length) % TABS.length].id;
+    document.getElementById(`stage-tab-${next}`)?.focus();
+    onChangeTab(next);
   };
 
   return (
@@ -111,6 +110,9 @@ export function StageDrawer({
               <button
                 key={tab.id}
                 role="tab"
+                id={`stage-tab-${tab.id}`}
+                aria-controls="stage-tabpanel"
+                tabIndex={selected ? 0 : -1}
                 type="button"
                 aria-selected={selected}
                 onClick={() => onChangeTab(tab.id)}
@@ -128,7 +130,12 @@ export function StageDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div
+          id="stage-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`stage-tab-${activeTab}`}
+          className="flex-1 overflow-y-auto p-5 space-y-5"
+        >
           {activeTab === 'overview' && (
             <div className="space-y-5">
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
@@ -180,9 +187,9 @@ export function StageDrawer({
 
           {activeTab === 'proof' && (
             <div className="space-y-4">
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)]">
                 Check off each verifiable artifact as you produce it. Progress updates your global{' '}
-                <span className="font-mono text-[var(--text-primary)]">x / 30</span> tracker.
+                <span className="font-mono text-[var(--text-primary)]">x / {TOTAL_CHECKPOINTS}</span> tracker.
               </p>
               {stage.proofOfWork.map((item) => {
                 const checked = completedProofIds.includes(item.id);
@@ -210,12 +217,12 @@ export function StageDrawer({
                         <div className="text-sm font-semibold text-[var(--text-primary)]">
                           {item.title}
                         </div>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{item.summary}</p>
+                        <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{item.summary}</p>
                       </div>
                     </div>
 
                     <Accordion title="What good looks like">
-                      <ul className="list-disc space-y-1 pl-4 text-xs">
+                      <ul className="list-disc space-y-1 pl-4 text-sm">
                         {item.whatGoodLooksLike.map((point) => (
                           <li key={point}>{point}</li>
                         ))}
@@ -238,19 +245,19 @@ export function StageDrawer({
                 >
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-lg border border-[var(--status-risk)]/30 bg-[var(--status-risk)]/10 p-3">
-                      <div className="font-mono text-[11px] font-semibold uppercase text-[var(--status-risk)]">
+                      <div className="font-mono text-xs font-semibold uppercase text-[var(--status-risk)]">
                         The Trap
                       </div>
-                      <p className="mt-1 text-xs text-[var(--text-primary)]">{trap.trap}</p>
+                      <p className="mt-1 text-sm text-[var(--text-primary)]">{trap.trap}</p>
                     </div>
                     <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] p-3">
-                      <div className="font-mono text-[11px] font-semibold uppercase text-[var(--accent)]">
+                      <div className="font-mono text-xs font-semibold uppercase text-[var(--accent)]">
                         Do This Instead
                       </div>
-                      <p className="mt-1 text-xs text-[var(--text-primary)]">{trap.doInstead}</p>
+                      <p className="mt-1 text-sm text-[var(--text-primary)]">{trap.doInstead}</p>
                     </div>
                   </div>
-                  <p className="mt-2.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-2.5 text-sm text-[var(--text-secondary)]">
                     <strong className="text-[var(--text-primary)]">Real Failure Consequence:</strong>{' '}
                     {trap.consequence}
                   </p>
@@ -293,7 +300,7 @@ export function StageDrawer({
                           <Badge tone="info">{tool.category}</Badge>
                         </div>
                       </div>
-                      <p className="mt-1 text-xs text-[var(--text-secondary)]">{tool.purpose}</p>
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">{tool.purpose}</p>
                       <div className="mt-2 text-xs text-[var(--text-secondary)]">
                         <span className="font-mono text-[var(--text-primary)]">
                           {stackLens === 'azure' ? 'Vendor-Neutral: ' : 'Azure Equivalent: '}
@@ -333,7 +340,7 @@ export function StageDrawer({
                         </button>
                         <div>
                           <div className="text-sm font-medium text-[var(--text-primary)]">{lab.title}</div>
-                          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                             {stackLens === 'azure' ? lab.azureTask : lab.task}
                           </p>
                         </div>
@@ -370,7 +377,7 @@ export function StageDrawer({
                       />
                     </div>
                   </div>
-                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{tpl.summary}</p>
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{tpl.summary}</p>
                 </div>
               ))}
 

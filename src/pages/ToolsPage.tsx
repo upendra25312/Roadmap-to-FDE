@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useItemFocus } from '../hooks/useItemFocus';
+import { useLocation } from 'react-router-dom';
 import { LayoutGrid, Table } from 'lucide-react';
 import type { StackLens, StageId, ToolCategory, ToolPriority } from '../types/roadmap';
 import { TOOLS } from '../data/tools';
@@ -25,6 +27,18 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | ToolCategory>('all');
   const [search, setSearch] = useState('');
 
+  // A search result must be visible, so clear any filter that could hide it.
+  const itemId = useItemFocus();
+  const { key } = useLocation(); // new on every navigation, even to the same tool
+  const [shownKey, setShownKey] = useState<string | null>(null);
+  if (itemId && key !== shownKey) {
+    setShownKey(key);
+    setStageFilter('all');
+    setPriorityFilter('all');
+    setCategoryFilter('all');
+    setSearch('');
+  }
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return TOOLS.filter((t) => {
@@ -45,7 +59,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
         <div className="space-y-2">
           <Badge tone="accent">DUAL-LENS TOOL MATRIX</Badge>
           <h1 className="text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
-            Priority Tools: Vendor-Neutral &lt;-&gt; Azure Enterprise
+            Priority Tools: Vendor-Neutral ↔ Azure Enterprise
           </h1>
           <p className="max-w-[68ch] text-sm text-[var(--text-secondary)]">
             Active lens: <strong className="text-[var(--text-primary)]">{stackLens === 'azure' ? 'Azure Enterprise' : 'Vendor-Neutral'}</strong>. Master &ldquo;Learn First&rdquo; tools before expanding into specialized layers.
@@ -148,6 +162,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
             return (
               <div
                 key={tool.id}
+                data-item-id={`tool-${tool.id}`}
                 tabIndex={0}
                 aria-label={`${tool.name}, Azure equivalent ${tool.azureEquivalent}, priority ${tool.priority}`}
                 className={`flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] p-4 transition-colors hover:border-[var(--accent)] ${sizeClass}`}
@@ -157,7 +172,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
                     <Badge tone={tool.priority === 'learn-first' ? 'accent' : 'neutral'}>
                       {tool.priority.replace('-', ' ')}
                     </Badge>
-                    <span className="font-mono text-[10px] uppercase text-[var(--text-secondary)]">
+                    <span className="font-mono text-xs uppercase text-[var(--text-secondary)]">
                       {tool.stageIds.join(' · ')}
                     </span>
                   </div>
@@ -165,7 +180,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
                     {stackLens === 'azure' ? tool.azureEquivalent : tool.name}
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[var(--text-secondary)]">{tool.purpose}</p>
+                <p className="mt-2 text-sm text-[var(--text-secondary)]">{tool.purpose}</p>
               </div>
             );
           })}
@@ -184,7 +199,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
               {filtered.map((tool) => (
-                <tr key={tool.id} className="hover:bg-[var(--bg-elevated)]/40">
+                <tr key={tool.id} data-item-id={`tool-${tool.id}`} tabIndex={-1} className="hover:bg-[var(--bg-elevated)]/40">
                   <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{tool.name}</td>
                   <td className="px-4 py-3 text-[var(--status-info)]">{tool.azureEquivalent}</td>
                   <td className="px-4 py-3 font-mono uppercase text-[var(--text-secondary)]">

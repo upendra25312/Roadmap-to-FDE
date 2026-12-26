@@ -42,7 +42,7 @@ export const TOOLS: ToolItem[] = [
     priority: 'learn-next',
     category: 'Discovery',
     purpose: 'Text-based sequence and boundary diagrams stored in Git alongside architecture docs.',
-    starterLab: 'Diagram the Evidence -> Policy Decision -> Controlled Action flow in 15 lines.',
+    starterLab: 'Diagram the Evidence → Policy Decision → Controlled Action flow in 15 lines.',
     azureStarterLab: 'Document Entra ID auth, APIM gateway, and AI Search ACL flow in a Mermaid sequence diagram.',
   },
   {
@@ -129,7 +129,7 @@ export const TOOLS: ToolItem[] = [
     stageIds: ['build'],
     priority: 'learn-first',
     category: 'Agents',
-    purpose: 'Standardized stateless tool discovery and typed tool-calling protocol with explicit consent.',
+    purpose: 'Standardized stateless tool discovery and typed tool-calling protocol; gate writes behind explicit consent.',
     starterLab: 'Build a stateless MCP server exposing 2 read tools and 1 HITL-gated write tool.',
     azureStarterLab: 'Front an MCP server with Azure API Management and Entra ID least-privilege tokens.',
   },
@@ -246,7 +246,7 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'pagerduty',
     name: 'PagerDuty / Sentry',
-    azureEquivalent: 'Azure Alerts -> ServiceNow / PagerDuty',
+    azureEquivalent: 'Azure Alerts → ServiceNow / PagerDuty',
     stageIds: ['run'],
     priority: 'good-to-know',
     category: 'Observability',

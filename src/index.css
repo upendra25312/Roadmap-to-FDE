@@ -38,12 +38,12 @@
   --border-strong: rgba(15, 18, 15, 0.22);
   --text-primary: #161A15;
   --text-secondary: #4E564B;
-  --accent: #4F6B00;
+  --accent: #435B00;
   --text-on-accent: #FFFFFF;
-  --accent-soft: rgba(79, 107, 0, 0.10);
-  --status-info: #0F766E;
-  --status-warn: #B45309;
-  --status-risk: #C53030;
+  --accent-soft: rgba(67, 91, 0, 0.10);
+  --status-info: #0B5F59;
+  --status-warn: #8A3F06;
+  --status-risk: #A32626;
 }
 
 html {
@@ -165,4 +165,9 @@ code, pre, .font-mono {
   .bento-card::before {
     display: none;
   }
+}
+
+[data-highlight="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

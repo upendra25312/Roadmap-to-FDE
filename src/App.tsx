@@ -1,7 +1,8 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ActiveOverlay, SearchDocument, StageId, StageTabId } from './types/roadmap';
 import { useAppState } from './hooks/useAppState';
+import { TOTAL_CHECKPOINTS } from './data/stages';
 import { useCommandPaletteShortcut } from './hooks/useKeyboardShortcuts';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -29,9 +30,19 @@ function ScrollToTop() {
   return null;
 }
 
+const ROUTE_META: Record<string, [title: string, description: string]> = {
+  '/': ['FDE//MAP — Roadmap to Forward Deployed Engineer', 'Interactive field guide and 5-stage engineering roadmap for Forward Deployed Engineers closing the last mile of enterprise AI deployment.'],
+  '/failures': ['Why Projects Fail — FDE//MAP', 'Air Canada and Klarna case studies: policy boundaries, escalation design and the metrics that catch failure.'],
+  '/governance': ['Governance — FDE//MAP', 'Deterministic controls around one model call, with an OWASP GenAI LLM Top 10 (2026) control map.'],
+  '/tools': ['Tools — FDE//MAP', 'Priority tools for Forward Deployed Engineers, vendor-neutral and Azure equivalents side by side.'],
+  '/templates': ['Templates and Calculator — FDE//MAP', 'Copy-ready starter templates, a 20-case eval matrix and a cost-per-task calculator.'],
+  '/market': ['Market — FDE//MAP', 'May 2026 enterprise AI deployment ventures and unverified India compensation estimates.'],
+};
+
 function AppShell() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const {
     state,
     announcement,
@@ -57,37 +68,62 @@ function AppShell() {
     ? (tabParam as StageTabId)
     : 'overview';
 
+  useEffect(() => {
+    const [title, description] = ROUTE_META[location.pathname] ?? ROUTE_META['/'];
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+  }, [location.pathname]);
+
+  // Set while a history "back" is in flight, so a double Escape cannot leave the site.
+  const closing = useRef(false);
+  useEffect(() => {
+    closing.current = false;
+  }, [location.key]);
+
+  // Opening the drawer adds one history entry; tab and stage changes replace it.
   const openStage = useCallback(
     (stageId: StageId, tab: StageTabId = 'overview') => {
       setModalOverlay(null);
-      setSearchParams({ stage: stageId, tab });
+      const search = `?${new URLSearchParams({ stage: stageId, tab })}`;
+      if (activeStageId) {
+        navigate({ search }, { replace: true, state: location.state });
+      } else {
+        navigate({ search }, { state: { drawer: true } });
+      }
     },
-    [setSearchParams]
+    [activeStageId, location.state, navigate]
   );
 
   const closeStage = useCallback(() => {
-    setSearchParams({});
-  }, [setSearchParams]);
+    if (closing.current) return;
+    closing.current = true;
+    if ((location.state as { drawer?: boolean } | null)?.drawer) {
+      navigate(-1);
+    } else {
+      navigate({ search: '' }, { replace: true });
+    }
+  }, [location.state, navigate]);
 
   const openGlobalModal = useCallback(
     (overlay: Exclude<ActiveOverlay, null | { type: 'stage' }>) => {
-      if (activeStageId) {
-        setSearchParams({});
-      }
+      if (activeStageId) closeStage();
       setModalOverlay(overlay);
     },
-    [activeStageId, setSearchParams]
+    [activeStageId, closeStage]
   );
 
-  useCommandPaletteShortcut(() => openGlobalModal({ type: 'command' }));
+  useCommandPaletteShortcut(() => {
+    // Opening search would unmount the self-check and lose the answers.
+    if (modalOverlay?.type !== 'diagnostic') openGlobalModal({ type: 'command' });
+  });
 
   const handleSearchSelect = (doc: SearchDocument) => {
     setModalOverlay(null);
     if (doc.stageId) {
-      navigate('/');
-      setSearchParams({ stage: doc.stageId, tab: doc.tab ?? 'overview' });
+      const search = `?${new URLSearchParams({ stage: doc.stageId, tab: doc.tab ?? 'overview' })}`;
+      navigate({ pathname: '/', search }, { state: { drawer: true } });
     } else {
-      navigate(doc.route);
+      navigate({ pathname: doc.route, search: `?${new URLSearchParams({ item: doc.id })}` });
     }
   };
 
@@ -96,6 +132,17 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <ScrollToTop />
+
+      <a
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault(); // the hash belongs to the router
+          document.getElementById('main-content')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--text-on-accent)]"
+      >
+        Skip to main content
+      </a>
 
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
@@ -107,12 +154,12 @@ function AppShell() {
         stackLens={state.stackLens}
         onChangeStackLens={setStackLens}
         completedCount={totalCompleted}
-        totalCount={30}
+        totalCount={TOTAL_CHECKPOINTS}
         onOpenSearch={() => openGlobalModal({ type: 'command' })}
         onOpenProgress={() => openGlobalModal({ type: 'progress' })}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         <Suspense
           fallback={
             <div className="py-16 text-center font-mono text-xs text-[var(--text-secondary)]">
@@ -165,23 +212,26 @@ function AppShell() {
         onSelect={handleSearchSelect}
       />
 
-      <DiagnosticModal
-        isOpen={modalOverlay?.type === 'diagnostic'}
-        savedScores={state.diagnosticScores}
-        onClose={() => setModalOverlay(null)}
-        onSave={saveDiagnosticScores}
-        onOpenStage={(id) => openStage(id, 'overview')}
-      />
+      {/* Mounted only while open, so it always starts from the saved scores. */}
+      {modalOverlay?.type === 'diagnostic' && (
+        <DiagnosticModal
+          savedScores={state.diagnosticScores}
+          onClose={() => setModalOverlay(null)}
+          onSave={saveDiagnosticScores}
+          onOpenStage={(id) => openStage(id, 'overview')}
+        />
+      )}
 
-      <ProgressModal
-        isOpen={modalOverlay?.type === 'progress'}
-        completedProofIds={state.completedProofIds}
-        completedLabIds={state.completedLabIds}
-        exportJson={exportStateJson()}
-        onClose={() => setModalOverlay(null)}
-        onImportJson={importStateJson}
-        onReset={resetProgress}
-      />
+      {modalOverlay?.type === 'progress' && (
+        <ProgressModal
+          completedProofIds={state.completedProofIds}
+          completedLabIds={state.completedLabIds}
+          exportJson={exportStateJson()}
+          onClose={() => setModalOverlay(null)}
+          onImportJson={importStateJson}
+          onReset={resetProgress}
+        />
+      )}
 
       <SourcesModal
         isOpen={modalOverlay?.type === 'sources'}

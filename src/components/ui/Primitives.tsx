@@ -106,9 +106,10 @@ export function CopyButton({
   label?: string;
   onCopied?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'Copied' | 'Copy failed' | null>(null);
 
   const handleCopy = async () => {
+    let ok = true;
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -118,12 +119,12 @@ export function CopyButton({
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand('copy');
+      ok = document.execCommand('copy');
       document.body.removeChild(textarea);
     }
-    setCopied(true);
-    onCopied?.();
-    window.setTimeout(() => setCopied(false), 1800);
+    setStatus(ok ? 'Copied' : 'Copy failed');
+    if (ok) onCopied?.();
+    window.setTimeout(() => setStatus(null), 1800);
   };
 
   return (
@@ -132,8 +133,8 @@ export function CopyButton({
       onClick={handleCopy}
       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? 'Copied' : label}
+      {status === 'Copied' ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+      {status ?? label}
     </button>
   );
 }
@@ -173,5 +174,25 @@ export function DownloadButton({
       <Download className="h-3.5 w-3.5" />
       {label}
     </button>
+  );
+}
+
+export function SourceLinks({ links }: { links: { label: string; url: string }[] }) {
+  if (links.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {links.map((link) => (
+        <li key={link.url}>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-words text-[var(--accent)] underline underline-offset-2"
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

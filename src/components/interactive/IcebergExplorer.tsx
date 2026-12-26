@@ -54,12 +54,13 @@ export function IcebergExplorer() {
       </div>
 
       <div className="grid items-center gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 lg:col-span-5">
+          <div className="relative">
           <svg
             viewBox="0 0 360 240"
             role="img"
             aria-label="Iceberg diagram contrasting weekend demo above the waterline with 8 production engineering layers below"
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2"
+            className="block w-full"
           >
             {/* Waterline */}
             <line
@@ -71,9 +72,6 @@ export function IcebergExplorer() {
               strokeWidth="1.5"
               strokeDasharray="6 4"
             />
-            <text x="16" y="74" fill="var(--status-info)" fontSize="10" fontFamily="var(--font-mono)">
-              WATERLINE (~10% VISIBLE)
-            </text>
 
             {/* Above tip */}
             <polygon
@@ -83,9 +81,6 @@ export function IcebergExplorer() {
               stroke={focus === 'above' ? 'var(--accent)' : 'var(--border-strong)'}
               strokeWidth="2"
             />
-            <text x="180" y="62" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">
-              Weekend Demo
-            </text>
 
             {/* Below mass */}
             <polygon
@@ -95,13 +90,17 @@ export function IcebergExplorer() {
               stroke={focus === 'below' ? 'var(--accent)' : 'var(--border-strong)'}
               strokeWidth="2"
             />
-            <text x="180" y="138" textAnchor="middle" fill="var(--text-primary)" fontSize="12" fontWeight="700">
-              Last-Mile Engineering
-            </text>
-            <text x="180" y="158" textAnchor="middle" fill="var(--text-secondary)" fontSize="10" fontFamily="var(--font-mono)">
-              8 Production Layers
-            </text>
           </svg>
+          {/* Positions are percentages of the 360 x 240 viewBox. */}
+          <div className="pointer-events-none absolute inset-0 text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+            <span className="absolute left-[4%] top-[26%] font-mono font-normal text-[var(--status-info)]">WATERLINE</span>
+            <span className="absolute right-[3%] top-[17%]">Weekend Demo</span>
+            <span className="absolute inset-x-0 top-[58%] text-center">
+              <span className="block font-bold">Last-Mile Engineering</span>
+              <span className="block font-mono font-normal text-[var(--text-secondary)]">8 Production Layers</span>
+            </span>
+          </div>
+          </div>
         </div>
 
         <div className="lg:col-span-7">

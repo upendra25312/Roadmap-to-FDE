@@ -13,6 +13,9 @@ interface CostInputs {
   escalationPct: number;
   humanEscalationCost: number;
   manualBaselineCost: number;
+  buildCost: number;
+  monthlyHosting: number;
+  monthlyMaintenance: number;
 }
 
 const DEFAULT_INPUTS: CostInputs = {
@@ -26,7 +29,15 @@ const DEFAULT_INPUTS: CostInputs = {
   escalationPct: 18,
   humanEscalationCost: 4.5,
   manualBaselineCost: 6.0,
+  buildCost: 60000,
+  monthlyHosting: 1500,
+  monthlyMaintenance: 6000,
 };
+
+const INPUT_CLASS =
+  'mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]';
+
+const usd = (value: number) => Math.round(value).toLocaleString('en-US');
 
 function clampNonNeg(value: number, max?: number): number {
   if (!Number.isFinite(value) || value < 0) return 0;
@@ -57,7 +68,13 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
       tokenCostPerTask + escalationRate * inputs.humanEscalationCost;
     const monthlyRunRate = blendedCostPerTask * inputs.monthlyVolume;
     const monthlyManualBaseline = inputs.manualBaselineCost * inputs.monthlyVolume;
-    const monthlySavings = monthlyManualBaseline - monthlyRunRate;
+    const fixedMonthly = inputs.monthlyHosting + inputs.monthlyMaintenance;
+    const monthlySavings = monthlyManualBaseline - monthlyRunRate - fixedMonthly;
+    const fullyLoadedPerTask =
+      inputs.monthlyVolume > 0 ? blendedCostPerTask + fixedMonthly / inputs.monthlyVolume : null;
+    const marginPerTask = inputs.manualBaselineCost - blendedCostPerTask;
+    const breakEvenVolume = marginPerTask > 0 ? Math.ceil(fixedMonthly / marginPerTask) : null;
+    const paybackMonths = monthlySavings > 0 ? inputs.buildCost / monthlySavings : null;
 
     const optimisticBlended =
       tokenCostPerTask * 0.8 + Math.max(0, escalationRate - 0.08) * inputs.humanEscalationCost;
@@ -70,6 +87,9 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
       monthlyRunRate,
       monthlyManualBaseline,
       monthlySavings,
+      fullyLoadedPerTask,
+      breakEvenVolume,
+      paybackMonths,
       optimisticBlended,
       stressBlended,
     };
@@ -81,6 +101,19 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
     metrics.blendedCostPerTask,
     0.01
   );
+
+  const payback =
+    metrics.paybackMonths === null
+      ? 'Never'
+      : metrics.paybackMonths < 1
+        ? 'Under 1 month'
+        : `${metrics.paybackMonths.toFixed(1)} months`;
+
+  const fixedFields = [
+    { key: 'buildCost', label: 'One-Time Build Cost ($, sample)' },
+    { key: 'monthlyHosting', label: 'Monthly Hosting ($, sample)' },
+    { key: 'monthlyMaintenance', label: 'Monthly Maintenance ($, sample)' },
+  ] as const;
 
   const bars = [
     { label: 'Manual Baseline', value: inputs.manualBaselineCost, color: 'var(--text-secondary)' },
@@ -99,8 +132,8 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
               Unit Economics &amp; Cost-per-Task Calculator
             </h3>
           </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Token prices below are <strong>editable sample assumptions</strong>. Always include retry loops and human escalation costs.
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Token prices and build, hosting and maintenance costs are <strong>editable sample values</strong>, not quotes. Replace them with your own.
           </p>
         </div>
         <Badge tone={metrics.monthlySavings >= 0 ? 'accent' : 'risk'}>
@@ -218,6 +251,22 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
         </label>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        {fixedFields.map((field) => (
+          <label key={field.key} className="block text-xs">
+            <span className="text-[var(--text-secondary)]">{field.label}</span>
+            <input
+              type="number"
+              min={0}
+              step="500"
+              value={inputs[field.key]}
+              onChange={(e) => updateField(field.key, e.target.value)}
+              className={INPUT_CLASS}
+            />
+          </label>
+        ))}
+      </div>
+
       {/* Output Summary */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
@@ -245,53 +294,51 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
               metrics.monthlySavings >= 0 ? 'text-[var(--status-info)]' : 'text-[var(--status-risk)]'
             }`}
           >
-            {metrics.monthlySavings >= 0 ? '+' : '-'}$
-            {Math.abs(metrics.monthlySavings).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+            {metrics.monthlySavings >= 0 ? '+' : '-'}${usd(Math.abs(metrics.monthlySavings))}
           </div>
         </div>
       </div>
 
-      {/* Inline SVG Sensitivity Chart */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+          <div className="text-xs text-[var(--text-secondary)]">Fully Loaded Cost / Task</div>
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+            {metrics.fullyLoadedPerTask === null ? 'n/a' : `$${metrics.fullyLoadedPerTask.toFixed(2)}`}
+          </div>
+        </div>
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+          <div className="text-xs text-[var(--text-secondary)]">Build Cost Payback</div>
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+            {payback}
+          </div>
+        </div>
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
+          <div className="text-xs text-[var(--text-secondary)]">Break-Even Tasks / Month</div>
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
+            {metrics.breakEvenVolume === null ? 'Not reachable' : usd(metrics.breakEvenVolume)}
+          </div>
+        </div>
+      </div>
+
       <div>
         <div className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
-          Break-Even Sensitivity ($ per task vs. Manual Baseline)
+          Cost per task comparison (before fixed costs)
         </div>
-        <svg
-          viewBox="0 0 540 135"
-          role="img"
-          aria-label="Break-even sensitivity bar chart comparing manual baseline and AI blended cost"
-          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2"
-        >
-          {bars.map((bar, idx) => {
-            const y = 12 + idx * 30;
-            const width = Math.max(4, Math.min(310, (bar.value / maxBar) * 310));
-            return (
-              <g key={bar.label}>
-                <text x="8" y={y + 15} fill="var(--text-secondary)" fontSize="11" fontFamily="var(--font-sans)">
-                  {bar.label}
-                </text>
-                <rect
-                  x="150"
-                  y={y + 3}
-                  width={width}
-                  height="16"
-                  rx="4"
-                  fill={bar.color}
-                  fillOpacity="0.88"
+        <ul className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+          {bars.map((bar) => (
+            <li key={bar.label} className="flex items-center gap-2 text-xs">
+              <span className="w-28 shrink-0 text-[var(--text-secondary)]">{bar.label}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-4 rounded"
+                  style={{ width: `${Math.max(1, (bar.value / maxBar) * 75)}%`, background: bar.color }}
                 />
-                <text
-                  x={158 + width}
-                  y={y + 15}
-                  fill="var(--text-primary)"
-                  fontSize="11"
-                  fontFamily="var(--font-mono)"
-                >
-                  ${bar.value.toFixed(2)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+                <span className="font-mono text-[var(--text-primary)]">${bar.value.toFixed(2)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </Card>
   );

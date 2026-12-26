@@ -36,7 +36,7 @@ npm run test:e2e
 ## GitHub Pages Deployment
 1. Push to `main` branch.
 2. In repository **Settings -> Pages**, set **Source** to **GitHub Actions**.
-3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build`, and deploys `./dist` to `/Roadmap-to-FDE/`.
+3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build` and the browser tests, then deploys `./dist` to `/Roadmap-to-FDE/`.
 
 ## Attribution
 See the in-app **Sources & Attribution** modal for full case study, technical standard, market data caveat, and conceptual inspiration credits.

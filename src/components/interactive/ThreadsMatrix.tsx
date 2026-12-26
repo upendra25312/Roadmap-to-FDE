@@ -15,21 +15,21 @@ const THREADS: ThreadDef[] = [
     name: 'Evals & Quality Gates',
     startStage: 'hear',
     stages: ['hear', 'prototype', 'build', 'ship', 'run'],
-    summary: '20 acceptance cases in HEAR -> CI release gate in SHIP -> regression suite in RUN.',
+    summary: '20 acceptance cases in HEAR → CI release gate in SHIP → regression suite in RUN.',
   },
   {
     id: 'security',
     name: 'Access & Security (Week 1 Upgrade)',
     startStage: 'hear',
     stages: ['hear', 'prototype', 'build', 'ship', 'run'],
-    summary: 'Week-1 intake & forbidden promises in HEAR -> index-time ACLs in BUILD -> OWASP 2026 red-team in SHIP.',
+    summary: 'Week-1 intake & forbidden promises in HEAR → index-time ACLs in BUILD → OWASP 2026 red-team in SHIP.',
   },
   {
     id: 'cost',
     name: 'Cost & Unit Economics',
     startStage: 'prototype',
     stages: ['prototype', 'build', 'ship', 'run'],
-    summary: 'First cost-per-task before model commitment in PROTOTYPE -> gateway quotas & volume alerts in RUN.',
+    summary: 'First cost-per-task before model commitment in PROTOTYPE → gateway quotas & volume alerts in RUN.',
   },
   {
     id: 'visibility',
@@ -56,7 +56,7 @@ export function ThreadsMatrix({
         <h2 className="mt-2 text-xl font-bold text-[var(--text-primary)]">
           Four Threads That Never Wait Until Launch Week
         </h2>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Click a thread to highlight its active stages on the Execution Spine above.
         </p>
       </div>
@@ -80,25 +80,25 @@ export function ThreadsMatrix({
                 <span className="text-sm font-semibold text-[var(--text-primary)]">
                   {thread.name}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-1">
                   {STAGE_ORDER.map((st) => {
                     const included = thread.stages.includes(st);
                     return (
                       <span
                         key={st}
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                        className={`rounded px-1.5 py-0.5 font-mono text-xs uppercase ${
                           included
                             ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-bold'
                             : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] opacity-45'
                         }`}
                       >
-                        {st.slice(0, 3)}
+                        {st}
                       </span>
                     );
                   })}
                 </div>
               </div>
-              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">{thread.summary}</p>
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{thread.summary}</p>
             </button>
           );
         })}

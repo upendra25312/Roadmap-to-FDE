@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { SOURCES_REGISTRY } from '../../data/sources';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
-import { Badge } from '../ui/Primitives';
+import { Badge, SourceLinks } from '../ui/Primitives';
 
 interface SourcesModalProps {
   isOpen: boolean;
@@ -49,7 +49,10 @@ export function SourcesModal({ isOpen, onClose }: SourcesModalProps) {
             >
               <Badge tone="info">{src.category}</Badge>
               <div className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">{src.title}</div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{src.details}</p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{src.details}</p>
+              <div className="mt-2">
+                <SourceLinks links={src.links} />
+              </div>
             </div>
           ))}
         </div>

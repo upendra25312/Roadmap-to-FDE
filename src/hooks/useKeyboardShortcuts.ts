@@ -1,4 +1,6 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+
+let scrollLocks = 0;
 
 export function useCommandPaletteShortcut(onOpen: () => void) {
   useEffect(() => {
@@ -18,8 +20,16 @@ export function useFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
   onClose: () => void
 ) {
+  // Held in a ref so a new onClose identity does not re-run the trap and move focus.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
+    scrollLocks += 1;
+    document.documentElement.style.overflow = 'hidden';
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const container = containerRef.current;
 
@@ -40,7 +50,7 @@ export function useFocusTrap(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab' || !container) return;
@@ -67,9 +77,11 @@ export function useFocusTrap(
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
+      scrollLocks -= 1;
+      if (scrollLocks === 0) document.documentElement.style.overflow = '';
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
       }
     };
-  }, [isOpen, containerRef, onClose]);
+  }, [isOpen, containerRef]);
 }

@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
 import { RotateCcw, Upload, X } from 'lucide-react';
-import { STAGES } from '../../data/stages';
+import { STAGES, TOTAL_CHECKPOINTS } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { Badge, DownloadButton } from '../ui/Primitives';
 
 interface ProgressModalProps {
-  isOpen: boolean;
   completedProofIds: string[];
   completedLabIds: string[];
   exportJson: string;
@@ -15,7 +14,6 @@ interface ProgressModalProps {
 }
 
 export function ProgressModal({
-  isOpen,
   completedProofIds,
   completedLabIds,
   exportJson,
@@ -29,9 +27,7 @@ export function ProgressModal({
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  useFocusTrap(isOpen, containerRef, onClose);
-
-  if (!isOpen) return null;
+  useFocusTrap(true, containerRef, onClose);
 
   const totalCompleted = completedProofIds.length + completedLabIds.length;
 
@@ -63,9 +59,9 @@ export function ProgressModal({
           <div>
             <Badge tone="accent">LOCAL-FIRST PROGRESS</Badge>
             <h2 id="progress-modal-title" className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-              {totalCompleted} / 30 Checkpoints Completed
+              {totalCompleted} / {TOTAL_CHECKPOINTS} Checkpoints Completed
             </h2>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Stored locally in your browser (`fde_map_state_v1`). Export or import JSON anytime.
             </p>
           </div>

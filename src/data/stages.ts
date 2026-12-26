@@ -230,7 +230,7 @@ export const STAGES: StageData[] = [
         title: 'Reviewed Architecture Design Doc',
         summary: 'Separates probabilistic model judgment from deterministic policy and execution.',
         whatGoodLooksLike: [
-          'Explicitly defines Evidence -> Policy Decision -> Controlled Action.',
+          'Explicitly defines Evidence → Policy Decision → Controlled Action.',
           'Documents timeouts, retries, fallbacks, and circuit breakers.',
         ],
       },
@@ -412,7 +412,7 @@ export const STAGES: StageData[] = [
         detail: 'Report true resolution, split CSAT, 48-hr re-contact rate, and cost per task in plain business language.',
       },
       {
-        title: 'Post-Incident Notes -> New Regression Evals',
+        title: 'Post-Incident Notes → New Regression Evals',
         detail: 'Every production miss gets a written root-cause memo, a deterministic guard, and a new regression test.',
       },
       {
@@ -495,3 +495,8 @@ export const STAGES: StageData[] = [
     ],
   },
 ];
+
+export const TOTAL_CHECKPOINTS = STAGES.reduce(
+  (total, stage) => total + stage.proofOfWork.length + stage.starterLabs.length,
+  0
+);

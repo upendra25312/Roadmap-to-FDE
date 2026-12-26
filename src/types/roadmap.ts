@@ -99,6 +99,7 @@ export interface FailureCaseStudy {
   outcome: string;
   keyTakeaways: string[];
   citation: string;
+  links: SourceLink[];
 }
 
 export interface FailureQuizQuestion {
@@ -139,7 +140,12 @@ export interface SourceCitation {
   category: 'Case Study' | 'Market Context' | 'Technical Standard' | 'Conceptual Inspiration';
   title: string;
   details: string;
-  url?: string;
+  links: SourceLink[];
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
 }
 
 export interface AppStateV1 {

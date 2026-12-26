@@ -25,7 +25,7 @@ export function buildSearchIndex(): SearchDocument[] {
         id: `trap-${trap.id}`,
         kind: 'trap',
         title: trap.trap,
-        subtitle: `${stage.name} Trap -> ${trap.doInstead}`,
+        subtitle: `${stage.name} Trap → ${trap.doInstead}`,
         keywords: `${trap.consequence} ${stage.name}`,
         route: '/',
         stageId: stage.id,

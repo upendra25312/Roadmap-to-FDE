@@ -38,7 +38,8 @@ export function Header({
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      // Two thresholds, further apart than the 8px the header shrinks, so resizing cannot flip it back.
+      setScrolled((was) => window.scrollY > (was ? 8 : 24));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -64,19 +65,19 @@ export function Header({
             <span className="rounded-md border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-1 font-mono text-xs font-bold tracking-wider text-[var(--accent)]">
               FDE//MAP
             </span>
-            <span className="hidden text-xs text-[var(--text-secondary)] sm:inline">
+            <span className="hidden whitespace-nowrap text-xs text-[var(--text-secondary)] lg:inline xl:hidden">
               Last-Mile AI Playbook
             </span>
           </NavLink>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                  `whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-[var(--bg-elevated)] text-[var(--accent)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -94,7 +95,7 @@ export function Header({
           <div
             role="group"
             aria-label="Stack Lens"
-            className="hidden items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 sm:flex"
+            className="hidden items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 lg:flex"
           >
             <button
               type="button"
@@ -131,7 +132,7 @@ export function Header({
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Search</span>
-            <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1 font-mono text-[10px] md:inline">
+            <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1 font-mono text-xs md:inline">
               Ctrl+K
             </kbd>
           </button>
@@ -165,7 +166,7 @@ export function Header({
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] xl:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -174,7 +175,7 @@ export function Header({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 lg:hidden">
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 xl:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <NavLink
@@ -195,7 +196,7 @@ export function Header({
             ))}
           </nav>
 
-          <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-3 sm:hidden">
+          <div className="mt-3 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-3 lg:hidden">
             <span className="text-xs text-[var(--text-secondary)]">Lens:</span>
             <button
               type="button"

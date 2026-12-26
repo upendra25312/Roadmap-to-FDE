@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AppStateV1, StackLens, StageId, ThemeMode } from '../types/roadmap';
 
+import { STAGES } from '../data/stages';
+
 const STORAGE_KEY = 'fde_map_state_v1';
 
 const VALID_STAGE_IDS: StageId[] = ['hear', 'prototype', 'build', 'ship', 'run'];
@@ -13,6 +15,19 @@ const DEFAULT_STATE: AppStateV1 = {
   completedLabIds: [],
   diagnosticScores: null,
 };
+
+const PROOF_IDS = new Set(STAGES.flatMap((s) => s.proofOfWork.map((p) => p.id)));
+const LAB_IDS = new Set(STAGES.flatMap((s) => s.starterLabs.map((l) => l.id)));
+
+/** Keeps each known checkpoint once, so totals cannot exceed the number of checkpoints. */
+function dropUnknownIds(state: AppStateV1): AppStateV1 {
+  const keep = (ids: string[], known: Set<string>) => [...new Set(ids)].filter((id) => known.has(id));
+  return {
+    ...state,
+    completedProofIds: keep(state.completedProofIds, PROOF_IDS),
+    completedLabIds: keep(state.completedLabIds, LAB_IDS),
+  };
+}
 
 function readInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
@@ -31,7 +46,7 @@ function loadStoredState(): AppStateV1 {
     if (!raw) return fallback;
     const parsed: unknown = JSON.parse(raw);
     if (!isValidAppState(parsed)) return fallback;
-    return parsed;
+    return dropUnknownIds(parsed);
   } catch {
     return fallback;
   }
@@ -79,6 +94,15 @@ export function useAppState() {
       // Ignore storage quota / private mode failures safely
     }
   }, [state]);
+
+  // Another tab saved: take its state, or this tab's next save would erase it.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) setState(loadStoredState());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setState((prev) => {
@@ -152,7 +176,7 @@ export function useAppState() {
               'Invalid progress file schema. Expected fde_map_state_v1 JSON with valid version, theme, stackLens, and checkpoint arrays.',
           };
         }
-        setState(parsed);
+        setState(dropUnknownIds(parsed));
         announce('Progress imported successfully');
         return { ok: true };
       } catch {

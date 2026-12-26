@@ -11,6 +11,8 @@ interface CommandPaletteProps {
   onSelect: (doc: SearchDocument) => void;
 }
 
+const reveal = (row: HTMLElement | null) => row?.scrollIntoView({ block: 'nearest' });
+
 export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -34,7 +36,7 @@ export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProp
       setActiveIndex((prev) =>
         results.length ? (prev - 1 + results.length) % results.length : 0
       );
-    } else if (e.key === 'Enter' && results[safeIndex]) {
+    } else if (e.key === 'Enter' && e.target instanceof HTMLInputElement && results[safeIndex]) {
       e.preventDefault();
       onSelect(results[safeIndex]);
     }
@@ -83,8 +85,10 @@ export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProp
               <button
                 key={doc.id}
                 type="button"
+                aria-current={idx === safeIndex}
+                ref={idx === safeIndex ? reveal : undefined}
                 onClick={() => onSelect(doc)}
-                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseMove={() => setActiveIndex(idx)}
                 className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                   idx === safeIndex ? 'bg-[var(--bg-elevated)]' : ''
                 }`}

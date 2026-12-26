@@ -66,9 +66,9 @@ export function StakeholderDiagram() {
       <div>
         <Badge tone="info">OPERATING POSITION</Badge>
         <h2 className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-          Where You Sit: Client Side &lt;-&gt; FDE &lt;-&gt; Engineering Side
+          Where You Sit: Client Side ↔ FDE ↔ Engineering Side
         </h2>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Select any stakeholder to inspect what they care about and the discovery question to ask them.
         </p>
       </div>
@@ -100,7 +100,7 @@ export function StakeholderDiagram() {
           <div className="mt-1 text-base font-bold text-[var(--text-primary)]">
             Translates Messy Reality Into Deterministic Systems
           </div>
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Owns discovery, prototype triage, production integration, and Day-2 handover.
           </p>
         </div>
@@ -127,13 +127,13 @@ export function StakeholderDiagram() {
 
       <div className="grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 sm:grid-cols-2">
         <div>
-          <div className="font-mono text-[11px] uppercase text-[var(--accent)]">
+          <div className="font-mono text-xs uppercase text-[var(--accent)]">
             What {selected.role} Cares About
           </div>
           <p className="mt-1 text-sm text-[var(--text-primary)]">{selected.caresAbout}</p>
         </div>
         <div>
-          <div className="font-mono text-[11px] uppercase text-[var(--status-info)]">
+          <div className="font-mono text-xs uppercase text-[var(--status-info)]">
             Discovery Question to Ask
           </div>
           <p className="mt-1 text-sm italic text-[var(--text-primary)]">{selected.question}</p>

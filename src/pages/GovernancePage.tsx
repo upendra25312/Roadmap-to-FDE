@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useItemFocus } from '../hooks/useItemFocus';
 import type { StackLens } from '../types/roadmap';
 import {
   GOVERNANCE_NODES,
@@ -9,6 +10,7 @@ import { Badge, Card } from '../components/ui/Primitives';
 
 export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
   const [selectedNodeId, setSelectedNodeId] = useState<string>(GOVERNANCE_NODES[0].id);
+  useItemFocus();
   const selectedNode =
     GOVERNANCE_NODES.find((n) => n.id === selectedNodeId) ?? GOVERNANCE_NODES[0];
 
@@ -49,7 +51,7 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
               <div className="mt-2 text-base font-bold text-[var(--text-primary)]">
                 {centerNode.title}
               </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">{centerNode.summary}</p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{centerNode.summary}</p>
             </button>
 
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
@@ -65,13 +67,13 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <div className="font-mono text-[10px] uppercase text-[var(--status-info)]">
+                  <div className="font-mono text-xs uppercase text-[var(--status-info)]">
                     Deterministic Guard
                   </div>
                   <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
                     {node.title}
                   </div>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">{node.summary}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{node.summary}</p>
                 </button>
               ))}
             </div>
@@ -89,8 +91,8 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
                 {selectedNode.role}
               </Badge>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">{selectedNode.summary}</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-xs text-[var(--text-primary)]">
+            <p className="text-sm text-[var(--text-secondary)]">{selectedNode.summary}</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm text-[var(--text-primary)]">
               {(stackLens === 'azure' ? selectedNode.azureControls : selectedNode.controls).map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -101,9 +103,9 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
             <div>
               <Badge tone="info">REGULATED / FINANCIAL SERVICES EXTENSION</Badge>
               <h2 className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-                Evidence -&gt; Policy Decision -&gt; Controlled Action
+                Evidence → Policy Decision → Controlled Action
               </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 An LLM may interpret risk signals and recommend an option, but deterministic policy code authorizes, declines, or holds—never the model.
               </p>
             </div>
@@ -115,7 +117,7 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
                 >
                   <div className="font-mono text-xs font-bold text-[var(--accent)]">{item.step}</div>
                   <div className="mt-1 text-sm font-semibold text-[var(--text-primary)]">{item.actor}</div>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.detail}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{item.detail}</p>
                 </div>
               ))}
             </div>
@@ -133,13 +135,15 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
               {OWASP_2026_ITEMS.map((item) => (
                 <div
                   key={item.code}
+                  data-item-id={`owasp-${item.code}`}
+                  tabIndex={-1}
                   className="bento-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-3.5"
                 >
                   <div className="flex items-center gap-2">
                     <Badge tone="risk">{item.code}</Badge>
                     <span className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                     {stackLens === 'azure' ? item.azureControl : item.mitigation}
                   </p>
                 </div>

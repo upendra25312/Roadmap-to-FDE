@@ -47,7 +47,7 @@ export function Footer({ onOpenSources }: FooterProps) {
           >
             Sources &amp; Attribution
           </button>
-          <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px]">
+          <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-xs">
             Privacy: 100% client-side, zero tracking
           </span>
         </div>

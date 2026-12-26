@@ -11,31 +11,38 @@ export const FAILURE_CASE_STUDIES: FailureCaseStudy[] = [
     rootCause:
       'The chatbot lacked a deterministic source-of-truth boundary and had no policy guard preventing it from inventing binding fare/refund commitments.',
     outcome:
-      'The British Columbia Civil Resolution Tribunal rejected Air Canada’s argument that the chatbot was a separate legal entity and ordered the airline to pay ~CA$812 total in damages, interest, and fees.',
+      'The British Columbia Civil Resolution Tribunal rejected Air Canada’s argument that the chatbot was a separate legal entity and ordered the airline to pay CA$812.02 total in damages, interest, and fees.',
     keyTakeaways: [
       'A company is legally responsible for all information on its website, including AI-generated statements.',
       'Never rely on prompt wording alone to enforce financial, legal, or policy commitments.',
       'Lock "forbidden promises" in Week 1 (HEAR) and enforce deterministic validation in BUILD.',
     ],
     citation: 'Moffatt v. Air Canada, 2024 BCCRT 149 (Civil Resolution Tribunal of British Columbia).',
+    links: [
+      { label: 'Deeth Williams Wall summary', url: 'https://dww.com/articles/bc-tribunal-finds-air-canada-liable-for-inaccurate-advice-given-by-website-chatbot' },
+      { label: 'Business Law Today (ABA)', url: 'https://businesslawtoday.org/?p=24320' },
+    ],
   },
   {
     id: 'klarna',
     title: 'Klarna Automation Push & Human Re-Balance',
     subtitle: 'From Peak AI Deflection Back to Human-in-the-Loop Quality',
-    dateLabel: '2024 Push -> May 2025 Strategy Shift',
+    dateLabel: '2024 Push → May 2025 Strategy Shift',
     whatHappened:
-      'After aggressively automating customer service interactions in 2024, Klarna publicly pivoted in May 2025 to re-invest in human customer-service agents alongside AI after quality and complex-issue satisfaction suffered.',
+      'After aggressively automating customer service interactions in 2024, Klarna publicly pivoted in May 2025 to re-invest in human customer-service agents alongside AI, after its CEO said the AI approach had produced lower quality.',
     rootCause:
-      'Optimizing purely for ticket deflection and short-term cost obscured repeat contacts, customer frustration on nuanced disputes, and degraded escalation paths.',
+      'Our reading: optimizing purely for ticket deflection and short-term cost obscured repeat contacts, customer frustration on nuanced disputes, and degraded escalation paths.',
     outcome:
-      'Klarna restored human-agent availability so customers always have access to a real person for complex, high-empathy, or disputed cases.',
+      'Klarna restored human-agent availability so customers always have access to a real person.',
     keyTakeaways: [
       'Deflection rate alone is a dangerous vanity metric.',
       'Always track Split CSAT (AI-only vs. escalated), 48-hour re-contact rate, and abandonment after turn 2.',
       'Design warm human hand-off with full conversation context attached—not a dead-end restart.',
     ],
-    citation: 'Klarna May 2025 public customer-service strategy communications.',
+    citation: 'Klarna CEO comments reported in May 2025.',
+    links: [
+      { label: 'Entrepreneur, May 2025', url: 'https://www.entrepreneur.com/business-news/klarna-ceo-reverses-course-by-hiring-more-humans-not-ai/491396' },
+    ],
   },
 ];
 

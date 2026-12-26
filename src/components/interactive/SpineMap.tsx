@@ -1,6 +1,6 @@
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import type { StackLens, StageId } from '../../types/roadmap';
-import { STAGES } from '../../data/stages';
+import { STAGES, TOTAL_CHECKPOINTS } from '../../data/stages';
 import { TOOLS } from '../../data/tools';
 import { Badge } from '../ui/Primitives';
 
@@ -12,6 +12,8 @@ interface SpineMapProps {
   onOpenStage: (stageId: StageId) => void;
 }
 
+const STATUS_LABELS = { planned: 'Not started', 'in-progress': 'In progress', done: 'Done' } as const;
+
 export function SpineMap({
   stackLens,
   completedProofIds,
@@ -19,9 +21,8 @@ export function SpineMap({
   highlightedStageIds,
   onOpenStage,
 }: SpineMapProps) {
-  const totalCheckpoints = 30;
   const totalCompleted = completedProofIds.length + completedLabIds.length;
-  const overallPct = Math.round((totalCompleted / totalCheckpoints) * 100);
+  const overallPct = Math.round((totalCompleted / TOTAL_CHECKPOINTS) * 100);
 
   return (
     <section aria-labelledby="spine-heading" className="space-y-5">
@@ -34,7 +35,7 @@ export function SpineMap({
         </div>
         <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
           <span className="font-mono tabular-nums text-[var(--accent)]">
-            {overallPct}% Complete ({totalCompleted}/{totalCheckpoints})
+            {overallPct}% Complete ({totalCompleted}/{TOTAL_CHECKPOINTS})
           </span>
           <span className="hidden sm:inline">· Click any stage to open Playbook &amp; Labs</span>
         </div>
@@ -127,7 +128,7 @@ export function SpineMap({
                     <span className="font-mono text-xs font-bold text-[var(--accent)]">
                       {stage.number}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
                       {status === 'done' && (
                         <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
                       )}
@@ -135,12 +136,12 @@ export function SpineMap({
                     </span>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
                       {stage.name}
                     </h3>
                     <span
-                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                      className={`rounded px-1.5 py-0.5 font-mono text-xs ${
                         status === 'done'
                           ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           : status === 'in-progress'
@@ -148,10 +149,10 @@ export function SpineMap({
                           : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                       }`}
                     >
-                      {status === 'in-progress' ? 'live' : status}
+                      {STATUS_LABELS[status]}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">{stage.tagline}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{stage.tagline}</p>
                 </div>
 
                 <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3">
@@ -161,7 +162,7 @@ export function SpineMap({
                       style={{ width: `${(totalDone / 6) * 100}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
                     <span className="tabular-nums">{powDone}/3 Proof</span>
                     <span className="truncate font-mono text-[var(--text-primary)]">
                       {primaryTool
@@ -181,7 +182,7 @@ export function SpineMap({
       <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/50 px-4 py-2 text-xs text-[var(--text-secondary)]">
         <RotateCcw className="h-3.5 w-3.5 text-[var(--accent)]" />
         <span>
-          <strong className="text-[var(--text-primary)]">RUN -&gt; HEAR Loop:</strong> Once it runs autonomously, the next operational problem arrives and Stage 01 restarts.
+          <strong className="text-[var(--text-primary)]">RUN → HEAR Loop:</strong> Once it runs autonomously, the next operational problem arrives and Stage 01 restarts.
         </span>
       </div>
     </section>
