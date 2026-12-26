@@ -100,7 +100,7 @@ export function Header({
               type="button"
               aria-pressed={stackLens === 'vendor-neutral'}
               onClick={() => onChangeStackLens('vendor-neutral')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 stackLens === 'vendor-neutral'
                   ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -112,7 +112,7 @@ export function Header({
               type="button"
               aria-pressed={stackLens === 'azure'}
               onClick={() => onChangeStackLens('azure')}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 stackLens === 'azure'
                   ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -141,7 +141,7 @@ export function Header({
             type="button"
             onClick={onOpenProgress}
             aria-label={`Progress: ${completedCount} of ${totalCount} checkpoints completed`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
           >
             <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
             <span className="tabular-nums">

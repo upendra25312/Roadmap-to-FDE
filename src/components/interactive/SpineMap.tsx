@@ -41,10 +41,10 @@ export function SpineMap({
       </div>
 
       {/* Desktop Horizontal Roadmap Rail */}
-      <div className="relative hidden md:block">
+      <div className="relative hidden pt-2 md:block">
         <div
           aria-hidden="true"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+          className="absolute left-8 right-8 top-6 h-1 overflow-hidden rounded-full bg-[var(--bg-elevated)]"
         >
           <div
             data-testid="roadmap-rail-fill"
@@ -53,24 +53,25 @@ export function SpineMap({
             style={{ width: `${overallPct}%` }}
           />
         </div>
-        <div className="mt-2 flex justify-between px-4">
+        <div className="relative grid grid-cols-5 gap-3">
           {STAGES.map((stage) => {
             const powDone = stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length;
             const labDone = stage.starterLabs.filter((l) => completedLabIds.includes(l.id)).length;
             const doneCount = powDone + labDone;
             const status = doneCount === 6 ? 'done' : doneCount > 0 ? 'in-progress' : 'planned';
             return (
-              <div key={stage.id} className="flex items-center gap-1.5 font-mono text-[11px]">
+              <div key={stage.id} className="flex flex-col items-center">
                 <span
-                  className={`h-2.5 w-2.5 rounded-full border ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 font-mono text-xs font-bold transition-colors ${
                     status === 'done'
-                      ? 'border-[var(--accent)] bg-[var(--accent)]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
                       : status === 'in-progress'
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                      ? 'border-[var(--accent)] bg-[var(--bg-canvas)] text-[var(--accent)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                   }`}
-                />
-                <span className="text-[var(--text-secondary)]">{stage.number}</span>
+                >
+                  {stage.number}
+                </span>
               </div>
             );
           })}

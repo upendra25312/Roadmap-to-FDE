@@ -104,26 +104,29 @@ code, pre, .font-mono {
 .light-beam-btn {
   position: relative;
   isolation: isolate;
+  box-shadow: 0 0 0 1px var(--border-strong), 0 8px 24px -6px var(--accent-soft);
 }
 
 .light-beam-btn::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: -3px;
   border-radius: inherit;
-  padding: 2px;
+  padding: 2.5px;
   background: conic-gradient(
     from var(--beam-angle),
-    transparent 0deg 280deg,
-    var(--accent) 320deg,
+    transparent 0deg 250deg,
+    #4FD1C5 290deg,
+    #FFFFFF 325deg,
+    #C8EE4A 350deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.75;
-  animation: beam-spin 3.6s linear infinite;
+  opacity: 0.95;
+  animation: beam-spin 3.2s linear infinite;
 }
 
 .bento-card {
@@ -131,6 +134,7 @@ code, pre, .font-mono {
   overflow: hidden;
   --mouse-x: 50%;
   --mouse-y: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .bento-card::before {
@@ -139,12 +143,12 @@ code, pre, .font-mono {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    240px circle at var(--mouse-x) var(--mouse-y),
+    280px circle at var(--mouse-x) var(--mouse-y),
     var(--accent-soft),
     transparent 70%
   );
   opacity: 0;
-  transition: opacity 200ms ease;
+  transition: opacity 180ms ease;
   pointer-events: none;
 }
 
