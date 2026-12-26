@@ -28,13 +28,25 @@ export function Badge({
 export function Card({
   children,
   className = '',
+  bento = false,
 }: {
   children: ReactNode;
   className?: string;
+  bento?: boolean;
 }) {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!bento) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
-      className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 ${className}`}
+      onPointerMove={bento ? handlePointerMove : undefined}
+      className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 ${
+        bento ? 'bento-card transition-colors hover:border-[var(--border-strong)]' : ''
+      } ${className}`}
     >
       {children}
     </div>

@@ -11,3 +11,8 @@
 | T7 | Build 6 routes & interactive SVGs/calculators | DONE | All 6 routes, Iceberg, Spine, Stakeholder, Threads, `App.tsx` | 2026-12-26 21:15 |
 | T8 | GitHub Pages CI/CD, Playwright E2E, `README.md` | DONE | `.github/workflows/deploy.yml`, `smoke.spec.ts`, `README.md` | 2026-12-26 21:15 |
 | T9 | Final Verification Gate | DONE | `typecheck`, `lint`, `build` (~123.5 kB initial gzip JS), `4/4` Playwright E2E passed | 2026-12-26 21:21 |
+| U1 | `Light Beam` & `Bento` CSS utilities | DONE | Pure CSS `@property` beam + `.bento-card` spotlight | 2026-12-26 21:33 |
+| U2 | `Shrinking Sticky Header` & `SpineMap` rail | DONE | `data-scrolled` header + proportional rail + stage states | 2026-12-26 21:33 |
+| U3 | `Iceberg`, `HomePage`, `Governance` sticky, `Calculator` | DONE | Bento, Light Beam CTA, Sticky Governance, `tabular-nums` | 2026-12-26 21:33 |
+| U4 | Expand Playwright E2E (`TC-01`–`TC-07`) | DONE | All 7 test cases written in `tests/e2e/smoke.spec.ts` | 2026-12-26 21:34 |
+| U5 | Verify, push to GitHub & confirm live 200 | DONE | `typecheck`, `lint`, `build` (~124.3 kB gzipped), `7/7` E2E passed; deploying to GitHub Pages | 2026-12-26 21:35 |

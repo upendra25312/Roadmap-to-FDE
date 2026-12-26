@@ -1,4 +1,4 @@
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { CheckCircle2, RotateCcw } from 'lucide-react';
 import type { StackLens, StageId } from '../../types/roadmap';
 import { STAGES } from '../../data/stages';
 import { TOOLS } from '../../data/tools';
@@ -19,8 +19,12 @@ export function SpineMap({
   highlightedStageIds,
   onOpenStage,
 }: SpineMapProps) {
+  const totalCheckpoints = 30;
+  const totalCompleted = completedProofIds.length + completedLabIds.length;
+  const overallPct = Math.round((totalCompleted / totalCheckpoints) * 100);
+
   return (
-    <section aria-labelledby="spine-heading" className="space-y-4">
+    <section aria-labelledby="spine-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <Badge tone="accent">5-STAGE LIFECYCLE</Badge>
@@ -28,27 +32,92 @@ export function SpineMap({
             The FDE Execution Spine
           </h2>
         </div>
-        <p className="text-xs text-[var(--text-secondary)]">
-          Click any stage to open its Playbook, Proof of Work, Traps, Tools &amp; Templates.
-        </p>
+        <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+          <span className="font-mono tabular-nums text-[var(--accent)]">
+            {overallPct}% Complete ({totalCompleted}/{totalCheckpoints})
+          </span>
+          <span className="hidden sm:inline">· Click any stage to open Playbook &amp; Labs</span>
+        </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-5">
-        {STAGES.map((stage, idx) => {
+      {/* Desktop Horizontal Roadmap Rail */}
+      <div className="relative hidden md:block">
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+        >
+          <div
+            data-testid="roadmap-rail-fill"
+            data-progress-pct={overallPct}
+            className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+            style={{ width: `${overallPct}%` }}
+          />
+        </div>
+        <div className="mt-2 flex justify-between px-4">
+          {STAGES.map((stage) => {
+            const powDone = stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length;
+            const labDone = stage.starterLabs.filter((l) => completedLabIds.includes(l.id)).length;
+            const doneCount = powDone + labDone;
+            const status = doneCount === 6 ? 'done' : doneCount > 0 ? 'in-progress' : 'planned';
+            return (
+              <div key={stage.id} className="flex items-center gap-1.5 font-mono text-[11px]">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full border ${
+                    status === 'done'
+                      ? 'border-[var(--accent)] bg-[var(--accent)]'
+                      : status === 'in-progress'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'
+                  }`}
+                />
+                <span className="text-[var(--text-secondary)]">{stage.number}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Stage Cards: Vertical left-rail on mobile, 5-column grid on desktop */}
+      <div className="relative grid gap-3 pl-5 md:grid-cols-5 md:pl-0">
+        {/* Mobile vertical rail */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-4 left-1.5 top-4 w-0.5 bg-[var(--border-strong)] md:hidden"
+        />
+
+        {STAGES.map((stage) => {
           const powDone = stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length;
           const labDone = stage.starterLabs.filter((l) => completedLabIds.includes(l.id)).length;
           const totalDone = powDone + labDone;
-          const primaryTool = TOOLS.find((t) => t.stageIds.includes(stage.id) && t.priority === 'learn-first');
+          const status = totalDone === 6 ? 'done' : totalDone > 0 ? 'in-progress' : 'planned';
+          const primaryTool = TOOLS.find(
+            (t) => t.stageIds.includes(stage.id) && t.priority === 'learn-first'
+          );
           const highlighted = highlightedStageIds?.includes(stage.id);
 
           return (
             <div key={stage.id} className="relative flex flex-col">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-5 top-5 h-3 w-3 rounded-full border-2 md:hidden ${
+                  status === 'done'
+                    ? 'border-[var(--accent)] bg-[var(--accent)]'
+                    : status === 'in-progress'
+                    ? 'border-[var(--accent)] bg-[var(--bg-canvas)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-canvas)]'
+                }`}
+              />
+
               <button
                 type="button"
+                data-stage-id={stage.id}
+                data-stage-status={status}
                 onClick={() => onOpenStage(stage.id)}
-                className={`group flex h-full flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
+                className={`bento-card group flex h-full flex-col justify-between rounded-xl border p-4 text-left transition-colors ${
                   highlighted
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                    : status === 'done'
+                    ? 'border-[var(--accent)]/60 bg-[var(--bg-surface)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
                 }`}
               >
@@ -57,14 +126,30 @@ export function SpineMap({
                     <span className="font-mono text-xs font-bold text-[var(--accent)]">
                       {stage.number}
                     </span>
-                    <span className="font-mono text-xs text-[var(--text-secondary)]">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+                      {status === 'done' && (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      )}
                       {totalDone}/6
                     </span>
                   </div>
 
-                  <h3 className="mt-2 text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
-                    {stage.name}
-                  </h3>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                      {stage.name}
+                    </h3>
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                        status === 'done'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : status === 'in-progress'
+                          ? 'bg-[var(--status-info)]/15 text-[var(--status-info)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {status === 'in-progress' ? 'live' : status}
+                    </span>
+                  </div>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">{stage.tagline}</p>
                 </div>
 
@@ -76,7 +161,7 @@ export function SpineMap({
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                    <span>{powDone}/3 Proof</span>
+                    <span className="tabular-nums">{powDone}/3 Proof</span>
                     <span className="truncate font-mono text-[var(--text-primary)]">
                       {primaryTool
                         ? stackLens === 'azure'
@@ -87,13 +172,6 @@ export function SpineMap({
                   </div>
                 </div>
               </button>
-
-              {idx < STAGES.length - 1 && (
-                <ArrowRight
-                  aria-hidden="true"
-                  className="mx-auto my-1 h-4 w-4 rotate-90 text-[var(--text-secondary)] lg:hidden"
-                />
-              )}
             </div>
           );
         })}

@@ -9,3 +9,10 @@
 - [x] **T7:** Build interactive visualizations and all 6 routes (`HomePage`, `FailuresPage`, `GovernancePage`, `ToolsPage`, `TemplatesPage`, `MarketPage`) + `App.tsx` with `HashRouter` and `React.lazy()`
 - [x] **T8:** Configure GitHub Actions CI/CD (`.github/workflows/deploy.yml`), Playwright E2E tests (`playwright.config.ts`, `tests/e2e/smoke.spec.ts`), and `README.md`
 - [x] **T9:** Run full verification gate (`typecheck`, `lint`, `build`, `playwright test`) and fix any issues until 100% green
+
+## UI/UX Editorial Upgrade (`PROMPTS/ui-ux-upgrade-prompt.md`)
+- [x] **U1:** Add pure-CSS `Light Beam` CTA & `Bento` hairline spotlight utilities (`src/index.css`, `src/components/ui/Primitives.tsx`)
+- [x] **U2:** Implement `Shrinking Sticky Header` (`Header.tsx`) & `Timeline: Horizontal Roadmap` rail (`SpineMap.tsx`)
+- [x] **U3:** Apply `Bento` cards (`IcebergExplorer.tsx`), `Light Beam` CTA (`HomePage.tsx`), `Sticky Content Switch` (`GovernancePage.tsx`), and `tabular-nums` (`CostCalculator.tsx`)
+- [x] **U4:** Add all 7 validation test cases (`TC-01`–`TC-07`) in `tests/e2e/smoke.spec.ts`
+- [x] **U5:** Run `typecheck`, `lint`, `build`, `playwright test`, push to GitHub, and verify live deployment

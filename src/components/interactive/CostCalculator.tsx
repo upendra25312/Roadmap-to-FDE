@@ -222,26 +222,26 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
           <div className="text-xs text-[var(--text-secondary)]">Token Cost / Task</div>
-          <div className="mt-1 font-mono text-lg font-bold text-[var(--text-primary)]">
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
             ${metrics.tokenCostPerTask.toFixed(4)}
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
           <div className="text-xs text-[var(--text-secondary)]">Blended Cost / Task</div>
-          <div className="mt-1 font-mono text-lg font-bold text-[var(--accent)]">
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--accent)]">
             ${metrics.blendedCostPerTask.toFixed(2)}
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
           <div className="text-xs text-[var(--text-secondary)]">Monthly Run-Rate</div>
-          <div className="mt-1 font-mono text-lg font-bold text-[var(--text-primary)]">
+          <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
             ${metrics.monthlyRunRate.toLocaleString('en-US', { maximumFractionDigits: 0 })}
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
           <div className="text-xs text-[var(--text-secondary)]">Monthly Net Savings</div>
           <div
-            className={`mt-1 font-mono text-lg font-bold ${
+            className={`mt-1 font-mono text-lg font-bold tabular-nums ${
               metrics.monthlySavings >= 0 ? 'text-[var(--status-info)]' : 'text-[var(--status-risk)]'
             }`}
           >

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { StackLens, ThemeMode } from '../../types/roadmap';
@@ -34,10 +34,31 @@ export function Header({
   onOpenProgress,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className={`sticky top-0 z-40 border-b border-[var(--border-subtle)] transition-all duration-200 ${
+        scrolled
+          ? 'bg-[var(--bg-canvas)]/95 shadow-sm backdrop-blur-lg'
+          : 'bg-[var(--bg-canvas)]/85 backdrop-blur-md'
+      }`}
+    >
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 transition-all duration-200 sm:px-6 ${
+          scrolled ? 'py-2' : 'py-3'
+        }`}
+      >
         <div className="flex items-center gap-6">
           <NavLink to="/" className="flex items-center gap-2.5 text-left">
             <span className="rounded-md border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-1 font-mono text-xs font-bold tracking-wider text-[var(--accent)]">
@@ -123,7 +144,7 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
           >
             <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-            <span>
+            <span className="tabular-nums">
               {completedCount} / {totalCount}
             </span>
           </button>

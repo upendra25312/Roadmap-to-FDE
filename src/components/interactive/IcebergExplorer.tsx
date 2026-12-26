@@ -16,7 +16,7 @@ export function IcebergExplorer() {
   const [focus, setFocus] = useState<'above' | 'below'>('below');
 
   return (
-    <Card className="space-y-4">
+    <Card bento className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Badge tone="info">REALITY CHECK</Badge>
@@ -117,7 +117,7 @@ export function IcebergExplorer() {
               {BELOW_WATERLINE_LAYERS.map((layer, idx) => (
                 <div
                   key={layer}
-                  className="flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+                  className="bento-card flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)]/60"
                 >
                   <span className="font-mono text-[var(--accent)]">0{idx + 1}</span>
                   <span>{layer}</span>

@@ -61,7 +61,7 @@ export function HomePage({
             <button
               type="button"
               onClick={onOpenDiagnostic}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] hover:opacity-90"
+              className="light-beam-btn inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] hover:opacity-90"
             >
               <Sparkles className="h-4 w-4" />
               Take 60-Second Self-Check
