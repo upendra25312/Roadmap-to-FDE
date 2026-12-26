@@ -92,7 +92,7 @@ test('AZ-04: search resolves legacy names, shorthands and credentials', async ({
   const expected: [string, RegExp][] = [
     ['Azure AI Search', /Foundry IQ/], ['AutoGen', /Agent Framework/], ['SK', /Agent Framework/], ['AOAI', /Microsoft Foundry/],
     ['PTU', /Model Router/], ['OBO', /3-plane identity/], ['Azure AD', /3-plane identity/], ['Azure Active Directory', /3-plane identity/], ['Private DNS', /Landing Zones/], ['RACI', /RACI/],
-    ['Global Standard', /Gotchas/], ['resync', /Gotchas/], ['AI-103', /AI-103|Certifications/], ['Tokenomics', /Tokenomics/], ['FinOps', /FinOps/],
+    ['Global Standard', /Gotchas/], ['resync', /Gotchas/], ['AI-103', /AI-103|Certifications/], ['Tokenomics', /Tokenomics/], ['FinOps', /FinOps/], ['Frontier', /Frontier/], ['Well-Architected', /Well-Architected/],
   ];
   await open(page, '');
   for (const [query, result] of expected) {
@@ -117,8 +117,8 @@ test('AZ-05: external Microsoft links match the allowlist, with no tracking para
       els.map((a) => ({ href: a.getAttribute('href')!, target: a.getAttribute('target'), rel: a.getAttribute('rel') }))
     );
     for (const { href, target, rel } of links) {
-      expect(href.toLowerCase(), where).not.toMatch(/utm_|gclid|gad_/);
-      if (!/microsoft\.com|azure\.github\.io/.test(href)) continue;
+      expect(href.toLowerCase(), where).not.toMatch(/utm_|gclid|gad_|wt\.mc_/);
+      if (!/microsoft\.com|azure\.github\.io|skillupwithlevelup\.com/.test(href)) continue;
       expect(ALLOWED.has(href), `${where}: ${href}`).toBe(true);
       expect(target, href).toBe('_blank');
       expect(rel, href).toBe('noopener noreferrer');
@@ -133,6 +133,9 @@ test('AZ-05: external Microsoft links match the allowlist, with no tracking para
   await page.getByRole('button', { name: /Take 60-Second Self-Check/i }).click();
   await audit('self-check');
   expect(seen.size).toBeGreaterThan(20);
+  for (const added of ['well-architected/ai/', 'framework/ai/plan', 'tools/toolbox', 'ai-foundry-protect/', 'purview-protect-ai/', 'levelup.com/frontier']) {
+    expect([...seen].some((u) => u.endsWith(added)), added).toBe(true);
+  }
 });
 
 test('AZ-06: no console errors or failed requests, and saved progress survives', async ({ page }) => {

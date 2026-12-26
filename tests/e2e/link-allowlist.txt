@@ -28,3 +28,9 @@ https://learn.microsoft.com/en-us/credentials/certifications/resources/study-gui
 https://aiskillsnavigator.microsoft.com/en-us/playlists/precreated/precreatedplaylist-ff0ee36feb59e98babf17c9e9df8217c77d92340c1b31557311bbdb51cbe28b4
 https://learn.microsoft.com/en-us/credentials/certifications/agentic-ai-business-solutions-architect/
 https://aiskillsnavigator.microsoft.com/en-us/playlists/precreated/precreatedplaylist-fea5f324ae713ca1696aca167ad50c221745ff5c6fd017f8efe2ee15353de958
+https://learn.microsoft.com/en-us/azure/well-architected/ai/
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/plan
+https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/toolbox
+https://learn.microsoft.com/en-us/training/paths/defender-for-cloud-ai-foundry-protect/
+https://learn.microsoft.com/en-us/training/paths/purview-protect-ai/
+https://skillupwithlevelup.com/frontier

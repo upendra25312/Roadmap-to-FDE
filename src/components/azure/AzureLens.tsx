@@ -4,6 +4,7 @@ import {
   AZURE_GOTCHAS,
   CERT_PATH,
   CERT_TIP,
+  FRONTIER_BADGE,
   GOVERNANCE_EXAMPLE,
   GOVERNANCE_MAPPING,
   IQ_FOOTNOTE,
@@ -11,6 +12,7 @@ import {
   NOT_DEFAULT_NOTE,
   PLATFORM_CHOICES,
   PRACTICE_LINKS,
+  PURVIEW_PATH,
   RACI_PARTIES,
   RACI_ROWS,
   SECRETLESS_NOTE,
@@ -220,6 +222,9 @@ export function CertificationStrip() {
         ))}
       </ol>
       <p className="text-xs text-[var(--text-secondary)]">{CERT_TIP}</p>
+      <div className="border-t border-[var(--border-subtle)] pt-3">
+        <PracticeCard link={FRONTIER_BADGE} />
+      </div>
     </section>
   );
 }
@@ -275,6 +280,7 @@ export function AzureGovernanceSection() {
           ))}
         </ul>
         <p className={muted}>{SECRETLESS_NOTE}</p>
+        <PracticeCard link={PURVIEW_PATH} />
       </Card>
       <SharedResponsibilityStrip />
       <section className={box}>

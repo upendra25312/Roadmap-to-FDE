@@ -21,7 +21,7 @@ Line numbers move; search the file for the quoted text.
    - [ ] Verified
 8. **Microsoft-managed voice recording retention and BYO private-endpoint behaviour.** `src/data/azure.ts` (gotcha `hosted-state`)
    - [ ] Verified
-9. **External URLs outside the allowlist** (for example `azure/foundry/concepts/architecture`, `agent-framework/overview`). None were added. `tests/e2e/link-allowlist.txt`, `src/data/azure.ts` (`LINKS`)
+9. **External URLs outside the allowlist** (for example `azure/foundry/concepts/architecture`, `agent-framework/overview`). The six links added on 2026-12-26 are listed under Links. `tests/e2e/link-allowlist.txt`, `src/data/azure.ts` (`LINKS`)
    - [ ] Verified
 10. **January 11, 2027 exam updates (AB-100, AB-731).** Re-check study guides and skills measured after that date. `src/data/azure.ts` (`EXAM_UPDATE`)
     - [ ] Verified
@@ -41,5 +41,8 @@ AI Gateway GA, free quota, billing date, price tiers and region count; the five 
 
 ## Links
 
-All 30 allowlisted URLs returned HTTP 200 on 2026-12-26. That shows the pages load, not that their content matches. AI Skills Navigator is a single-page app, so its 200 does not prove a playlist exists.
+All 36 allowlisted URLs returned HTTP 200 on 2026-12-26. That shows the pages load, not that their content matches. AI Skills Navigator is a single-page app, so its 200 does not prove a playlist exists.
+Added after the first release: Well-Architected AI guidance, Plan for AI adoption, Foundry toolbox, the Defender for Cloud and Purview learning paths, and the Frontier badge page. Module counts and times come from Microsoft's public Learn catalog. Learn Plans were left out because Microsoft retires them on March 1, 2027.
+- [ ] Verified: who can earn the Frontier badge outside a Microsoft partner. The page and its FAQ only say access varies by partner program; the site tells readers to check. The page lists GH-300 or GH-600, its FAQ lists only GH-300.
+- [ ] Verified: Foundry toolbox GA/Preview status. Shown as `Verify Docs`.
 - [ ] Verified: both playlist links open the named playlist in a signed-in browser.

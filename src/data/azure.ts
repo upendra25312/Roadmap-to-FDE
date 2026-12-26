@@ -5,7 +5,7 @@ import type { AzureGotcha, AzureService, AzureStageContent, PracticeLink, StageI
 const LEARN = 'https://learn.microsoft.com/en-us';
 const ASN = 'https://aiskillsnavigator.microsoft.com/';
 
-/** The only Microsoft links the site may render. No tracking parameters. */
+/** The only Microsoft and partner links the site may render. No tracking parameters. */
 export const LINKS = {
   ignite: 'https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-ignite-2026/',
   rbac: `${LEARN}/azure/foundry/concepts/rbac-foundry`,
@@ -37,6 +37,12 @@ export const LINKS = {
   finops: `${ASN}en-us/playlists/precreated/precreatedplaylist-ff0ee36feb59e98babf17c9e9df8217c77d92340c1b31557311bbdb51cbe28b4`,
   ab100: `${LEARN}/credentials/certifications/agentic-ai-business-solutions-architect/`,
   proBadge: `${ASN}en-us/playlists/precreated/precreatedplaylist-fea5f324ae713ca1696aca167ad50c221745ff5c6fd017f8efe2ee15353de958`,
+  wafAi: `${LEARN}/azure/well-architected/ai/`,
+  cafPlan: `${LEARN}/azure/cloud-adoption-framework/ai/plan`,
+  toolbox: `${LEARN}/azure/foundry/agents/how-to/tools/toolbox`,
+  defenderFoundry: `${LEARN}/training/paths/defender-for-cloud-ai-foundry-protect/`,
+  purviewAi: `${LEARN}/training/paths/purview-protect-ai/`,
+  frontier: 'https://skillupwithlevelup.com/frontier',
 } as const;
 
 export const NAMING_NOTE =
@@ -115,6 +121,7 @@ export const STAGE_AZURE: Record<StageId, AzureStageContent> = {
     ],
     scaleOut: [
       { name: 'Foundry Agent Service', detail: 'Managed agent hosting.', featureStatuses: [{ capability: 'Voice agents', status: 'GA' }, { capability: 'A2A tool', status: 'GA' }, { capability: 'Hosted-agent egress controls', status: 'GA' }, { capability: 'Autonomous agents', status: 'Preview' }, { capability: 'Memory snapshots', status: 'Preview' }, { capability: 'Hosted agents on AKS', status: 'Verify' }], learnUrl: LINKS.ignite },
+      { name: 'Foundry toolbox', releaseStatus: 'Verify Docs', detail: 'Gives hosted agents their tools through one managed, versioned endpoint. Connecting a non-Foundry tool can add cost and send data outside Foundry’s compliance boundary, so clear it with InfoSec first.', learnUrl: LINKS.toolbox },
       { name: 'Fabric IQ', iqWorkload: 'Fabric IQ', detail: 'OneLake and Power BI ontologies.', featureStatuses: [{ capability: 'OneLake item-level permissions', status: 'Preview' }] },
       { name: 'Azure Content Understanding', releaseStatus: 'GA', detail: 'Semantic chunking and image descriptions in the 2026-10-01 API.', learnUrl: LINKS.searchWhatsNew },
     ],
@@ -167,6 +174,7 @@ const EXAM_UPDATE = 'English-language exam update scheduled January 11, 2027.';
 
 export const PRACTICE_LINKS: Record<StageId, PracticeLink[]> = {
   hear: [
+    { title: 'Plan for AI adoption', type: 'Guide', level: 'All Roles', durationOrFormat: 'Cloud Adoption Framework article', valueNote: 'Use it in discovery to trace each use case back to business value before anyone picks a model.', url: LINKS.cafPlan },
     { title: 'AI Transformation Leader (Exam AB-731)', type: 'Certification', level: 'Beginner', durationOrFormat: '45 min exam', valueNote: 'Business leaders: build/buy/extend, AI council, token ROI, governance, Copilot billing.', url: LINKS.ab731, examUpdateNote: EXAM_UPDATE },
     { title: 'Optional foundation: Azure AI Fundamentals (Exam AI-901)', type: 'Certification', level: 'Beginner', durationOrFormat: '~$99 USD, varies by region', valueNote: 'Updated April 15, 2026 around Microsoft Foundry.', url: LINKS.ai901 },
   ],
@@ -176,11 +184,13 @@ export const PRACTICE_LINKS: Record<StageId, PracticeLink[]> = {
     { title: 'Applied Skill: Get started developing agents in Microsoft Foundry', type: 'Applied Skill', level: 'Beginner', durationOrFormat: COOLDOWN, valueNote: 'Deploy a model, then create and test an agent.', url: LINKS.skillAgents },
   ],
   build: [
+    { title: 'Azure Well-Architected guidance for AI workloads', type: 'Guide', level: 'All Roles', durationOrFormat: 'Reference docs and assessment tool', valueNote: 'Check your design against it before architecture review. Includes a baseline Foundry chat architecture, with a landing-zone version.', url: LINKS.wafAi },
     { title: 'Applied Skill: Integrate MCP tools with agents in Microsoft Foundry', type: 'Applied Skill', level: 'Intermediate', durationOrFormat: COOLDOWN, valueNote: 'Connect an agent to an MCP server and monitor tool usage.', url: LINKS.skillMcp },
     { title: 'Develop an AI agent with Microsoft Agent Framework', type: 'Learning Path', level: 'Intermediate', durationOrFormat: '55 min module', valueNote: 'Hands-on engineering start. The URL still says semantic-kernel.', url: LINKS.agentFrameworkModule },
     { title: 'What’s the deal with these IQs?', type: 'Video', level: 'All Roles', durationOrFormat: '1 min (Sep 2026)', valueNote: 'Quick explainer for the Microsoft IQ workloads.', url: ASN, searchHintOnAsn: "What's the deal with these IQs?" },
   ],
   ship: [
+    { title: 'Protect Microsoft Foundry solutions by using Microsoft Defender for Cloud', type: 'Learning Path', level: 'Intermediate', durationOrFormat: '4 modules (2 hr 42 min)', valueNote: 'Security posture, runtime threat protection and model guardrails: useful before the InfoSec gate.', url: LINKS.defenderFoundry },
     { title: 'Azure AI Apps and Agents Developer Associate (Exam AI-103)', type: 'Certification', level: 'Intermediate', durationOrFormat: '100 min (~$165 USD, varies by region)', valueNote: '25–30% plan and manage, 30–35% generative AI and agentic. AI-102 retired June 30, 2026 (AI-102T00 to AI-103T00); no transition credit, the full exam is required.', url: LINKS.ai103 },
     { title: 'AI-103 study guide', type: 'Learning Path', level: 'Intermediate', durationOrFormat: 'Skills measured', valueNote: 'Quotas, drift, safety events, keyless credentials, indirect prompt injection in images, hybrid LLM and rules.', url: LINKS.ai103Guide },
   ],
@@ -196,6 +206,14 @@ export const FURTHER_WATCHING: PracticeLink = {
 
 export const PRO_BADGE: PracticeLink = {
   title: 'Get recognized for your GitHub Copilot skills: Meet Pro Badge', type: 'Pro Badge', level: 'All Roles', durationOrFormat: '27 items, ~14 hr 24 min', valueNote: 'Real-usage proficiency note: finishing playlists alone does not raise mastery. Shipping real systems, and knowing when deterministic code beats AI, does.', url: LINKS.proBadge,
+};
+
+export const PURVIEW_PATH: PracticeLink = {
+  title: 'Secure AI interactions and environments with Microsoft Purview', type: 'Learning Path', level: 'Intermediate', durationOrFormat: '4 modules (3 hr 30 min)', valueNote: 'For the client’s data-security team: protecting sensitive data in Copilot, other AI apps and developer AI.', url: LINKS.purviewAi,
+};
+
+export const FRONTIER_BADGE: PracticeLink = {
+  title: 'Frontier Transformation Engineer badge', type: 'Partner Badge', level: 'Expert', durationOrFormat: '11 courses, ~86 hours (LevelUp by Technofocus, sponsored by Microsoft)', valueNote: 'Builds on AI-103 (an active AI-102 also counts), AB-100, and GH-300 or GH-600, then five project assessments and one on Hypervelocity Engineering (80% to pass each). Aimed at Microsoft partner staff: setup asks for a work email and Partner Center linking. Access and funding vary by partner program, so check with your partner admin first.', url: LINKS.frontier,
 };
 
 export const AZURE_GOTCHAS: AzureGotcha[] = [

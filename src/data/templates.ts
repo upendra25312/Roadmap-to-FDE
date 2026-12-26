@@ -417,6 +417,7 @@ export const TEMPLATES: TemplateItem[] = [
 - **3-plane identity:** Workload (Managed Identity / WIF), Agent (Microsoft Entra Agent ID), User (On-Behalf-Of).
 - **Deployment type and data residency:** [Global Standard / Data Zone Standard / Regional Standard]
 - **Model Router:** \`model="auto"\` (Preview) processes data as Global Standard. Do not use it for residency-bound traffic.
+- **Design check:** Reviewed against Azure Well-Architected guidance for AI workloads (learn.microsoft.com/azure/well-architected/ai)? [Yes / No]
 - **SOW rule:** Preview features sit behind feature flags with a GA fallback and written sponsor risk acceptance.
 - **Azure AI Gateway billing:** paid billing starts January 1, 2027, after 10,000 free requests per subscription each month.
 `,

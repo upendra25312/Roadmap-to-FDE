@@ -105,7 +105,7 @@ export interface AzureGotcha {
 
 export interface PracticeLink {
   title: string;
-  type: 'Interactive Lab' | 'Applied Skill' | 'Playlist' | 'Learning Path' | 'Certification' | 'Video' | 'Pro Badge';
+  type: 'Interactive Lab' | 'Applied Skill' | 'Playlist' | 'Learning Path' | 'Certification' | 'Video' | 'Pro Badge' | 'Guide' | 'Partner Badge';
   level: 'Beginner' | 'Intermediate' | 'Expert' | 'All Roles';
   durationOrFormat: string;
   valueNote: string;

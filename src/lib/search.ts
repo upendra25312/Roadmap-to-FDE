@@ -4,7 +4,7 @@ import { TOOLS } from '../data/tools';
 import { TEMPLATES } from '../data/templates';
 import { FAILURE_CASE_STUDIES } from '../data/failures';
 import { OWASP_2026_ITEMS } from '../data/governance';
-import { AZURE_GOTCHAS, PRACTICE_LINKS, PRO_BADGE, STAGE_AZURE } from '../data/azure';
+import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PRO_BADGE, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -120,6 +120,8 @@ function azureDocs(): SearchDocument[] {
   add({ id: 'azure-gotchas', route: '/', title: 'Azure Enterprise Gotchas', subtitle: 'What Azure still does not do for you', keywords: AZURE_GOTCHAS.map((g) => `${g.title} ${g.impact} ${g.mitigation}`).join(' ') + ' resync private endpoint enable_sensitive_data', aliases: ['Spotlighting', 'resync', 'No trace data found', 'Global Standard', 'enable_sensitive_data', 'private endpoint', 'Data Zone'] });
   add({ id: 'azure-raci', route: '/governance', title: 'Shared Responsibility (RACI)', subtitle: 'Azure governance mapping', keywords: 'MXC secretless identity', aliases: ['RACI', 'MXC'] });
   add({ id: 'azure-certs', route: '/tools', title: 'Certifications and labs progression', subtitle: 'AI-901, AB-731, AI-103, AB-100', keywords: 'AI-102 AI-103 Applied Skills AI Skills Navigator', aliases: ['AI-102', 'Applied Skills', 'AI Skills Navigator'] });
+  add({ id: 'azure-frontier', route: '/tools', title: FRONTIER_BADGE.title, subtitle: 'Partner badge, after the certification path', keywords: 'LevelUp Hypervelocity GH-300 GH-600' });
+  add({ id: 'azure-purview-path', route: '/governance', title: PURVIEW_PATH.title, subtitle: 'Learning path for data-security teams', keywords: 'Purview DLP training' });
   add({ id: 'azure-probadge', route: '/', title: PRO_BADGE.title, subtitle: 'Shown in the self-check', keywords: 'Pro Badge GitHub Copilot', aliases: ['Pro Badge'] });
   add({ id: 'azure-finops', route: '/templates', title: 'Tokenomics and FinOps Concepts', subtitle: 'Beside the Cost-per-Task calculator', keywords: 'Tokenomics FinOps playlist', aliases: ['Tokenomics', 'FinOps'] });
   return docs;
