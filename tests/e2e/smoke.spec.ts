@@ -265,6 +265,16 @@ test.describe('Roadmap to FDE', () => {
     await expect(body).toContainText('Never');
     await expect(body).toContainText('Not reachable');
     await expect(body).not.toContainText('Infinity');
+
+    // A cleared box stays empty, so the next digit is not typed after a 0.
+    const tasks = page.getByLabel('Monthly Tasks');
+    await tasks.fill('');
+    await expect(tasks).toHaveValue('');
+    await tasks.pressSequentially('3');
+    await expect(tasks).toHaveValue('3');
+    const escalated = page.getByLabel('% Escalated to Human');
+    await escalated.fill('150');
+    await expect(escalated).toHaveValue('100');
   });
 
   test('TC-15: every factual source and case study has an https link', async ({ page }) => {
@@ -363,6 +373,15 @@ test.describe('Roadmap to FDE', () => {
     await expect(checklist(page)).toHaveAccessibleName('Your checklist: 2 of 30 done');
   });
 
+  test('TC-23: saved progress the site cannot read is copied before it is replaced', async ({ page }) => {
+    await open(page, './');
+    for (const raw of ['{"version":2,"completedProofIds":["hear-pow-1"]}', 'not json']) {
+      await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, raw]);
+      await page.reload();
+      await expect.poll(() => page.evaluate((k) => localStorage.getItem(`${k}_unreadable`), KEY)).toBe(raw);
+    }
+  });
+
   test('TC-19: search keys act on what is focused, and reset disarms on close', async ({ page }) => {
     await page.goto('./');
     await expect(page.locator('h1')).toBeVisible();
@@ -410,6 +429,7 @@ test.describe('Roadmap to FDE', () => {
       // The end of each template must reach the file, and no markdown marks may be printed.
       const last = tpl.format === 'json' ? 'CASE-20' : 'Page 1';
       expect(pdf).toContain(last);
+      expect(pdf).toContain('Roadmap to FDE - ');
       expect(pdf).not.toContain('**');
       if (process.env.PDF_DIR) await download.saveAs(`${process.env.PDF_DIR}/${download.suggestedFilename()}`);
     }

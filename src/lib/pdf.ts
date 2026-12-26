@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { SITE_NAME } from '../routes/meta';
 
 // A4 in mm
 const MARGIN = 18;
@@ -170,7 +171,7 @@ export function buildPdf(title: string, content: string): jsPDF {
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110);
-    doc.text(`FDE//MAP - ${title}`, MARGIN, 287);
+    doc.text(`${SITE_NAME} - ${title}`, MARGIN, 287);
     doc.text(`Page ${p} of ${pages}`, 210 - MARGIN, 287, { align: 'right' });
   }
   return doc;

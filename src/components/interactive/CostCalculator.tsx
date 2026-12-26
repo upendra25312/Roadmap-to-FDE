@@ -40,10 +40,8 @@ const INPUT_CLASS =
 
 const usd = (value: number) => Math.round(value).toLocaleString('en-US');
 
-function clampNonNeg(value: number, max?: number): number {
-  if (!Number.isFinite(value) || value < 0) return 0;
-  if (max !== undefined && value > max) return max;
-  return value;
+function clampNonNeg(value: number): number {
+  return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
 export function CostCalculator({
@@ -53,14 +51,20 @@ export function CostCalculator({
   compact?: boolean;
   showFinopsLink?: boolean;
 }) {
-  const [inputs, setInputs] = useState<CostInputs>(DEFAULT_INPUTS);
+  // The boxes hold what was typed; the maths reads numbers from it. An empty box counts as 0.
+  const [text, setText] = useState(
+    () => Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>
+  );
+  const inputs = useMemo(
+    () => Object.fromEntries(Object.entries(text).map(([k, v]) => [k, clampNonNeg(parseFloat(v))])) as unknown as CostInputs,
+    [text]
+  );
 
   const updateField = (key: keyof CostInputs, raw: string, max?: number) => {
     const parsed = parseFloat(raw);
-    setInputs((prev) => ({
-      ...prev,
-      [key]: clampNonNeg(Number.isNaN(parsed) ? 0 : parsed, max),
-    }));
+    // Rewrite the box only when the value is out of range.
+    const next = parsed < 0 ? '0' : max !== undefined && parsed > max ? String(max) : raw;
+    setText((prev) => ({ ...prev, [key]: next }));
   };
 
   const metrics = useMemo(() => {
@@ -165,7 +169,7 @@ export function CostCalculator({
           <input
             type="number"
             min={0}
-            value={inputs.avgInputTokens}
+            value={text.avgInputTokens}
             onChange={(e) => updateField('avgInputTokens', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -175,7 +179,7 @@ export function CostCalculator({
           <input
             type="number"
             min={0}
-            value={inputs.avgOutputTokens}
+            value={text.avgOutputTokens}
             onChange={(e) => updateField('avgOutputTokens', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -186,7 +190,7 @@ export function CostCalculator({
             type="number"
             min={0}
             step="0.5"
-            value={inputs.callsPerTask}
+            value={text.callsPerTask}
             onChange={(e) => updateField('callsPerTask', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -197,7 +201,7 @@ export function CostCalculator({
             type="number"
             min={1}
             step="0.1"
-            value={inputs.loopMultiplier}
+            value={text.loopMultiplier}
             onChange={(e) => updateField('loopMultiplier', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -207,7 +211,7 @@ export function CostCalculator({
           <input
             type="number"
             min={0}
-            value={inputs.monthlyVolume}
+            value={text.monthlyVolume}
             onChange={(e) => updateField('monthlyVolume', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -218,7 +222,7 @@ export function CostCalculator({
             type="number"
             min={0}
             step="0.05"
-            value={inputs.pricePer1MInput}
+            value={text.pricePer1MInput}
             onChange={(e) => updateField('pricePer1MInput', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -229,7 +233,7 @@ export function CostCalculator({
             type="number"
             min={0}
             step="0.05"
-            value={inputs.pricePer1MOutput}
+            value={text.pricePer1MOutput}
             onChange={(e) => updateField('pricePer1MOutput', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -240,7 +244,7 @@ export function CostCalculator({
             type="number"
             min={0}
             max={100}
-            value={inputs.escalationPct}
+            value={text.escalationPct}
             onChange={(e) => updateField('escalationPct', e.target.value, 100)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -251,7 +255,7 @@ export function CostCalculator({
             type="number"
             min={0}
             step="0.25"
-            value={inputs.humanEscalationCost}
+            value={text.humanEscalationCost}
             onChange={(e) => updateField('humanEscalationCost', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -262,7 +266,7 @@ export function CostCalculator({
             type="number"
             min={0}
             step="0.25"
-            value={inputs.manualBaselineCost}
+            value={text.manualBaselineCost}
             onChange={(e) => updateField('manualBaselineCost', e.target.value)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
           />
@@ -277,7 +281,7 @@ export function CostCalculator({
               type="number"
               min={0}
               step="500"
-              value={inputs[field.key]}
+              value={text[field.key]}
               onChange={(e) => updateField(field.key, e.target.value)}
               className={INPUT_CLASS}
             />

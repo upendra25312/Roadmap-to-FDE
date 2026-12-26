@@ -41,15 +41,22 @@ function readInitialTheme(): ThemeMode {
 
 function loadStoredState(): AppStateV1 {
   const fallback: AppStateV1 = { ...DEFAULT_STATE, theme: readInitialTheme() };
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed: unknown = JSON.parse(raw);
-    if (!isValidAppState(parsed)) return fallback;
-    return dropUnknownIds(parsed);
+    if (isValidAppState(parsed)) return dropUnknownIds(parsed);
   } catch {
-    return fallback;
+    // Unreadable storage or bad JSON: handled below.
   }
+  // The save effect is about to overwrite what could not be read, so keep a copy.
+  try {
+    if (raw) window.localStorage.setItem(`${STORAGE_KEY}_unreadable`, raw);
+  } catch {
+    // Storage is full or blocked; the save effect will fail the same way.
+  }
+  return fallback;
 }
 
 export function isValidAppState(value: unknown): value is AppStateV1 {
