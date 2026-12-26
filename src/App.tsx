@@ -36,7 +36,7 @@ const ROUTE_META: Record<string, [title: string, description: string]> = {
   '/governance': ['Governance — FDE//MAP', 'Deterministic controls around one model call, with an OWASP GenAI LLM Top 10 (2026) control map.'],
   '/tools': ['Tools — FDE//MAP', 'Priority tools for Forward Deployed Engineers, vendor-neutral and Azure equivalents side by side.'],
   '/templates': ['Templates and Calculator — FDE//MAP', 'Copy-ready starter templates, a 20-case eval matrix and a cost-per-task calculator.'],
-  '/market': ['Market — FDE//MAP', 'May 2026 enterprise AI deployment ventures and unverified India compensation estimates.'],
+  '/market': ['Market — FDE//MAP', 'May 2026 enterprise AI deployment ventures and published India pay figures.'],
 };
 
 function AppShell() {

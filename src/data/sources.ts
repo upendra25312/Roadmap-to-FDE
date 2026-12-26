@@ -37,9 +37,9 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
   {
     id: 'src-india-comp',
     category: 'Market Context',
-    title: 'Directional India FDE Compensation Ranges',
+    title: 'India FDE Pay: One Published Article',
     details:
-      "Unverified. The salary bands on the Market page could not be traced to a readable source. The linked article reports published figures for comparison.",
+      "Not checked by us. The linked article reports these figures; we show no estimates of our own.",
     links: [
       { label: 'Simpliaxis salary article', url: 'https://www.simpliaxis.com/resources/forward-deployed-engineer-salary-in-india' },
     ],

@@ -127,14 +127,6 @@ export interface OwaspItem {
   azureControl: string;
 }
 
-export interface CompensationBand {
-  segment: string;
-  tier: 'Junior (0–2 yrs)' | 'Mid (2–5 yrs)' | 'Senior (5+ yrs)';
-  minLpa: number;
-  maxLpa: number;
-  notes: string;
-}
-
 export interface SourceCitation {
   id: string;
   category: 'Case Study' | 'Market Context' | 'Technical Standard' | 'Conceptual Inspiration';
