@@ -1,0 +1,45 @@
+# Pre-merge verification checklist (Azure Enterprise lens, Dec 2026)
+
+Sign off each item by hand before merging `feat/azure-enterprise-hardening` into `main`.
+Line numbers move; search the file for the quoted text.
+
+## Required items
+
+1. **Foundry IQ Serverless GA status.** Shown as `Verify Docs`. `src/data/azure.ts` ("Foundry IQ serverless prototyping")
+   - [ ] Verified
+2. **SharePoint permissions-only resync payload.** No literal REST payload is printed. `src/data/azure.ts` (gotcha `sharepoint-drift`)
+   - [ ] Verified
+3. **Spotlighting API scope and token limits.** No figures are printed. `src/data/azure.ts` (gotcha `spotlighting`, "Prompt Shields + Spotlighting")
+   - [ ] Verified
+4. **Defender for AI Services / Foundry Tools status.** Shown as `Verify Docs`, not GA. `src/data/azure.ts` ("Defender for AI Services / Foundry posture")
+   - [ ] Verified
+5. **Web IQ $8 / 1,000 tier.** Not printed on the site. A spot-check of `microsoft.com/en-us/webiq` on 2026-12-26 read $8 as the `Auto` API and $9 as `Auto Advanced`. `src/data/azure.ts` ("Web IQ")
+   - [ ] Verified
+6. **Hosted agents on AKS, and Managed Foundry IQ.** AKS shown as `Verify`; Managed Foundry IQ is not mentioned. `src/data/azure.ts` ("Foundry Agent Service")
+   - [ ] Verified
+7. **`avm/ptn/ai-ml/ai-foundry` AVM module name.** Not printed anywhere on the site. `src/data/azure.ts` ("Azure AI Landing Zones")
+   - [ ] Verified
+8. **Microsoft-managed voice recording retention and BYO private-endpoint behaviour.** `src/data/azure.ts` (gotcha `hosted-state`)
+   - [ ] Verified
+9. **External URLs outside the allowlist** (for example `azure/foundry/concepts/architecture`, `agent-framework/overview`). None were added. `tests/e2e/link-allowlist.txt`, `src/data/azure.ts` (`LINKS`)
+   - [ ] Verified
+10. **January 11, 2027 exam updates (AB-100, AB-731).** Re-check study guides and skills measured after that date. `src/data/azure.ts` (`EXAM_UPDATE`)
+    - [ ] Verified
+11. **"See How Far One Agent Goes in Copilot Studio" deep link.** Links to the AI Skills Navigator home with a search hint. `src/data/azure.ts` (`PRACTICE_LINKS.prototype`)
+    - [ ] Verified
+
+## Found while building
+
+- [ ] Verified: **Azure SQL indexed knowledge source status.** The brief marks it GA in one section and gives no status in another. Shown as `Verify`. `src/data/azure.ts` ("Foundry IQ (Azure AI Search)")
+- [ ] Verified: **Agent Framework "MIT license".** Not printed. The spot-check found it only in a comment reply on the release post, not in the post body.
+- [ ] Verified: **AI Gateway free quota wording.** The GA post's intro says "per gateway", its pricing footnote says "per subscription". The site uses per subscription. `src/data/azure.ts` (`GATEWAY`), `src/data/templates.ts`
+- [ ] Verified: **Everything else in the Azure lens.** The text comes from the hardening brief. Only the list below was spot-checked against its source page on 2026-12-26.
+
+## Spot-checked on 2026-12-26 (matched the source)
+
+AI Gateway GA, free quota, billing date, price tiers and region count; the five Foundry role names; Model Router `Auto` preview and Global Standard processing; Model Router not in Azure Government; Web IQ $1 and $7 prices; Agent Framework 1.0 date and migration assistants; AB-100 and AB-731 January 11, 2027 updates; AI-103 as an AB-100 prerequisite.
+
+## Links
+
+All 30 allowlisted URLs returned HTTP 200 on 2026-12-26. That shows the pages load, not that their content matches. AI Skills Navigator is a single-page app, so its 200 does not prove a playlist exists.
+- [ ] Verified: both playlist links open the named playlist in a signed-in browser.

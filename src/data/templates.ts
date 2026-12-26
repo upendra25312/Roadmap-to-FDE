@@ -319,6 +319,13 @@ export const TEMPLATES: TemplateItem[] = [
 - **Stateless MCP Endpoints:** List allowed read tools vs. HITL-gated write tools.
 - **Audit Log Sink:** Every tool invocation logs \`trace_id\`, \`user_id\`, \`tool_name\`, \`policy_decision\`, and \`timestamp\`.
 
+## Azure Enterprise Callouts (Dec 2026, verify before use)
+- **Workload identity:** Managed Identity / Workload Identity Federation in place? [Yes / No]
+- **Agent identity:** Microsoft Entra Agent ID with a named sponsor and a revoke path? [Yes / No]
+- **Delegated user identity:** On-Behalf-Of tokens enforce document ACLs? [Yes / No]
+- **Deployment type and data residency:** [Global Standard / Data Zone Standard / Regional Standard]
+- **Model Router warning:** \`model="auto"\` (Preview) processes data as Global Standard.
+
 **InfoSec Reviewer:** ___________________  **Target Review Date:** ___________
 `,
   },
@@ -389,7 +396,7 @@ export const TEMPLATES: TemplateItem[] = [
 - **Controlled Execution:** Idempotent downstream writes via MCP with HITL approval where required.
 
 ## 2. Retrieval & Index-Time ACLs
-- **Vector / Hybrid Store:** [pgvector / Azure AI Search]
+- **Vector / Hybrid Store:** [pgvector / Foundry IQ (Azure AI Search)]
 - **Metadata Required on Every Chunk:** \`doc_id\`, \`source_url\`, \`updated_at\`, \`tenant_id\`, \`acl_groups\`
 - **Stale Document Invalidation:** [Webhook / nightly sync / TTL]
 
@@ -405,6 +412,13 @@ export const TEMPLATES: TemplateItem[] = [
 - [ ] Unit + Pydantic contract tests pass.
 - [ ] Recorded-LLM integration tests cover all 4 unhappy paths above.
 - [ ] ACL isolation test verifies zero cross-tenant leakage.
+
+## 5. Azure Enterprise Callouts (Dec 2026, verify before use)
+- **3-plane identity:** Workload (Managed Identity / WIF), Agent (Microsoft Entra Agent ID), User (On-Behalf-Of).
+- **Deployment type and data residency:** [Global Standard / Data Zone Standard / Regional Standard]
+- **Model Router:** \`model="auto"\` (Preview) processes data as Global Standard. Do not use it for residency-bound traffic.
+- **SOW rule:** Preview features sit behind feature flags with a GA fallback and written sponsor risk acceptance.
+- **Azure AI Gateway billing:** paid billing starts January 1, 2027, after 10,000 free requests per subscription each month.
 `,
   },
   {
@@ -466,13 +480,19 @@ Track every Monday with the business sponsor:
 
 ## 3. Mandatory Model & Prompt Upgrade Gate
 1. Never swap model versions directly in production.
-2. Run full golden + regression suite (\`promptfoo\` / Azure AI Foundry Evaluations).
+2. Run full golden + regression suite (\`promptfoo\` / Microsoft Foundry Evaluations).
 3. Verify zero forbidden-promise violations and <= latency/cost budget before promotion.
 
 ## 4. Autonomous Handover Sign-Off
 - [ ] Client ops team completed tabletop rollback & incident drill.
 - [ ] Entra ID / IAM access reviews transferred to client admin.
 - [ ] Next high-ROI workflow logged in Stage 1 (HEAR) backlog.
+
+## 5. Azure Enterprise Exit Drills (client team does each one alone)
+- [ ] Handle a simulated quality or security incident.
+- [ ] Promote a prompt or model upgrade through the CI regression eval gate.
+- [ ] Review the weekly quality, cost, and latency dashboard.
+- [ ] Sign the operational on-call RACI.
 
 **Client Ops Sign-Off:** ___________________  **FDE Sign-Off:** ___________________
 `,

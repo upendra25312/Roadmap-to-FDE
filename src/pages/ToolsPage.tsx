@@ -2,12 +2,27 @@ import { useMemo, useState } from 'react';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { useLocation } from 'react-router-dom';
 import { LayoutGrid, Table } from 'lucide-react';
-import type { StackLens, StageId, ToolCategory, ToolPriority } from '../types/roadmap';
+import type { StackLens, StageId, ToolCategory, ToolItem, ToolPriority } from '../types/roadmap';
 import { TOOLS } from '../data/tools';
 import { Badge, Card } from '../components/ui/Primitives';
+import { CertificationStrip, PlatformDecisionStrip, StatusBadge, StatusPills } from '../components/azure/AzureLens';
 
 const STAGES_FILTER: ('all' | StageId)[] = ['all', 'hear', 'prototype', 'build', 'ship', 'run'];
 const PRIORITY_FILTER: ('all' | ToolPriority)[] = ['all', 'learn-first', 'learn-next', 'good-to-know'];
+const STATUS_FILTER = ['All', 'GA', 'Preview', 'Verify Docs'] as const;
+type StatusFilter = (typeof STATUS_FILTER)[number];
+
+/** A mixed-maturity tool counts under each of its statuses; an unbadged one needs checking. */
+function statusesOf(tool: ToolItem): StatusFilter[] {
+  const found = new Set<StatusFilter>();
+  for (const status of [tool.releaseStatus, ...(tool.featureStatuses ?? []).map((f) => f.status)]) {
+    if (status === 'GA / Preview') found.add('GA').add('Preview');
+    else if (status === 'Verify' || status === 'Verify Docs') found.add('Verify Docs');
+    else if (status) found.add(status);
+  }
+  return found.size ? [...found] : ['Verify Docs'];
+}
+
 const CATEGORY_FILTER: ('all' | ToolCategory)[] = [
   'all',
   'Discovery',
@@ -20,12 +35,35 @@ const CATEGORY_FILTER: ('all' | ToolCategory)[] = [
   'Observability',
 ];
 
+function AzureToolMeta({ tool }: { tool: ToolItem }) {
+  return (
+    <div className="mt-1.5 space-y-1">
+      {tool.legacyNames && (
+        <div className="text-xs text-[var(--text-secondary)]">formerly {tool.legacyNames.join(' + ')}</div>
+      )}
+      {tool.releaseStatus || tool.featureStatuses ? <StatusPills item={tool} /> : <StatusBadge status="Verify Docs" />}
+      {tool.learnUrl && (
+        <a
+          href={tool.learnUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-[var(--accent)] underline underline-offset-2"
+        >
+          Source
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
   const [view, setView] = useState<'bubble' | 'table'>('bubble');
   const [stageFilter, setStageFilter] = useState<'all' | StageId>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | ToolPriority>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | ToolCategory>('all');
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const azure = stackLens === 'azure';
 
   // A search result must be visible, so clear any filter that could hide it.
   const itemId = useItemFocus();
@@ -37,9 +75,10 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
     setPriorityFilter('all');
     setCategoryFilter('all');
     setSearch('');
+    setStatusFilter('All');
   }
 
-  const filtered = useMemo(() => {
+  const matching = useMemo(() => {
     const q = search.trim().toLowerCase();
     return TOOLS.filter((t) => {
       if (stageFilter !== 'all' && !t.stageIds.includes(stageFilter)) return false;
@@ -52,6 +91,9 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
       return true;
     });
   }, [stageFilter, priorityFilter, categoryFilter, search]);
+  // Status describes Azure services, so it only filters under the Azure lens.
+  const hasStatus = (tool: ToolItem, status: StatusFilter) => status === 'All' || statusesOf(tool).includes(status);
+  const filtered = azure ? matching.filter((t) => hasStatus(t, statusFilter)) : matching;
 
   return (
     <div className="space-y-8">
@@ -95,6 +137,9 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
           </button>
         </div>
       </header>
+
+      {azure && <PlatformDecisionStrip />}
+      {azure && <CertificationStrip />}
 
       {/* Filters */}
       <Card className="space-y-3">
@@ -147,6 +192,25 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
             ))}
           </select>
         </div>
+        {azure && (
+          <div role="group" aria-label="Filter by release status" className="flex flex-wrap gap-2">
+            {STATUS_FILTER.map((status) => (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={statusFilter === status}
+                onClick={() => setStatusFilter(status)}
+                className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                  statusFilter === status
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
+                    : 'border-[var(--border-strong)] text-[var(--text-secondary)]'
+                }`}
+              >
+                {status} ({matching.filter((t) => hasStatus(t, status)).length})
+              </button>
+            ))}
+          </div>
+        )}
       </Card>
 
       {view === 'bubble' ? (
@@ -179,6 +243,7 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
                   <div className="mt-2 text-sm font-bold text-[var(--text-primary)]">
                     {stackLens === 'azure' ? tool.azureEquivalent : tool.name}
                   </div>
+                  {azure && <AzureToolMeta tool={tool} />}
                 </div>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">{tool.purpose}</p>
               </div>
@@ -201,7 +266,10 @@ export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
               {filtered.map((tool) => (
                 <tr key={tool.id} data-item-id={`tool-${tool.id}`} tabIndex={-1} className="hover:bg-[var(--bg-elevated)]/40">
                   <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{tool.name}</td>
-                  <td className="px-4 py-3 text-[var(--status-info)]">{tool.azureEquivalent}</td>
+                  <td className="px-4 py-3 text-[var(--status-info)]">
+                    {tool.azureEquivalent}
+                    {azure && <AzureToolMeta tool={tool} />}
+                  </td>
                   <td className="px-4 py-3 font-mono uppercase text-[var(--text-secondary)]">
                     {tool.stageIds.join(', ')}
                   </td>

@@ -11,8 +11,8 @@ export const GOVERNANCE_NODES: GovernanceNode[] = [
       'Never holds direct database write credentials or raw policy authority',
     ],
     azureControls: [
-      'Azure AI Foundry Model Catalog with structured output schemas',
-      'Azure API Management AI Gateway enforcing token & rate quotas',
+      'Microsoft Foundry Model Catalog with structured output schemas',
+      'Azure AI Gateway enforcing token & rate quotas',
     ],
   },
   {
@@ -25,7 +25,7 @@ export const GOVERNANCE_NODES: GovernanceNode[] = [
       'Short-lived scoped tokens per user session',
     ],
     azureControls: [
-      'Microsoft Entra ID user claims + Azure AI Search security-trimming filters',
+      'Microsoft Entra ID user claims + Foundry IQ (Azure AI Search) security-trimming filters',
       'Microsoft Purview sensitivity label enforcement',
     ],
   },
@@ -40,7 +40,7 @@ export const GOVERNANCE_NODES: GovernanceNode[] = [
     ],
     azureControls: [
       'Microsoft Agent Framework deterministic workflow edges',
-      'APIM policy-based routing across Foundry model deployments',
+      'Azure AI Gateway policy-based routing across Foundry model deployments',
     ],
   },
   {
@@ -102,13 +102,13 @@ export const OWASP_2026_ITEMS: OwaspItem[] = [
     code: 'LLM02',
     name: "Sensitive Information Disclosure",
     mitigation: "Authorize before retrieval, minimize context, and scrub PII and secrets from outputs, tool arguments, traces, and logs.",
-    azureControl: "Azure AI Search ACL filters + Microsoft Presidio & Purview DLP",
+    azureControl: "Foundry IQ (Azure AI Search) ACL filters + Microsoft Presidio & Purview DLP",
   },
   {
     code: 'LLM03',
     name: "Excessive Agency",
     mitigation: "Minimize tools and their permissions, run them in the user’s context, check authorization downstream, and require approval for high-impact actions.",
-    azureControl: "Entra ID on-behalf-of, least-privilege tokens + APIM MCP tool allow-lists",
+    azureControl: "Entra ID on-behalf-of, least-privilege tokens + Azure AI Gateway MCP tool allow-lists",
   },
   {
     code: 'LLM04',
@@ -126,7 +126,7 @@ export const OWASP_2026_ITEMS: OwaspItem[] = [
     code: 'LLM06',
     name: "Unbounded Consumption",
     mitigation: "Rate-limit requests and input size, set hard spending caps, and add circuit breakers for agent loops and tool calls.",
-    azureControl: "Azure APIM AI Gateway token limits + budget alerts",
+    azureControl: "Azure AI Gateway token limits + budget alerts",
   },
   {
     code: 'LLM07',
@@ -144,7 +144,7 @@ export const OWASP_2026_ITEMS: OwaspItem[] = [
     code: 'LLM09',
     name: "Vector and Embedding Weaknesses",
     mitigation: "Enforce permissions in the index, validate and trace ingested sources, segregate data by trust tier, and monitor retrieval for anomalies.",
-    azureControl: "Azure AI Search document-level ACL filtering + separate indexes per trust tier",
+    azureControl: "Foundry IQ (Azure AI Search) document-level ACL filtering + separate indexes per trust tier",
   },
   {
     code: 'LLM10',

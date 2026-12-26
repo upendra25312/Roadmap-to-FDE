@@ -1,3 +1,5 @@
+import { DISCLAIMER } from '../../data/azure';
+
 interface FooterProps {
   onOpenSources: () => void;
 }
@@ -13,6 +15,7 @@ export function Footer({ onOpenSources }: FooterProps) {
           <p className="mt-1">
             Independent, open-source field guide to closing the last mile of enterprise AI deployment.
           </p>
+          <p className="mt-1 max-w-[68ch]">{DISCLAIMER}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">

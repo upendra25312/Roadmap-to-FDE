@@ -67,7 +67,54 @@ export interface StageData {
   starterLabs: StarterLab[];
 }
 
-export interface ToolItem {
+export type ReleaseStatus = 'GA' | 'Preview' | 'GA / Preview' | 'Verify Docs';
+
+export type RolloutTier = 'Week-1 Core' | 'Enterprise Scale-Out';
+
+/** Optional release metadata shared by tools and Azure services. */
+export interface ReleaseInfo {
+  releaseStatus?: ReleaseStatus;
+  featureStatuses?: Array<{ capability: string; status: 'GA' | 'Preview' | 'Verify' }>;
+  statusNote?: string;
+  legacyNames?: string[];
+  learnUrl?: string;
+}
+
+export interface AzureService extends ReleaseInfo {
+  name: string;
+  detail: string;
+  iqWorkload?: 'Foundry IQ' | 'Fabric IQ' | 'Work IQ' | 'Web IQ';
+  rolloutTier?: RolloutTier;
+  verifyPricingOrTerms?: boolean;
+}
+
+export interface AzureStageContent {
+  core: AzureService[];
+  scaleOut: AzureService[];
+  replaces: string;
+  playbooks: Array<{ title: string; items: string[]; tone?: 'warn' }>;
+}
+
+export interface AzureGotcha {
+  id: string;
+  title: string;
+  impact: string;
+  mitigation: string;
+  status?: 'GA' | 'Preview' | 'Architecture' | 'Verify';
+}
+
+export interface PracticeLink {
+  title: string;
+  type: 'Interactive Lab' | 'Applied Skill' | 'Playlist' | 'Learning Path' | 'Certification' | 'Video' | 'Pro Badge';
+  level: 'Beginner' | 'Intermediate' | 'Expert' | 'All Roles';
+  durationOrFormat: string;
+  valueNote: string;
+  url?: string;
+  searchHintOnAsn?: string;
+  examUpdateNote?: string;
+}
+
+export interface ToolItem extends ReleaseInfo {
   id: string;
   name: string;
   azureEquivalent: string;
@@ -151,11 +198,15 @@ export interface AppStateV1 {
 
 export interface SearchDocument {
   id: string;
-  kind: 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp';
+  kind: 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure';
   title: string;
   subtitle: string;
   keywords: string;
   route: string;
   stageId?: StageId;
   tab?: StageTabId;
+  /** Exact queries that should rank this first, e.g. "SK" or "AOAI". */
+  aliases?: string[];
+  /** Set when the result only exists under the Azure Enterprise lens. */
+  lens?: 'azure';
 }

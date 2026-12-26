@@ -7,6 +7,7 @@ import {
   REGULATED_FLOW_STEPS,
 } from '../data/governance';
 import { Badge, Card } from '../components/ui/Primitives';
+import { AzureGovernanceSection } from '../components/azure/AzureLens';
 
 export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
   const [selectedNodeId, setSelectedNodeId] = useState<string>(GOVERNANCE_NODES[0].id);
@@ -152,6 +153,8 @@ export function GovernancePage({ stackLens }: { stackLens: StackLens }) {
           </Card>
         </div>
       </div>
+
+      {stackLens === 'azure' && <AzureGovernanceSection />}
     </div>
   );
 }

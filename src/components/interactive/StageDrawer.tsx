@@ -7,6 +7,8 @@ import { TEMPLATES } from '../../data/templates';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { Accordion, Badge, CopyButton, DownloadButton } from '../ui/Primitives';
 import { CostCalculator } from './CostCalculator';
+import { AzureStageSection } from '../azure/AzureLens';
+import { NAMING_NOTE } from '../../data/azure';
 
 interface StageDrawerProps {
   stageId: StageId | null;
@@ -151,6 +153,7 @@ export function StageDrawer({
                     Azure Enterprise Lens Tip
                   </div>
                   <p className="mt-1 text-sm text-[var(--text-primary)]">{stage.azureEnterpriseTip}</p>
+                  <p className="mt-2 text-xs text-[var(--text-secondary)]">{NAMING_NOTE}</p>
                 </div>
               )}
 
@@ -182,6 +185,8 @@ export function StageDrawer({
                   ))}
                 </div>
               </div>
+
+              {stackLens === 'azure' && <AzureStageSection key={stage.id} stageId={stage.id} />}
             </div>
           )}
 
@@ -383,7 +388,9 @@ export function StageDrawer({
                 </div>
               ))}
 
-              {(stage.id === 'prototype' || stage.id === 'ship') && <CostCalculator compact />}
+              {(stage.id === 'prototype' || stage.id === 'ship') && (
+                <CostCalculator compact showFinopsLink={stackLens === 'azure'} />
+              )}
             </div>
           )}
         </div>

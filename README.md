@@ -9,7 +9,7 @@ Interactive, open-source field guide and 5-stage engineering roadmap for closing
 
 ## Features
 - **5-Stage Execution Spine (`HEAR -> PROTOTYPE -> BUILD -> SHIP -> RUN`)** with URL-synced Stage Drawer (`HashRouter` + `useSearchParams`).
-- **Dual-Lens Stack Toggle:** Switch globally between `Vendor-Neutral` and `Azure Enterprise` architectures.
+- **Dual-Lens Stack Toggle:** Switch globally between `Vendor-Neutral` and `Azure Enterprise` architectures. The Azure lens uses Dec 2026 Microsoft naming and adds field gotchas and hands-on practice links; see `VERIFICATION_CHECKLIST.md` before publishing changes to it.
 - **Below-the-Waterline Iceberg, Stakeholder Bridge & Cross-Cutting Threads Matrix.**
 - **Case Study Deep Dives (`/failures`):** *Moffatt v. Air Canada* (2024 BCCRT 149) and Klarna's May 2025 human-escalation pivot + interactive quiz.
 - **Zero-Trust Governance (`/governance`):** Probabilistic center + deterministic guards, `Evidence -> Policy Decision -> Controlled Action`, and OWASP GenAI LLM Top 10 (2026).

@@ -6,6 +6,8 @@ import { IcebergExplorer } from '../components/interactive/IcebergExplorer';
 import { SpineMap } from '../components/interactive/SpineMap';
 import { StakeholderDiagram } from '../components/interactive/StakeholderDiagram';
 import { ThreadsMatrix } from '../components/interactive/ThreadsMatrix';
+import { AzureGotchasCard } from '../components/azure/AzureLens';
+import { useItemFocus } from '../hooks/useItemFocus';
 
 interface HomePageProps {
   stackLens: StackLens;
@@ -24,6 +26,7 @@ export function HomePage({
 }: HomePageProps) {
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [highlightedStages, setHighlightedStages] = useState<StageId[]>([]);
+  useItemFocus();
 
   return (
     <div className="space-y-12">
@@ -87,6 +90,8 @@ export function HomePage({
         highlightedStageIds={highlightedStages}
         onOpenStage={onOpenStage}
       />
+
+      {stackLens === 'azure' && <AzureGotchasCard />}
 
       <StakeholderDiagram />
 

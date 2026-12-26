@@ -93,7 +93,7 @@ export const STAGES: StageData[] = [
         id: 'hear-lab-2',
         title: 'Build a 20-Case Acceptance Matrix',
         task: 'Populate 02-twenty-case-eval-matrix.json with 10 normal, 6 edge, and 4 escalation cases.',
-        azureTask: 'Format 20 real cases in JSONL ready for Azure AI Foundry Evaluations.',
+        azureTask: 'Format 20 real cases in JSONL ready for Microsoft Foundry Evaluations.',
       },
       {
         id: 'hear-lab-3',
@@ -111,7 +111,7 @@ export const STAGES: StageData[] = [
     objective:
       'Prove feasibility fast on their messiest real records, establish a first cost-per-task estimate, and make a disciplined triage call before committing engineering weeks.',
     azureEnterpriseTip:
-      'Use VS Code + GitHub Copilot with Azure AI Foundry Model Catalog to benchmark a small, fast model against a frontier model on real messy records before committing.',
+      'Use VS Code + GitHub Copilot with Microsoft Foundry Model Catalog to benchmark a small, fast model against a frontier model on real messy records before committing.',
     fieldPlays: [
       {
         title: 'Build a Live Vertical Slice During the Call',
@@ -185,7 +185,7 @@ export const STAGES: StageData[] = [
         id: 'proto-lab-1',
         title: 'Benchmark Small vs. Frontier Models',
         task: 'Run your 20 acceptance cases against 1 small model and 1 frontier model and compare pass rate + cost.',
-        azureTask: 'Compare two models in Azure AI Foundry Model Catalog via APIM AI Gateway.',
+        azureTask: 'Compare two models in Microsoft Foundry Model Catalog via Azure AI Gateway.',
       },
       {
         id: 'proto-lab-2',
@@ -209,7 +209,7 @@ export const STAGES: StageData[] = [
     objective:
       'Engineer deterministic boundaries around the probabilistic model: index-time ACLs, typed MCP tool contracts, unhappy-path resilience, and CI-blocking automated tests.',
     azureEnterpriseTip:
-      'Pair Azure AI Search (hybrid + semantic ranker + ACL security trimming) with MCP servers fronted by Azure API Management and Entra ID least-privilege identities.',
+      'Pair Foundry IQ (Azure AI Search: hybrid + semantic ranker + ACL security trimming) with MCP servers governed by Azure AI Gateway and Entra ID least-privilege identities.',
     fieldPlays: [
       {
         title: 'Architecture Design Review With Client Engineers',
@@ -283,13 +283,13 @@ export const STAGES: StageData[] = [
         id: 'build-lab-1',
         title: 'Enforce Index-Time ACL Filtering',
         task: 'Verify retrieval queries filter by user group metadata before returning context to the LLM.',
-        azureTask: 'Configure Azure AI Search security-trimming filter with Entra ID group claims.',
+        azureTask: 'Configure a Foundry IQ (Azure AI Search) security-trimming filter with Entra ID group claims.',
       },
       {
         id: 'build-lab-2',
         title: 'Build a HITL-Gated MCP Tool',
         task: 'Implement a stateless MCP tool where write/refund actions require explicit human confirmation.',
-        azureTask: 'Front your MCP server with APIM + Entra ID and test policy rejection.',
+        azureTask: 'Front your MCP server with Azure AI Gateway + Entra ID and test policy rejection.',
       },
       {
         id: 'build-lab-3',
@@ -307,7 +307,7 @@ export const STAGES: StageData[] = [
     objective:
       'Replace launch optimism with quantified pilot scorecards, OWASP GenAI LLM Top 10 (2026) red-teaming, PII masking, and CI eval release gates.',
     azureEnterpriseTip:
-      'Gate every release in GitHub Actions using Azure AI Foundry Evaluations, Azure AI Content Safety Prompt Shields, Microsoft Purview DLP, and Bicep/Terraform Landing Zone policies.',
+      'Gate every release in GitHub Actions using Microsoft Foundry Evaluations, Azure AI Content Safety Prompt Shields, Microsoft Purview DLP, and Bicep/Terraform Landing Zone policies.',
     fieldPlays: [
       {
         title: 'Pilot Scorecard Reviewed Line-by-Line',
@@ -381,7 +381,7 @@ export const STAGES: StageData[] = [
         id: 'ship-lab-1',
         title: 'Run CI Golden-Set Eval Gate',
         task: 'Execute promptfoo on your 20-case matrix and block deploy if pass rate < 90%.',
-        azureTask: 'Run Azure AI Foundry Evaluations in GitHub Actions as a deployment gate.',
+        azureTask: 'Run Microsoft Foundry Evaluations in GitHub Actions as a deployment gate.',
       },
       {
         id: 'ship-lab-2',
@@ -484,7 +484,7 @@ export const STAGES: StageData[] = [
         id: 'run-lab-2',
         title: 'Write a Post-Incident Eval Note',
         task: 'Complete 07-post-incident-eval-note.md and append 1 new regression case to your eval matrix.',
-        azureTask: 'Add the incident case to your nightly Azure AI Foundry regression schedule.',
+        azureTask: 'Add the incident case to your nightly Microsoft Foundry regression schedule.',
       },
       {
         id: 'run-lab-3',

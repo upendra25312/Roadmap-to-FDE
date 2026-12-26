@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import type { StackLens, ThemeMode } from '../../types/roadmap';
+import { NAMING_NOTE } from '../../data/azure';
 
 interface HeaderProps {
   theme: ThemeMode;
@@ -112,6 +113,7 @@ export function Header({
             <button
               type="button"
               aria-pressed={stackLens === 'azure'}
+              title={NAMING_NOTE}
               onClick={() => onChangeStackLens('azure')}
               className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 stackLens === 'azure'
@@ -200,6 +202,7 @@ export function Header({
             <span className="text-xs text-[var(--text-secondary)]">Lens:</span>
             <button
               type="button"
+              aria-pressed={stackLens === 'vendor-neutral'}
               onClick={() => onChangeStackLens('vendor-neutral')}
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                 stackLens === 'vendor-neutral'
@@ -211,6 +214,7 @@ export function Header({
             </button>
             <button
               type="button"
+              aria-pressed={stackLens === 'azure'}
               onClick={() => onChangeStackLens('azure')}
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                 stackLens === 'azure'

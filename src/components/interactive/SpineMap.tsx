@@ -98,7 +98,7 @@ export function SpineMap({
           const highlighted = highlightedStageIds?.includes(stage.id);
 
           return (
-            <div key={stage.id} className="relative flex flex-col">
+            <div key={stage.id} className="relative flex min-w-0 flex-col">
               <span
                 aria-hidden="true"
                 className={`absolute -left-5 top-5 h-3 w-3 rounded-full border-2 md:hidden ${
@@ -162,9 +162,9 @@ export function SpineMap({
                       style={{ width: `${(totalDone / 6) * 100}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                    <span className="tabular-nums">{powDone}/3 Proof</span>
-                    <span className="truncate font-mono text-[var(--text-primary)]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                    <span className="shrink-0 tabular-nums">{powDone}/3 Proof</span>
+                    <span className="min-w-0 truncate font-mono text-[var(--text-primary)]">
                       {primaryTool
                         ? stackLens === 'azure'
                           ? primaryTool.azureEquivalent.split('/')[0].trim()

@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useSearc
 import type { ActiveOverlay, SearchDocument, StageId, StageTabId } from './types/roadmap';
 import { useAppState } from './hooks/useAppState';
 import { TOTAL_CHECKPOINTS } from './data/stages';
+import { NAMING_NOTE } from './data/azure';
 import { useCommandPaletteShortcut } from './hooks/useKeyboardShortcuts';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -119,6 +120,7 @@ function AppShell() {
 
   const handleSearchSelect = (doc: SearchDocument) => {
     setModalOverlay(null);
+    if (doc.lens === 'azure') setStackLens('azure');
     if (doc.stageId) {
       const search = `?${new URLSearchParams({ stage: doc.stageId, tab: doc.tab ?? 'overview' })}`;
       navigate({ pathname: '/', search }, { state: { drawer: true } });
@@ -159,6 +161,12 @@ function AppShell() {
         onOpenProgress={() => openGlobalModal({ type: 'progress' })}
       />
 
+      {state.stackLens === 'azure' && (
+        <p className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-center text-xs text-[var(--text-secondary)]">
+          {NAMING_NOTE}
+        </p>
+      )}
+
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         <Suspense
           fallback={
@@ -180,10 +188,10 @@ function AppShell() {
                 />
               }
             />
-            <Route path="/failures" element={<FailuresPage />} />
+            <Route path="/failures" element={<FailuresPage stackLens={state.stackLens} />} />
             <Route path="/governance" element={<GovernancePage stackLens={state.stackLens} />} />
             <Route path="/tools" element={<ToolsPage stackLens={state.stackLens} />} />
-            <Route path="/templates" element={<TemplatesPage onAnnounce={announce} />} />
+            <Route path="/templates" element={<TemplatesPage stackLens={state.stackLens} onAnnounce={announce} />} />
             <Route path="/market" element={<MarketPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -218,6 +226,7 @@ function AppShell() {
           savedScores={state.diagnosticScores}
           onClose={() => setModalOverlay(null)}
           onSave={saveDiagnosticScores}
+          stackLens={state.stackLens}
           onOpenStage={(id) => openStage(id, 'overview')}
         />
       )}

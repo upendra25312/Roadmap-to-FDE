@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { SOURCES_REGISTRY } from '../../data/sources';
+import { DISCLAIMER } from '../../data/azure';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { Badge, SourceLinks } from '../ui/Primitives';
 
@@ -40,6 +41,10 @@ export function SourcesModal({ isOpen, onClose }: SourcesModalProps) {
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        <p className="mt-3 text-sm text-[var(--text-secondary)]">
+          <strong className="text-[var(--text-primary)]">Independent Field Guide Disclaimer:</strong> {DISCLAIMER}
+        </p>
 
         <div className="mt-4 space-y-3">
           {SOURCES_REGISTRY.map((src) => (

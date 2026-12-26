@@ -2,10 +2,17 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { TEMPLATES } from '../data/templates';
+import type { StackLens } from '../types/roadmap';
 import { Badge, Card, CopyButton, DownloadButton } from '../components/ui/Primitives';
 import { CostCalculator } from '../components/interactive/CostCalculator';
 
-export function TemplatesPage({ onAnnounce }: { onAnnounce: (msg: string) => void }) {
+export function TemplatesPage({
+  stackLens,
+  onAnnounce,
+}: {
+  stackLens: StackLens;
+  onAnnounce: (msg: string) => void;
+}) {
   const itemId = useItemFocus();
   const [, setSearchParams] = useSearchParams();
   const [pickedId, setPickedId] = useState<string>(TEMPLATES[0].id);
@@ -84,7 +91,7 @@ export function TemplatesPage({ onAnnounce }: { onAnnounce: (msg: string) => voi
         </Card>
       </div>
 
-      <CostCalculator />
+      <CostCalculator showFinopsLink={stackLens === 'azure'} />
     </div>
   );
 }

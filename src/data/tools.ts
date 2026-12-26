@@ -1,4 +1,5 @@
 import type { ToolItem } from '../types/roadmap';
+import { LINKS } from './azure';
 
 export const TOOLS: ToolItem[] = [
   {
@@ -43,7 +44,7 @@ export const TOOLS: ToolItem[] = [
     category: 'Discovery',
     purpose: 'Text-based sequence and boundary diagrams stored in Git alongside architecture docs.',
     starterLab: 'Diagram the Evidence → Policy Decision → Controlled Action flow in 15 lines.',
-    azureStarterLab: 'Document Entra ID auth, APIM gateway, and AI Search ACL flow in a Mermaid sequence diagram.',
+    azureStarterLab: 'Document Entra ID auth, Azure AI Gateway, and Foundry IQ ACL flow in a Mermaid sequence diagram.',
   },
   {
     id: 'excalidraw',
@@ -92,13 +93,16 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'litellm',
     name: 'LiteLLM',
-    azureEquivalent: 'Azure API Management AI Gateway',
+    azureEquivalent: 'Azure AI Gateway',
+    legacyNames: ['Azure API Management AI Gateway policies'],
+    releaseStatus: 'GA',
+    learnUrl: LINKS.aiGateway,
     stageIds: ['prototype'],
     priority: 'learn-next',
     category: 'Prototyping',
     purpose: 'Unified model proxy to compare small vs. frontier models and track token cost per task.',
     starterLab: 'Benchmark 2 small models vs. 1 frontier model on your 20 acceptance cases.',
-    azureStarterLab: 'Route Foundry Model Catalog endpoints through APIM AI Gateway with token-limit policies.',
+    azureStarterLab: 'Route Foundry Model Catalog endpoints through Azure AI Gateway with token-limit policies.',
   },
   {
     id: 'nextjs',
@@ -114,24 +118,30 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'pgvector',
     name: 'pgvector',
-    azureEquivalent: 'Azure AI Search / Azure PostgreSQL pgvector',
+    azureEquivalent: 'Foundry IQ (Azure AI Search) / Azure PostgreSQL pgvector',
+    legacyNames: ['Azure AI Search'],
+    releaseStatus: 'GA / Preview',
+    learnUrl: LINKS.foundryIq,
     stageIds: ['build'],
     priority: 'learn-first',
     category: 'Retrieval',
     purpose: 'Vector + relational SQL filtering so index-time ACL metadata is enforced on every query.',
     starterLab: 'Index 50 docs with `tenant_id` and `acl_groups` columns and verify zero cross-tenant leaks.',
-    azureStarterLab: 'Configure Azure AI Search hybrid + semantic ranker with security-trimming ACL filters.',
+    azureStarterLab: 'Configure Foundry IQ (Azure AI Search) hybrid + semantic ranker with security-trimming ACL filters.',
   },
   {
     id: 'mcp',
     name: 'MCP (2026-07-28)',
-    azureEquivalent: 'MCP fronted by APIM + Entra ID',
+    azureEquivalent: 'MCP via Azure AI Gateway + Entra ID',
+    legacyNames: ['MCP fronted by APIM'],
+    releaseStatus: 'GA',
+    learnUrl: LINKS.aiGateway,
     stageIds: ['build'],
     priority: 'learn-first',
     category: 'Agents',
     purpose: 'Standardized stateless tool discovery and typed tool-calling protocol; gate writes behind explicit consent.',
     starterLab: 'Build a stateless MCP server exposing 2 read tools and 1 HITL-gated write tool.',
-    azureStarterLab: 'Front an MCP server with Azure API Management and Entra ID least-privilege tokens.',
+    azureStarterLab: 'Front an MCP server with Azure AI Gateway and Entra ID least-privilege tokens.',
   },
   {
     id: 'pytest',
@@ -147,7 +157,10 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'langgraph',
     name: 'LangGraph / Pydantic AI',
-    azureEquivalent: 'Microsoft Agent Framework / Foundry Agent Service',
+    azureEquivalent: 'Microsoft Agent Framework 1.0 / Foundry Agent Service',
+    legacyNames: ['Semantic Kernel', 'AutoGen'],
+    featureStatuses: [{ capability: 'Agent Framework 1.0', status: 'GA' }, { capability: 'Autonomous agents', status: 'Preview' }],
+    learnUrl: LINKS.agentFramework,
     stageIds: ['build'],
     priority: 'learn-next',
     category: 'Agents',
@@ -169,7 +182,8 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'langfuse',
     name: 'Langfuse',
-    azureEquivalent: 'Azure AI Foundry Tracing + Application Insights',
+    azureEquivalent: 'Microsoft Foundry Tracing + Application Insights',
+    legacyNames: ['Azure AI Foundry Tracing'],
     stageIds: ['ship', 'run'],
     priority: 'learn-first',
     category: 'Observability',
@@ -180,13 +194,16 @@ export const TOOLS: ToolItem[] = [
   {
     id: 'promptfoo',
     name: 'promptfoo',
-    azureEquivalent: 'Azure AI Foundry Evaluations',
+    azureEquivalent: 'Microsoft Foundry Evaluations',
+    legacyNames: ['Azure AI Foundry Evaluations'],
+    featureStatuses: [{ capability: 'Multi-turn evaluation', status: 'GA' }],
+    learnUrl: LINKS.observability,
     stageIds: ['ship', 'run'],
     priority: 'learn-first',
     category: 'Evals',
     purpose: 'Automated golden-set evaluation and red-team assertion runner for CI release gates.',
     starterLab: 'Run a 20-case golden eval suite in CI and fail the build if accuracy drops below threshold.',
-    azureStarterLab: 'Configure Azure AI Foundry Evaluations in CI/CD to gate model or prompt promotions.',
+    azureStarterLab: 'Configure Microsoft Foundry Evaluations in CI/CD to gate model or prompt promotions.',
   },
   {
     id: 'docker',

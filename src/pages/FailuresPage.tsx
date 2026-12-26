@@ -1,3 +1,6 @@
+import type { StackLens } from '../types/roadmap';
+import { FURTHER_WATCHING } from '../data/azure';
+import { PracticeCard } from '../components/azure/AzureLens';
 import { useState } from 'react';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
@@ -9,7 +12,7 @@ import {
 } from '../data/failures';
 import { Badge, Card, SourceLinks } from '../components/ui/Primitives';
 
-export function FailuresPage() {
+export function FailuresPage({ stackLens }: { stackLens: StackLens }) {
   useItemFocus();
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
@@ -66,6 +69,13 @@ export function FailuresPage() {
           </div>
         ))}
       </div>
+
+      {stackLens === 'azure' && (
+        <Card className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">Further Watching</h2>
+          <PracticeCard link={FURTHER_WATCHING} />
+        </Card>
+      )}
 
       {/* Discovery & Monday Metrics */}
       <div className="grid gap-6 lg:grid-cols-2">

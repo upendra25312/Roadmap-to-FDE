@@ -327,17 +327,18 @@ test.describe('Roadmap to FDE E2E Validation Suite', () => {
     await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeVisible();
   });
 
-  test('TC-17: light theme text meets 4.5:1 and nothing is below 12px', async ({ page }) => {
+  for (const [theme, lens] of [['light', 'vendor-neutral'], ['light', 'azure'], ['dark', 'azure']]) {
+  test(`TC-17: ${theme} ${lens} text meets 4.5:1 and nothing is below 12px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'fde_map_state_v1',
-        JSON.stringify({ version: 1, theme: 'light', stackLens: 'vendor-neutral', completedProofIds: [], completedLabIds: [], diagnosticScores: null })
-      );
-    });
-    for (const route of ['', '#/failures', '#/governance', '#/tools', '#/templates', '#/market']) {
+    await page.addInitScript((state) => {
+      localStorage.setItem('fde_map_state_v1', state);
+    }, JSON.stringify({ version: 1, theme, stackLens: lens, completedProofIds: [], completedLabIds: [], diagnosticScores: null }));
+    const routes = ['', '#/failures', '#/governance', '#/tools', '#/templates', '#/market'];
+    if (lens === 'azure') routes.push('#/?stage=build', '#/?stage=ship');
+    for (const route of routes) {
       await page.goto(`./${route}`);
       await expect(page.locator('h1')).toBeVisible();
+      for (const d of await page.locator('details:not([open]) summary').all()) await d.click();
       await page.waitForTimeout(400);
       const problems = await page.evaluate(() => {
         const canvas = document.createElement('canvas');
@@ -384,6 +385,7 @@ test.describe('Roadmap to FDE E2E Validation Suite', () => {
       expect(problems, route).toEqual([]);
     }
   });
+  }
 
   test('TC-18: two open tabs keep each other\'s progress, and unknown ids are not counted', async ({ page, context }) => {
     const other = await context.newPage();

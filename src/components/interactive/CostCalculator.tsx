@@ -1,3 +1,4 @@
+import { LINKS } from '../../data/azure';
 import { useMemo, useState } from 'react';
 import { Calculator } from 'lucide-react';
 import { Badge, Card } from '../ui/Primitives';
@@ -45,7 +46,13 @@ function clampNonNeg(value: number, max?: number): number {
   return value;
 }
 
-export function CostCalculator({ compact = false }: { compact?: boolean }) {
+export function CostCalculator({
+  compact = false,
+  showFinopsLink = false,
+}: {
+  compact?: boolean;
+  showFinopsLink?: boolean;
+}) {
   const [inputs, setInputs] = useState<CostInputs>(DEFAULT_INPUTS);
 
   const updateField = (key: keyof CostInputs, raw: string, max?: number) => {
@@ -135,6 +142,16 @@ export function CostCalculator({ compact = false }: { compact?: boolean }) {
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Token prices and build, hosting and maintenance costs are <strong>editable sample values</strong>, not quotes. Replace them with your own.
           </p>
+          {showFinopsLink && (
+            <a
+              href={LINKS.finops}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block text-sm text-[var(--accent)] underline underline-offset-2"
+            >
+              Learn the FinOps Concepts
+            </a>
+          )}
         </div>
         <Badge tone={metrics.monthlySavings >= 0 ? 'accent' : 'risk'}>
           {metrics.monthlySavings >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}

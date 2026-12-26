@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
-import type { StageId } from '../../types/roadmap';
+import type { StackLens, StageId } from '../../types/roadmap';
+import { PRO_BADGE } from '../../data/azure';
+import { PracticeCard } from '../azure/AzureLens';
 import { STAGES } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { Badge } from '../ui/Primitives';
@@ -10,6 +12,7 @@ interface DiagnosticModalProps {
   onClose: () => void;
   onSave: (scores: Record<StageId, number>) => void;
   onOpenStage: (stageId: StageId) => void;
+  stackLens: StackLens;
 }
 
 const QUESTIONS: Record<StageId, string[]> = {
@@ -50,7 +53,7 @@ function toScores(answers: Record<string, boolean>): Record<StageId, number> {
   ) as Record<StageId, number>;
 }
 
-export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage }: DiagnosticModalProps) {
+export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, stackLens }: DiagnosticModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [result, setResult] = useState(savedScores);
@@ -101,6 +104,12 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage }: D
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {stackLens === 'azure' && (
+          <div data-testid="pro-badge-note" className="mt-4 rounded-xl border border-[var(--border-subtle)] p-3">
+            <PracticeCard link={PRO_BADGE} />
+          </div>
+        )}
 
         <div className="mt-5 space-y-3">
           {STAGES.map((stage) => (
