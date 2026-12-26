@@ -113,7 +113,7 @@ function azureDocs(): SearchDocument[] {
       add({ ...at, id: `az-practice-${link.title}`, title: link.title, subtitle: `Practice & Validate · Stage ${stage.name}`, keywords: `${link.type} ${link.valueNote} AI Skills Navigator ${link.type === 'Applied Skill' ? 'Applied Skills' : ''} ${link.durationOrFormat}` });
     }
     for (const book of content.playbooks) {
-      add({ ...at, id: `az-book-${stage.id}-${book.title}`, title: book.title, subtitle: `Azure playbook · Stage ${stage.name}`, keywords: book.items.join(' '), aliases: stage.id === 'build' && book.title === '3-plane identity' ? ['OBO'] : stage.id === 'build' && book.title === 'Transactional tool safety' ? ['Idempotency'] : undefined });
+      add({ ...at, id: `az-book-${stage.id}-${book.title}`, title: book.title, subtitle: `Azure playbook · Stage ${stage.name}`, keywords: book.items.join(' '), aliases: stage.id === 'build' && book.title === '3-plane identity' ? ['OBO', 'Azure AD', 'Azure Active Directory'] : stage.id === 'build' && book.title === 'Transactional tool safety' ? ['Idempotency'] : undefined });
     }
   }
 

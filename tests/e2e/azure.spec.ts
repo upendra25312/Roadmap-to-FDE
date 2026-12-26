@@ -91,7 +91,7 @@ test('AZ-03: legacy names are never a primary label', async ({ page }) => {
 test('AZ-04: search resolves legacy names, shorthands and credentials', async ({ page }) => {
   const expected: [string, RegExp][] = [
     ['Azure AI Search', /Foundry IQ/], ['AutoGen', /Agent Framework/], ['SK', /Agent Framework/], ['AOAI', /Microsoft Foundry/],
-    ['PTU', /Model Router/], ['OBO', /3-plane identity/], ['Private DNS', /Landing Zones/], ['RACI', /RACI/],
+    ['PTU', /Model Router/], ['OBO', /3-plane identity/], ['Azure AD', /3-plane identity/], ['Azure Active Directory', /3-plane identity/], ['Private DNS', /Landing Zones/], ['RACI', /RACI/],
     ['Global Standard', /Gotchas/], ['resync', /Gotchas/], ['AI-103', /AI-103|Certifications/], ['Tokenomics', /Tokenomics/], ['FinOps', /FinOps/],
   ];
   await open(page, '');
