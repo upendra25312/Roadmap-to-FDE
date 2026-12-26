@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DecisionTree } from '../components/DecisionTree';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui/Primitives';
 import { STAGES, stagePath } from '../data/stages';
@@ -63,14 +64,14 @@ function Prototype() {
   return (
     <>
       <p className="prose-width">
-        The thin slice is about 80 lines of TypeScript in this repository. It runs against synthetic documents and does three
-        things: filters by account, skips superseded or old documents, and escalates sensitive topics.{' '}
+        A small TypeScript sample in this repository, run against synthetic documents.{' '}
         <a href={CODE_URL} target="_blank" rel="noopener noreferrer" className="link">Read the code</a>
       </p>
       <p className="muted prose-width text-sm">
         Limits: no model, no generated text and no real data. Keyword matching stands in for retrieval. A passing result says
         these controls behave on these cases, nothing about answer quality.
       </p>
+      <DecisionTree />
       <h3>Result: {report.passed} of {CASES.length} cases as expected</h3>
       <p className="muted text-sm">Calculated by running the code when this page loads, with the date fixed at {EVAL_DATE}.</p>
       <Table label="Thin slice results on synthetic cases" head={['Case', 'Category', 'Question', 'Expected', 'Result']} rows={report.results.map((r) => [r.id, r.category, r.question, r.expected, r.passed ? 'Pass' : `Fail: ${r.actual}`])} />

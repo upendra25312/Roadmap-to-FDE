@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { StageList } from '../components/StageList';
+import { Disclosure } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
 import { stagePath } from '../data/stages';
 
@@ -38,10 +39,7 @@ export default function HomePage() {
 
       <section aria-labelledby="roadmap-h" className="space-y-4">
         <h2 id="roadmap-h">From customer problem to production</h2>
-        <p className="muted prose-width">
-          Follow the stages in order, or open the one you need today. Each stage explains the work, the deliverables, and how
-          to judge whether you are ready to continue.
-        </p>
+        <p className="muted prose-width">Follow the stages in order, or open the one you need.</p>
         <StageList />
         <p>
           <Link to="/roadmap/" className="link">How the stages connect, and who you work with</Link>
@@ -51,8 +49,7 @@ export default function HomePage() {
       <section aria-labelledby="example-h" className="space-y-3">
         <h2 id="example-h">Follow one project all the way through</h2>
         <p className="muted prose-width">
-          Follow an illustrative support assistant from discovery to operation. Examine the decisions, implementation,
-          evaluations, and handover documents at each stage.
+          An illustrative support assistant, from discovery to operation.
         </p>
         <Link to="/example/" className="btn btn-secondary">Open the worked example</Link>
       </section>
@@ -60,16 +57,17 @@ export default function HomePage() {
       <section aria-labelledby="evidence-h" className="space-y-3">
         <h2 id="evidence-h">Build evidence of what you can do.</h2>
         <p className="muted prose-width">
-          Use the tasks and templates to document your decisions and implementation. Your checklist records your progress. It
-          does not certify production readiness.
+          Your checklist records progress. It does not certify production readiness.
         </p>
-        <ul className="muted list-disc space-y-1 pl-5">
-          <li>An outcome spec and acceptance cases</li>
-          <li>A tested thin slice and a written decision</li>
-          <li>An architecture design and access test results</li>
-          <li>An evaluation report, release gate and rollback plan</li>
-          <li>A quality report, incident note and handover runbook</li>
-        </ul>
+        <Disclosure title="What you will have produced">
+          <ul className="muted list-disc space-y-1 pl-5">
+            <li>An outcome spec and acceptance cases</li>
+            <li>A tested thin slice and a written decision</li>
+            <li>An architecture design and access test results</li>
+            <li>An evaluation report, release gate and rollback plan</li>
+            <li>A quality report, incident note and handover runbook</li>
+          </ul>
+        </Disclosure>
       </section>
 
       <section aria-labelledby="resources-h" className="space-y-4">

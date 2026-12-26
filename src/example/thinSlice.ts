@@ -42,6 +42,14 @@ export function handle(question: string, account: string, today: string, docs: D
   return { action: 'draft', source: best.id };
 }
 
+/** The checks in the order handle() runs them; the diagram on the example page is drawn from this. */
+export const DECISION_STEPS: { question: string; exit?: { when: 'Yes' | 'No'; reason: Extract<Outcome, { action: 'escalate' }>['reason'] } }[] = [
+  { question: 'Is it a sensitive topic?', exit: { when: 'Yes', reason: 'sensitive topic' } },
+  { question: 'Keep only current documents this account may see' },
+  { question: 'Does one of them match the keywords?', exit: { when: 'No', reason: 'no permitted source' } },
+  { question: `Was the best match reviewed within ${MAX_AGE_DAYS} days?`, exit: { when: 'No', reason: 'source out of date' } },
+];
+
 export interface EvalCase {
   id: string;
   category: 'normal' | 'access' | 'stale' | 'sensitive' | 'wording';
