@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { RotateCcw, Upload, X } from 'lucide-react';
-import { STAGES, TOTAL_CHECKPOINTS } from '../../data/stages';
+import { STAGES, TOTAL_CHECKPOINTS, TOTAL_DELIVERABLES, TOTAL_EXERCISES } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
-import { Badge, DownloadButton } from '../ui/Primitives';
+import { DownloadButton } from '../ui/Primitives';
 
 interface ProgressModalProps {
   completedProofIds: string[];
@@ -39,7 +39,7 @@ export function ProgressModal({
     const text = await file.text();
     const res = onImportJson(text);
     if (res.ok) {
-      setImportSuccess('Progress imported and restored.');
+      setImportSuccess('Backup restored.');
     } else {
       setImportError(res.error);
     }
@@ -47,29 +47,29 @@ export function ProgressModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 backdrop-blur-xs">
+    <div className="dialog-backdrop items-center">
       <div
         ref={containerRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="progress-modal-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+        className="dialog max-w-lg p-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Badge tone="accent">LOCAL-FIRST PROGRESS</Badge>
             <h2 id="progress-modal-title" className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-              {totalCompleted} / {TOTAL_CHECKPOINTS} Checkpoints Completed
+              Your checklist
             </h2>
+            <p className="mt-1 text-sm font-medium">{totalCompleted} of {TOTAL_CHECKPOINTS} done: {TOTAL_DELIVERABLES} deliverables and {TOTAL_EXERCISES} practice exercises in total.</p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Stored locally in your browser (`fde_map_state_v1`). Export or import JSON anytime.
+              Self-reported. Saved in this browser. Save a backup to use it elsewhere.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close progress modal"
-            className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            aria-label="Close checklist"
+            className="btn btn-secondary btn-sm icon-btn"
           >
             <X className="h-4 w-4" />
           </button>
@@ -86,13 +86,13 @@ export function ProgressModal({
                 className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <span className="font-mono text-[var(--accent)]">{stage.number}</span>{' '}
+                  <span className="text-[var(--accent)]">{stage.number}.</span>{' '}
                   <span className="font-semibold text-[var(--text-primary)]">{stage.name}</span>
                   <span className="ml-2 text-[var(--text-secondary)]">
-                    ({powDone}/3 Proof · {labDone}/3 Labs)
+                    ({powDone}/{stage.proofOfWork.length} deliverables · {labDone}/{stage.starterLabs.length} exercises)
                   </span>
                 </div>
-                <span className="font-mono font-semibold text-[var(--text-primary)]">{done} / 6</span>
+                <span className="font-semibold">{done} / {stage.proofOfWork.length + stage.starterLabs.length}</span>
               </div>
             );
           })}
@@ -112,18 +112,18 @@ export function ProgressModal({
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <DownloadButton
-              filename="fde-map-progress.json"
+              filename="roadmap-checklist-backup.json"
               content={exportJson}
               mimeType="application/json"
-              label="Export JSON"
+              label="Save backup"
             />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+              className="btn btn-secondary btn-sm"
             >
               <Upload className="h-3.5 w-3.5" />
-              Import JSON
+              Restore backup
             </button>
             <input
               ref={fileInputRef}
@@ -138,7 +138,7 @@ export function ProgressModal({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--status-risk)]/40 px-2.5 py-1.5 text-xs text-[var(--status-risk)] hover:bg-[var(--status-risk)]/10"
+              className="btn btn-secondary btn-sm !text-[var(--status-risk)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -151,14 +151,14 @@ export function ProgressModal({
                   onReset();
                   setConfirmReset(false);
                 }}
-                className="rounded-lg bg-[var(--status-risk)] px-2.5 py-1.5 text-xs font-semibold text-white"
+                className="btn btn-sm bg-[var(--status-risk)] text-[var(--bg-surface)]"
               >
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-lg border border-[var(--border-subtle)] px-2 py-1.5 text-xs text-[var(--text-secondary)]"
+                className="btn btn-secondary btn-sm"
               >
                 Cancel
               </button>

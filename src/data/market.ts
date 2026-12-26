@@ -12,7 +12,7 @@ export const MAY_2026_CAPITAL_EVENTS = [
     amount: 'More than $4B',
     backers: '19 firms led by TPG, including Goldman Sachs and McKinsey & Company',
     takeaway:
-      'Signals massive institutional capital flowing specifically into forward-deployed, last-mile enterprise integration rather than raw model training alone.',
+      'Investors are funding deployment and integration work, not only model training.',
     links: [
       { label: 'OpenAI announcement', url: 'https://openai.com/index/openai-launches-the-deployment-company/' },
     ],
@@ -22,7 +22,7 @@ export const MAY_2026_CAPITAL_EVENTS = [
     amount: 'Reported $1.5B valuation',
     backers: 'Founding partners Blackstone, Hellman & Friedman, and Goldman Sachs',
     takeaway:
-      'Confirms that frontier labs are pairing model capability with dedicated embedded engineering teams to cross the enterprise production chasm.',
+      'Model providers are pairing their models with embedded engineering services.',
     links: [
       { label: 'Anthropic announcement', url: 'https://www.anthropic.com/news/enterprise-ai-services-company' },
       { label: 'TechCrunch, May 4 2026', url: 'https://techcrunch.com/2026/05/04/anthropic-and-openai-are-both-launching-joint-ventures-for-enterprise-ai-services/' },

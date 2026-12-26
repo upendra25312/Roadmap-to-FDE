@@ -1,36 +1,18 @@
 export type StageId = 'hear' | 'prototype' | 'build' | 'ship' | 'run';
 
-export type StageTabId = 'overview' | 'proof' | 'traps' | 'tools' | 'templates';
-
 export type StackLens = 'vendor-neutral' | 'azure';
 
 export type ThemeMode = 'dark' | 'light';
 
 export type ToolPriority = 'learn-first' | 'learn-next' | 'good-to-know';
 
-export type ToolCategory =
-  | 'Agents'
-  | 'Retrieval'
-  | 'Evals'
-  | 'Security'
-  | 'Delivery'
-  | 'Observability'
-  | 'Discovery'
-  | 'Prototyping';
-
-export type ActiveOverlay =
-  | null
-  | { type: 'stage'; stageId: StageId; tab: StageTabId }
-  | { type: 'command' }
-  | { type: 'diagnostic' }
-  | { type: 'progress' }
-  | { type: 'sources' };
-
 export interface ProofOfWorkItem {
   id: string;
   title: string;
-  summary: string;
-  whatGoodLooksLike: string[];
+  decision: string;
+  evidence: string[];
+  reviewer: string;
+  changes: string;
 }
 
 export interface StageTrap {
@@ -47,21 +29,16 @@ export interface StarterLab {
   azureTask: string;
 }
 
-export interface FieldPlay {
-  title: string;
-  detail: string;
-}
-
 export interface StageData {
   id: StageId;
+  slug: string;
   number: string;
   name: string;
-  tagline: string;
-  objective: string;
-  azureEnterpriseTip: string;
-  expertUpgradeNote?: string;
-  fieldPlays: FieldPlay[];
+  summary: string;
+  why: string;
+  actions: Array<{ title: string; detail: string }>;
   proofOfWork: ProofOfWorkItem[];
+  completion: string[];
   traps: StageTrap[];
   coreSkills: string[];
   starterLabs: StarterLab[];
@@ -114,16 +91,33 @@ export interface PracticeLink {
   examUpdateNote?: string;
 }
 
+export type ToolLayer =
+  | 'Developer tool'
+  | 'Framework'
+  | 'Database extension'
+  | 'Workflow platform'
+  | 'Open standard'
+  | 'SDK'
+  | 'Hosting platform'
+  | 'Managed service'
+  | 'Protocol'
+  | 'Observability tool';
+
+export interface ToolOption {
+  name: string;
+  layer: ToolLayer;
+  docs: string;
+}
+
 export interface ToolItem extends ReleaseInfo {
   id: string;
-  name: string;
-  azureEquivalent: string;
+  capability: string;
+  general: ToolOption;
+  azure: ToolOption;
+  difference: string;
+  when: string;
   stageIds: StageId[];
   priority: ToolPriority;
-  category: ToolCategory;
-  purpose: string;
-  starterLab: string;
-  azureStarterLab: string;
 }
 
 export interface TemplateItem {
@@ -161,10 +155,10 @@ export interface FailureQuizQuestion {
 export interface GovernanceNode {
   id: string;
   title: string;
-  role: 'probabilistic' | 'deterministic';
+  behaviour: 'Probabilistic' | 'Deterministic' | 'Mixed' | 'Human judgment';
   summary: string;
   controls: string[];
-  azureControls: string[];
+  azure: string;
 }
 
 export interface OwaspItem {
@@ -198,15 +192,15 @@ export interface AppStateV1 {
 
 export interface SearchDocument {
   id: string;
-  kind: 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure';
+  kind: 'page' | 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure';
   title: string;
   subtitle: string;
   keywords: string;
   route: string;
-  stageId?: StageId;
-  tab?: StageTabId;
+  /** Section of the page to open, e.g. "mistakes". */
+  hash?: string;
   /** Exact queries that should rank this first, e.g. "SK" or "AOAI". */
   aliases?: string[];
-  /** Set when the result only exists under the Azure Enterprise lens. */
+  /** Set when the result only exists with Azure examples shown. */
   lens?: 'azure';
 }

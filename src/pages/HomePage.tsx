@@ -1,108 +1,99 @@
-import { useState } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import type { StackLens, StageId } from '../types/roadmap';
-import { Badge } from '../components/ui/Primitives';
-import { IcebergExplorer } from '../components/interactive/IcebergExplorer';
-import { SpineMap } from '../components/interactive/SpineMap';
-import { StakeholderDiagram } from '../components/interactive/StakeholderDiagram';
-import { ThreadsMatrix } from '../components/interactive/ThreadsMatrix';
-import { AzureGotchasCard } from '../components/azure/AzureLens';
-import { useItemFocus } from '../hooks/useItemFocus';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { StageList } from '../components/StageList';
+import { useApp } from '../context/app';
+import { stagePath } from '../data/stages';
 
-interface HomePageProps {
-  stackLens: StackLens;
-  completedProofIds: string[];
-  completedLabIds: string[];
-  onOpenStage: (stageId: StageId) => void;
-  onOpenDiagnostic: () => void;
-}
+const RESOURCES = [
+  { to: '/resources/templates/', label: 'Templates', note: 'Specs, evaluation cases, runbooks' },
+  { to: '/resources/tools/', label: 'Tools by capability', note: 'General and Azure options' },
+  { to: '/resources/governance/', label: 'Governance and safety', note: 'Controls and their limits' },
+  { to: '/resources/lessons/', label: 'Lessons from deployments', note: 'Facts kept apart from interpretation' },
+];
 
-export function HomePage({
-  stackLens,
-  completedProofIds,
-  completedLabIds,
-  onOpenStage,
-  onOpenDiagnostic,
-}: HomePageProps) {
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
-  const [highlightedStages, setHighlightedStages] = useState<StageId[]>([]);
-  useItemFocus();
-
+export default function HomePage() {
+  const { openSelfCheck } = useApp();
   return (
-    <div className="space-y-12">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-10 sm:px-10 sm:py-14">
-        <div
-          aria-hidden="true"
-          className="dot-grid-bg pointer-events-none absolute inset-0 opacity-45"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[var(--accent)] opacity-10 blur-3xl"
-        />
-
-        <div className="relative max-w-3xl space-y-5">
-          <Badge tone="accent">FORWARD DEPLOYED ENGINEER FIELD GUIDE</Badge>
-
-          <h1 className="text-3xl font-bold leading-tight text-[var(--text-primary)] sm:text-5xl">
-            Same models. Same APIs.{' '}
-            <span className="text-[var(--accent)]">Projects die in the last mile.</span>
-          </h1>
-
-          <p className="max-w-[68ch] text-base text-[var(--text-secondary)] sm:text-lg">
-            An FDE sits with the client, finds the real problem, ships a working AI system into
-            their environment, and stays accountable until it runs without them.
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="neutral">Close to the problem</Badge>
-            <Badge tone="neutral">Inside their systems</Badge>
-            <Badge tone="neutral">Owns the outcome</Badge>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onOpenDiagnostic}
-              className="light-beam-btn inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--text-on-accent)] hover:opacity-90"
-            >
-              <Sparkles className="h-4 w-4" />
-              Take 60-Second Self-Check
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenStage('hear')}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-            >
-              Explore Stage 1: Hear
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+    <div className="space-y-16">
+      <section className="space-y-5 py-4 sm:py-10">
+        <p className="font-medium text-[var(--accent)]">Roadmap to Forward Deployed Engineering</p>
+        <h1 className="max-w-[18ch]">Build AI systems that work in the real world.</h1>
+        <p className="muted prose-width text-lg">
+          A practical guide for engineers and architects moving into forward deployed engineering. Learn to understand a
+          customer’s workflow, build with their data, deploy safely, and help their team operate the solution.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to={stagePath('hear')} className="btn btn-primary">
+            Start the roadmap <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+          <Link to="/example/" className="btn btn-secondary">See a worked example</Link>
         </div>
+        <p className="muted text-sm">
+          Five stages. Practical tasks. Clear deliverables.{' '}
+          <button type="button" onClick={openSelfCheck} className="link cursor-pointer text-left">
+            Not sure where to start? Take the 60-second self-check.
+          </button>
+        </p>
       </section>
 
-      <IcebergExplorer />
+      <section aria-labelledby="roadmap-h" className="space-y-4">
+        <h2 id="roadmap-h">From customer problem to production</h2>
+        <p className="muted prose-width">
+          Follow the stages in order, or open the one you need today. Each stage explains the work, the deliverables, and how
+          to judge whether you are ready to continue.
+        </p>
+        <StageList />
+        <p>
+          <Link to="/roadmap/" className="link">How the stages connect, and who you work with</Link>
+        </p>
+      </section>
 
-      <SpineMap
-        stackLens={stackLens}
-        completedProofIds={completedProofIds}
-        completedLabIds={completedLabIds}
-        highlightedStageIds={highlightedStages}
-        onOpenStage={onOpenStage}
-      />
+      <section aria-labelledby="example-h" className="space-y-3">
+        <h2 id="example-h">Follow one project all the way through</h2>
+        <p className="muted prose-width">
+          Follow an illustrative support assistant from discovery to operation. Examine the decisions, implementation,
+          evaluations, and handover documents at each stage.
+        </p>
+        <Link to="/example/" className="btn btn-secondary">Open the worked example</Link>
+      </section>
 
-      {stackLens === 'azure' && <AzureGotchasCard />}
+      <section aria-labelledby="evidence-h" className="space-y-3">
+        <h2 id="evidence-h">Build evidence of what you can do.</h2>
+        <p className="muted prose-width">
+          Use the tasks and templates to document your decisions and implementation. Your checklist records your progress. It
+          does not certify production readiness.
+        </p>
+        <ul className="muted list-disc space-y-1 pl-5">
+          <li>An outcome spec and acceptance cases</li>
+          <li>A tested thin slice and a written decision</li>
+          <li>An architecture design and access test results</li>
+          <li>An evaluation report, release gate and rollback plan</li>
+          <li>A quality report, incident note and handover runbook</li>
+        </ul>
+      </section>
 
-      <StakeholderDiagram />
+      <section aria-labelledby="resources-h" className="space-y-4">
+        <h2 id="resources-h">Supporting resources</h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {RESOURCES.map((r) => (
+            <li key={r.to}>
+              <Link to={r.to} className="card block h-full hover:border-[var(--accent)]">
+                <span className="block font-semibold">{r.label}</span>
+                <span className="muted text-sm">{r.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <ThreadsMatrix
-        selectedThreadId={selectedThreadId}
-        onSelectThread={(threadId, stages) => {
-          setSelectedThreadId(threadId);
-          setHighlightedStages(stages);
-        }}
-      />
+      <section aria-labelledby="author-h" className="space-y-3">
+        <h2 id="author-h">Who writes this, and how it stays honest</h2>
+        <p className="muted prose-width">
+          Upendra Kumar curates this guide. Claims about products and incidents link to sources. Anything not confirmed is
+          labelled, and example data is marked as synthetic.
+        </p>
+        <Link to="/about/" className="link">Author, sources and update policy</Link>
+      </section>
     </div>
   );
 }
-export default HomePage;

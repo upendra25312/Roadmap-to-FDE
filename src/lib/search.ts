@@ -1,10 +1,11 @@
 import type { SearchDocument } from '../types/roadmap';
-import { STAGES } from '../data/stages';
+import { STAGES, stagePath } from '../data/stages';
+import { PAGES } from '../routes/meta';
 import { TOOLS } from '../data/tools';
 import { TEMPLATES } from '../data/templates';
 import { FAILURE_CASE_STUDIES } from '../data/failures';
 import { OWASP_2026_ITEMS } from '../data/governance';
-import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PRO_BADGE, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
+import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -14,11 +15,10 @@ export function buildSearchIndex(): SearchDocument[] {
       id: `stage-${stage.id}`,
       kind: 'stage',
       title: `Stage ${stage.number}: ${stage.name}`,
-      subtitle: stage.tagline,
-      keywords: `${stage.objective} ${stage.coreSkills.join(' ')} ${stage.fieldPlays.map((p) => p.title).join(' ')}`,
-      route: '/',
-      stageId: stage.id,
-      tab: 'overview',
+      subtitle: stage.summary,
+      // The id keeps the old stage names ("hear", "ship") findable.
+      keywords: `${stage.id} ${stage.why} ${stage.coreSkills.join(' ')} ${stage.actions.map((a) => a.title).join(' ')}`,
+      route: stagePath(stage.id),
     });
 
     for (const trap of stage.traps) {
@@ -26,23 +26,27 @@ export function buildSearchIndex(): SearchDocument[] {
         id: `trap-${trap.id}`,
         kind: 'trap',
         title: trap.trap,
-        subtitle: `${stage.name} Trap → ${trap.doInstead}`,
+        subtitle: `${stage.name} mistake → ${trap.doInstead}`,
         keywords: `${trap.consequence} ${stage.name}`,
-        route: '/',
-        stageId: stage.id,
-        tab: 'traps',
+        route: stagePath(stage.id),
+        hash: 'mistakes',
       });
     }
+  }
+
+  for (const page of PAGES) {
+    if (page.path.startsWith('/roadmap/') && page.path !== '/roadmap/') continue;
+    docs.push({ id: `page-${page.path}`, kind: 'page', title: page.title, subtitle: page.description, keywords: '', route: page.path });
   }
 
   for (const tool of TOOLS) {
     docs.push({
       id: `tool-${tool.id}`,
       kind: 'tool',
-      title: `${tool.name} / ${tool.azureEquivalent}`,
-      subtitle: `${tool.category} · ${tool.priority.replace('-', ' ')}`,
-      keywords: `${tool.purpose} ${tool.stageIds.join(' ')} ${tool.starterLab} ${tool.azureStarterLab}`,
-      route: '/tools',
+      title: `${tool.general.name} / ${tool.azure.name}`,
+      subtitle: tool.capability,
+      keywords: `${tool.difference} ${tool.when} ${tool.stageIds.join(' ')} ${tool.legacyNames?.join(' ') ?? ''}`,
+      route: '/resources/tools/',
     });
   }
 
@@ -53,7 +57,7 @@ export function buildSearchIndex(): SearchDocument[] {
       title: tpl.filename,
       subtitle: tpl.title,
       keywords: `${tpl.summary} ${tpl.stageIds.join(' ')}`,
-      route: '/templates',
+      route: '/resources/templates/',
     });
   }
 
@@ -64,7 +68,7 @@ export function buildSearchIndex(): SearchDocument[] {
       title: cs.title,
       subtitle: cs.subtitle,
       keywords: `${cs.whatHappened} ${cs.rootCause} ${cs.keyTakeaways.join(' ')}`,
-      route: '/failures',
+      route: '/resources/lessons/',
     });
   }
 
@@ -75,7 +79,7 @@ export function buildSearchIndex(): SearchDocument[] {
       title: `${item.code}: ${item.name}`,
       subtitle: item.mitigation,
       keywords: `${item.azureControl} OWASP 2026 security`,
-      route: '/governance',
+      route: '/resources/governance/',
     });
   }
 
@@ -103,7 +107,7 @@ function azureDocs(): SearchDocument[] {
 
   for (const stage of STAGES) {
     const content = STAGE_AZURE[stage.id];
-    const at = { route: '/', stageId: stage.id, tab: 'overview' as const };
+    const at = { route: stagePath(stage.id), hash: 'tools' };
     for (const service of [...content.core, ...content.scaleOut]) {
       if (seen.has(service.name)) continue;
       seen.add(service.name);
@@ -117,13 +121,12 @@ function azureDocs(): SearchDocument[] {
     }
   }
 
-  add({ id: 'azure-gotchas', route: '/', title: 'Azure Enterprise Gotchas', subtitle: 'What Azure still does not do for you', keywords: AZURE_GOTCHAS.map((g) => `${g.title} ${g.impact} ${g.mitigation}`).join(' ') + ' resync private endpoint enable_sensitive_data', aliases: ['Spotlighting', 'resync', 'No trace data found', 'Global Standard', 'enable_sensitive_data', 'private endpoint', 'Data Zone'] });
-  add({ id: 'azure-raci', route: '/governance', title: 'Shared Responsibility (RACI)', subtitle: 'Azure governance mapping', keywords: 'MXC secretless identity', aliases: ['RACI', 'MXC'] });
-  add({ id: 'azure-certs', route: '/tools', title: 'Certifications and labs progression', subtitle: 'AI-901, AB-731, AI-103, AB-100', keywords: 'AI-102 AI-103 Applied Skills AI Skills Navigator', aliases: ['AI-102', 'Applied Skills', 'AI Skills Navigator'] });
-  add({ id: 'azure-frontier', route: '/tools', title: FRONTIER_BADGE.title, subtitle: 'Partner badge, after the certification path', keywords: 'LevelUp Hypervelocity GH-300 GH-600' });
-  add({ id: 'azure-purview-path', route: '/governance', title: PURVIEW_PATH.title, subtitle: 'Learning path for data-security teams', keywords: 'Purview DLP training' });
-  add({ id: 'azure-probadge', route: '/', title: PRO_BADGE.title, subtitle: 'Shown in the self-check', keywords: 'Pro Badge GitHub Copilot', aliases: ['Pro Badge'] });
-  add({ id: 'azure-finops', route: '/templates', title: 'Tokenomics and FinOps Concepts', subtitle: 'Beside the Cost-per-Task calculator', keywords: 'Tokenomics FinOps playlist', aliases: ['Tokenomics', 'FinOps'] });
+  add({ id: 'azure-gotchas', route: '/roadmap/', title: 'Azure Enterprise Gotchas', subtitle: 'What Azure still does not do for you', keywords: AZURE_GOTCHAS.map((g) => `${g.title} ${g.impact} ${g.mitigation}`).join(' ') + ' resync private endpoint enable_sensitive_data', aliases: ['Spotlighting', 'resync', 'No trace data found', 'Global Standard', 'enable_sensitive_data', 'private endpoint', 'Data Zone'] });
+  add({ id: 'azure-raci', route: '/resources/governance/', title: 'Shared Responsibility (RACI)', subtitle: 'Azure governance mapping', keywords: 'MXC secretless identity', aliases: ['RACI', 'MXC'] });
+  add({ id: 'azure-certs', route: '/resources/tools/', title: 'Certifications and labs progression', subtitle: 'AI-901, AB-731, AI-103, AB-100', keywords: 'AI-102 AI-103 Applied Skills AI Skills Navigator', aliases: ['AI-102', 'Applied Skills', 'AI Skills Navigator'] });
+  add({ id: 'azure-frontier', route: '/resources/tools/', title: FRONTIER_BADGE.title, subtitle: 'Partner badge, after the certification path', keywords: 'LevelUp Hypervelocity GH-300 GH-600' });
+  add({ id: 'azure-purview-path', route: '/resources/governance/', title: PURVIEW_PATH.title, subtitle: 'Learning path for data-security teams', keywords: 'Purview DLP training' });
+  add({ id: 'azure-finops', route: '/resources/calculator/', title: 'Tokenomics and FinOps Concepts', subtitle: 'Beside the Cost-per-Task calculator', keywords: 'Tokenomics FinOps playlist', aliases: ['Tokenomics', 'FinOps'] });
   return docs;
 }
 

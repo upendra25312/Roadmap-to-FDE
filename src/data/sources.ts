@@ -6,7 +6,7 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
     category: 'Case Study',
     title: 'Moffatt v. Air Canada (2024 BCCRT 149)',
     details:
-      "British Columbia Civil Resolution Tribunal ruling (CA$812.02 in damages, interest, and fees) finding Air Canada liable for negligent misrepresentation by its website chatbot.",
+      "British Columbia Civil Resolution Tribunal ruling (CA$812.02 in damages, interest, and fees) finding Air Canada liable for negligent misrepresentation by its website chatbot. The ruling does not establish why the chatbot gave the wrong answer.",
     links: [
       { label: 'Deeth Williams Wall summary', url: 'https://dww.com/articles/bc-tribunal-finds-air-canada-liable-for-inaccurate-advice-given-by-website-chatbot' },
       { label: 'Business Law Today (ABA)', url: 'https://businesslawtoday.org/?p=24320' },
@@ -49,7 +49,7 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
     category: 'Technical Standard',
     title: 'OWASP GenAI LLM Top 10 (2026 Edition)',
     details:
-      "Published August 4, 2026. Reference taxonomy for LLM01–LLM10 enterprise risk mitigation, red-teaming, and deterministic guardrails.",
+      "Published August 4, 2026. Reference taxonomy for LLM01–LLM10 enterprise risk mitigation and red-teaming.",
     links: [
       { label: 'Official 2026 source (GitHub)', url: 'https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026' },
       { label: 'OWASP GenAI project page', url: 'https://genai.owasp.org/top-10-for-llm-applications-2026/' },
@@ -70,7 +70,7 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
     category: 'Conceptual Inspiration',
     title: 'Outskill FDE Roadmap Live Session (Conceptual Inspiration)',
     details:
-      'Acknowledges the public Outskill FDE Roadmap live session as conceptual inspiration. All copy, diagrams, Azure Enterprise mappings, and templates in FDE//MAP are independently authored open-source material curated by Upendra Kumar.',
+      'Acknowledges the public Outskill FDE Roadmap live session as conceptual inspiration. All copy, diagrams, Azure mappings and templates in this guide are independently authored open-source material curated by Upendra Kumar.',
     links: [],
   },
 ];

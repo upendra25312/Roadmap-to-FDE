@@ -1,92 +1,28 @@
 import type { GovernanceNode, OwaspItem } from '../types/roadmap';
 
 export const GOVERNANCE_NODES: GovernanceNode[] = [
-  {
-    id: 'model-core',
-    title: 'Probabilistic Model (Center)',
-    role: 'probabilistic',
-    summary: 'One judgment call in the middle: interprets intent, classifies signals, drafts responses, and recommends next actions.',
-    controls: [
-      'Constrained via strict JSON schemas and temperature controls',
-      'Never holds direct database write credentials or raw policy authority',
-    ],
-    azureControls: [
-      'Microsoft Foundry Model Catalog with structured output schemas',
-      'Azure AI Gateway enforcing token & rate quotas',
-    ],
-  },
-  {
-    id: 'guard-permissions',
-    title: '1. Permissions (Pre-Retrieval)',
-    role: 'deterministic',
-    summary: 'Identity and document ACLs are evaluated deterministically before any chunk enters the context window.',
-    controls: [
-      'Index-time ACL tags on every chunk (`tenant_id`, `group_ids`)',
-      'Short-lived scoped tokens per user session',
-    ],
-    azureControls: [
-      'Microsoft Entra ID user claims + Foundry IQ (Azure AI Search) security-trimming filters',
-      'Microsoft Purview sensitivity label enforcement',
-    ],
-  },
-  {
-    id: 'guard-routing',
-    title: '2. Deterministic Routing',
-    role: 'deterministic',
-    summary: 'Code decides which model tier, workflow branch, or MCP tool is eligible—not open-ended model improvisation.',
-    controls: [
-      'Explicit state machine / allow-listed tool registry',
-      'Small fast model by default; escalate only on verified complexity',
-    ],
-    azureControls: [
-      'Microsoft Agent Framework deterministic workflow edges',
-      'Azure AI Gateway policy-based routing across Foundry model deployments',
-    ],
-  },
-  {
-    id: 'guard-validation',
-    title: '3. Validation & Policy Gate',
-    role: 'deterministic',
-    summary: 'Every output passes schema checks, citation grounding, PII redaction, and forbidden-promise rules before reaching the user.',
-    controls: [
-      'Pydantic / JSON Schema validation with bounded retries',
-      'Regex/classifier blocklist for forbidden financial or legal promises',
-    ],
-    azureControls: [
-      'Azure AI Content Safety (Prompt Shields & groundedness)',
-      'Microsoft Presidio PII scrubbing before egress & logging',
-    ],
-  },
-  {
-    id: 'guard-handoff',
-    title: '4. Human Hand-Off (With Context)',
-    role: 'deterministic',
-    summary: 'Risky writes, low-confidence answers, and frustrated users route immediately to a human with full structured context.',
-    controls: [
-      'MCP human-in-the-loop approval for state-changing tools',
-      'Structured summary + citations + user state passed to agent queue',
-    ],
-    azureControls: [
-      'Durable Functions / Service Bus escalation queue with Teams or CRM context',
-      'Audit trail logged to Application Insights / Log Analytics',
-    ],
-  },
+  { id: 'schema', title: 'Schema validation', behaviour: 'Deterministic', summary: 'Checks that output has the right shape and types. It says nothing about whether the content is true or allowed.', controls: ['JSON Schema or Pydantic validation with a bounded number of retries', 'Structured output where the model supports it'], azure: 'Structured outputs on supporting Foundry models, plus validation in your code' },
+  { id: 'authz', title: 'Authentication and authorisation', behaviour: 'Deterministic', summary: 'Who is asking, and what may they read or do. Preserve source permissions at ingestion, then enforce them at retrieval and at tool execution. Storing access metadata alone enforces nothing.', controls: ['Access tags on every chunk at ingestion (tenant, groups)', 'Short-lived, scoped tokens for each user session'], azure: 'Microsoft Entra ID, document-level access in Azure AI Search, on-behalf-of tokens for tools' },
+  { id: 'policy', title: 'Policy checks', behaviour: 'Deterministic', summary: 'Rules in code for eligibility, limits and allowed actions. Reliable only for what can be written as a rule; free text can still slip past a pattern match.', controls: ['An explicit state machine or an allow-listed tool registry', 'Block rules for financial or legal promises; they catch patterns, not every phrasing'], azure: 'Rules in your service; tool allow-lists and limits at Azure AI Gateway' },
+  { id: 'grounding', title: 'Grounding checks', behaviour: 'Probabilistic', summary: 'Asks whether an answer is supported by its sources. Model-based checks can be wrong in both directions.', controls: ['Require citations and check that each one supports the claim', 'Measure the check itself against labelled examples'], azure: 'Foundry groundedness evaluation and detection' },
+  { id: 'sensitive', title: 'Sensitive-data detection', behaviour: 'Mixed', summary: 'Patterns catch fixed formats; models catch more and still miss some. Minimise what you collect as well.', controls: ['Redact before content leaves your boundary or reaches logs', 'Presidio or a similar detector, tested on your own data'], azure: 'Microsoft Presidio or Azure AI Language PII detection; Microsoft Purview policies' },
+  { id: 'human', title: 'Human review', behaviour: 'Human judgment', summary: 'A person approves risky actions and handles unclear cases, with enough context to judge. Reviewers also make mistakes, especially when rushed.', controls: ['Approval before tools that change state', 'Pass a summary, citations and user state to the reviewer'], azure: 'Approval steps in your workflow; audit trail in Application Insights or Log Analytics' },
 ];
 
 export const REGULATED_FLOW_STEPS = [
   {
-    step: '01 · Evidence Collection',
-    actor: 'Deterministic Connectors + LLM Extraction',
+    step: '1. Collect evidence',
+    actor: 'Connectors (code) and model extraction, which needs checking',
     detail: 'Gather verified account records, policy documents, and structured risk signals with immutable source IDs.',
   },
   {
-    step: '02 · Deterministic Policy Decision',
-    actor: 'Rules Engine / Policy Code (No LLM Authority)',
-    detail: 'Evaluate eligibility, thresholds, and compliance rules deterministically to output APPROVE, DECLINE, or HOLD FOR REVIEW.',
+    step: '2. Decide by policy',
+    actor: 'Rules engine or policy code, not the model',
+    detail: 'Apply eligibility, threshold and compliance rules to output APPROVE, DECLINE, or HOLD FOR REVIEW.',
   },
   {
-    step: '03 · Controlled Service Execution',
-    actor: 'Idempotent APIs + Async Reconciliation',
+    step: '3. Execute with controls',
+    actor: 'Idempotent APIs with reconciliation',
     detail: 'Execute authorized state changes with idempotency keys, full audit logs, and asynchronous drift monitoring.',
   },
 ];
@@ -132,7 +68,7 @@ export const OWASP_2026_ITEMS: OwaspItem[] = [
     code: 'LLM07',
     name: "Misinformation",
     mitigation: "Ground claims in current authoritative sources and verify them before any action; introduce approval for high-impact steps.",
-    azureControl: "Foundry Groundedness detection + golden-set CI eval gates",
+    azureControl: "Foundry groundedness detection (can miss) + evaluation gates in CI",
   },
   {
     code: 'LLM08',

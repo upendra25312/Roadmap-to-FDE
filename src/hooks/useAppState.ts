@@ -9,7 +9,7 @@ const VALID_STAGE_IDS: StageId[] = ['hear', 'prototype', 'build', 'ship', 'run']
 
 const DEFAULT_STATE: AppStateV1 = {
   version: 1,
-  theme: 'dark',
+  theme: 'light',
   stackLens: 'vendor-neutral',
   completedProofIds: [],
   completedLabIds: [],
@@ -36,7 +36,7 @@ function readInitialTheme(): ThemeMode {
       return attr;
     }
   }
-  return 'dark';
+  return 'light';
 }
 
 function loadStoredState(): AppStateV1 {
@@ -117,7 +117,7 @@ export function useAppState() {
       setState((prev) => {
         if (prev.stackLens === lens) return prev;
         announce(
-          `Stack lens switched to ${lens === 'azure' ? 'Azure Enterprise' : 'Vendor-Neutral'}`
+          `Showing ${lens === 'azure' ? 'Azure' : 'General'} examples`
         );
         return { ...prev, stackLens: lens };
       });
@@ -132,7 +132,7 @@ export function useAppState() {
         const completedProofIds = exists
           ? prev.completedProofIds.filter((item) => item !== id)
           : [...prev.completedProofIds, id];
-        announce(exists ? 'Proof-of-work item unchecked' : 'Proof-of-work item completed');
+        announce(exists ? 'Deliverable unchecked' : 'Deliverable marked done');
         return { ...prev, completedProofIds };
       });
     },
@@ -146,7 +146,7 @@ export function useAppState() {
         const completedLabIds = exists
           ? prev.completedLabIds.filter((item) => item !== id)
           : [...prev.completedLabIds, id];
-        announce(exists ? 'Starter lab unchecked' : 'Starter lab completed');
+        announce(exists ? 'Exercise unchecked' : 'Exercise marked done');
         return { ...prev, completedLabIds };
       });
     },
@@ -173,14 +173,14 @@ export function useAppState() {
           return {
             ok: false,
             error:
-              'Invalid progress file schema. Expected fde_map_state_v1 JSON with valid version, theme, stackLens, and checkpoint arrays.',
+              'This is not a checklist backup from this site. Choose the file you saved with “Save backup”.',
           };
         }
         setState(dropUnknownIds(parsed));
-        announce('Progress imported successfully');
+        announce('Backup restored');
         return { ok: true };
       } catch {
-        return { ok: false, error: 'Could not parse JSON file. Check file syntax and try again.' };
+        return { ok: false, error: 'That file could not be read. Choose the backup file you saved, unchanged.' };
       }
     },
     [announce]
@@ -192,7 +192,7 @@ export function useAppState() {
       theme: prev.theme,
       stackLens: prev.stackLens,
     }));
-    announce('Progress reset');
+    announce('Checklist reset');
   }, [announce]);
 
   return {

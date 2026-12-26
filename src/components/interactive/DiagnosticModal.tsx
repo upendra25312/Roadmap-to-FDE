@@ -5,7 +5,6 @@ import { PRO_BADGE } from '../../data/azure';
 import { PracticeCard } from '../azure/AzureLens';
 import { STAGES } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
-import { Badge } from '../ui/Primitives';
 
 interface DiagnosticModalProps {
   savedScores: Record<StageId, number> | null;
@@ -18,7 +17,7 @@ interface DiagnosticModalProps {
 const QUESTIONS: Record<StageId, string[]> = {
   hear: [
     'Have you written a one-page outcome spec that a client sponsor signed off?',
-    'Have you turned operator interviews into 20 acceptance cases?',
+    'Have you turned operator interviews into acceptance cases?',
   ],
   prototype: [
     'Have you built a working slice on real, messy client data within a week?',
@@ -36,7 +35,7 @@ const QUESTIONS: Record<StageId, string[]> = {
   run: [
     'Have you reviewed a live quality dashboard with a business owner?',
     'Have you turned a production incident into a new regression case?',
-    'Has a client team run your system without you?',
+    'Has a client team operated your system without you?',
   ],
 };
 
@@ -77,19 +76,19 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 backdrop-blur-xs">
+    <div className="dialog-backdrop items-center">
       <div
         ref={containerRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="diagnostic-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+        className="dialog max-w-xl p-5"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Badge tone="accent">60-SECOND SELF-CHECK</Badge>
+            <p className="text-sm font-medium text-[var(--accent)]">60-second self-check</p>
             <h2 id="diagnostic-title" className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-              Find Your Suggested Focus
+              Find your suggested focus
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               Answer yes only for things you have actually done. This is a prompt for reflection, not an assessment.
@@ -99,7 +98,7 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
             type="button"
             onClick={onClose}
             aria-label="Close self-check modal"
-            className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="btn btn-secondary btn-sm icon-btn"
           >
             <X className="h-4 w-4" />
           </button>
@@ -117,9 +116,9 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
               key={stage.id}
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3"
             >
-              <div className="font-mono text-xs text-[var(--accent)]">
-                {stage.number} · {stage.name.toUpperCase()}
-              </div>
+              <h3 className="text-[var(--accent)]">
+                {stage.number}. {stage.name}
+              </h3>
               {QUESTIONS[stage.id].map((question) => (
                 <div
                   key={question}
@@ -135,11 +134,7 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
                         type="button"
                         aria-pressed={answers[question] === value}
                         onClick={() => setAnswers((prev) => ({ ...prev, [question]: value }))}
-                        className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
-                          answers[question] === value
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
-                            : 'border-[var(--border-strong)] text-[var(--text-secondary)]'
-                        }`}
+                        className={`btn btn-sm ${answers[question] === value ? 'btn-primary' : 'btn-secondary'}`}
                       >
                         {value ? 'Yes' : 'No'}
                       </button>
@@ -156,8 +151,8 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
             role="status"
             className="mt-4 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-4"
           >
-            <div className="font-mono text-xs font-semibold uppercase text-[var(--accent)]">
-              Suggested Focus
+            <div className="text-sm font-semibold">
+              Suggested focus
             </div>
             <p className="mt-1 text-sm text-[var(--text-primary)]">
               {clear
@@ -172,9 +167,9 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
                   key={stage.id}
                   type="button"
                   onClick={() => open(stage.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--text-on-accent)]"
+                  className="btn btn-primary btn-sm"
                 >
-                  Open {stage.name} Playbook
+                  Open {stage.name}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               ))}
@@ -189,7 +184,7 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="btn btn-secondary btn-sm"
           >
             Close
           </button>
@@ -197,9 +192,9 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
             type="button"
             onClick={handleSubmit}
             disabled={answered < TOTAL_QUESTIONS}
-            className="rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-semibold text-[var(--text-on-accent)] disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
-            Show Suggested Focus
+            Show suggested focus
           </button>
         </div>
       </div>

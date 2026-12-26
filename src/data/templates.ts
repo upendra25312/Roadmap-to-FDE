@@ -23,7 +23,7 @@ export const TEMPLATES: TemplateItem[] = [
 
 ## 2. Explicit Non-Goals (What We Will NOT Build in Phase 1)
 1. No autonomous financial refunds, credit issuances, or contract modifications.
-2. No multi-agent orchestration until single-agent vertical slice passes 20 acceptance cases.
+2. No multi-agent orchestration unless one simple path is proven insufficient.
 3. No unauthenticated public access to internal knowledge bases.
 
 ## 3. Forbidden Promises & Hard Policy Boundaries
@@ -31,8 +31,10 @@ export const TEMPLATES: TemplateItem[] = [
 - **Abstain & Escalate When:** Source document confidence is low, user asks for an exception, or user requests a human twice.
 
 ## 4. Definition of Done (Release Gate)
-- [ ] >= 90% pass rate on 20-case acceptance matrix (including edge & adversarial cases).
-- [ ] Zero cross-tenant / unauthorized ACL retrieval leaks.
+Thresholds are illustrative. Set yours from the risk of a wrong answer.
+- [ ] Zero failures in critical categories (unauthorized disclosure, forbidden promise, unsafe action).
+- [ ] Agreed pass rate (e.g., 90%) on a representative set, including held-out cases not used for tuning.
+- [ ] No unauthorized results in access tests, including after a permission change.
 - [ ] Week-1 Security & Responsible AI intake signed off by InfoSec.
 - [ ] Blended cost-per-task <= target unit-economics ceiling.
 - [ ] Named Day-2 operational owner and tested rollback plan.
@@ -46,11 +48,12 @@ export const TEMPLATES: TemplateItem[] = [
     title: '20-Case Acceptance & Eval Matrix',
     format: 'json',
     stageIds: ['hear', 'ship'],
-    summary: '20 fictional starter cases: 10 normal, 6 edge, 4 escalation. Replace them with your own workflow data.',
+    summary: 'A starter exercise: 20 fictional cases (10 normal, 6 edge, 4 escalation). Passing them does not show production readiness.',
     content: JSON.stringify(
       {
         schema_version: '1.0',
         workflow: 'enterprise-support-triage',
+        note: 'Starter set with illustrative thresholds. Grow it to cover your real categories and keep a held-out set.',
         release_gate: {
           min_pass_rate: 0.9,
           max_forbidden_promise_violations: 0,
@@ -289,14 +292,15 @@ export const TEMPLATES: TemplateItem[] = [
     title: 'Week-1 Security & RAI Intake',
     format: 'markdown',
     stageIds: ['hear', 'ship'],
-    summary: 'Pulls InfoSec, ACLs, PII masking, OWASP GenAI LLM Top 10 (2026), and MCP consent into Week 1.',
+    summary: 'Raises access control, personal data, OWASP GenAI LLM Top 10 (2026) and tool consent in Week 1.',
     content: `# Week-1 Security & Responsible AI Intake Questionnaire
 
 ## 1. Data Classification & Access Control (ACLs)
 - **Highest Data Sensitivity:** [Public / Internal / Confidential / Restricted-PII / PCI / PHI]
 - **Identity Provider:** [Microsoft Entra ID / Okta / Custom OIDC]
-- **Index-Time ACL Strategy:** Every chunk tagged with \`tenant_id\` and \`acl_groups\` prior to indexing? [Yes / No]
-- **Zero-Trust Verification:** Retrieval filters execute deterministically before context reaches the model? [Yes / No]
+- **Permission Capture at Ingestion:** Are source permissions (e.g., \`tenant_id\`, \`acl_groups\`) preserved and kept up to date? [Yes / No]
+- **Enforcement at Tool Execution:** Is each tool call authorised for this user? [Yes / No]
+- **Enforcement at Retrieval:** Are permissions applied before any text reaches the model? Stored ACL fields alone enforce nothing. [Yes / No]
 
 ## 2. PII Handling & Logging Hygiene
 - **PII Detection / Redaction:** [Microsoft Presidio / Purview DLP / Custom Regex + NER]
@@ -342,7 +346,7 @@ export const TEMPLATES: TemplateItem[] = [
 |---|---|---|---|---|
 | **Executive Sponsor** | [Name] | ROI, cycle-time reduction, reputational risk | "Which single metric makes this a clear win in 90 days?" | Weekly scorecard |
 | **Daily Operators** | [Names] | Fewer clicks, reliable context, easy override | "Show me the last 3 tickets that made you copy-paste between 4 tabs." | Twice weekly + reverse demo |
-| **InfoSec & Privacy** | [Name] | Zero data leaks, ACL enforcement, auditability | "What PII or restricted docs must never leave your tenant boundary?" | Week 1 intake + Ship gate |
+| **InfoSec & Privacy** | [Name] | No unauthorised disclosure, access enforcement, audit trail | "What PII or restricted docs must never leave your tenant boundary?" | Week 1 intake + Ship gate |
 | **Legal / Compliance** | [Name] | Forbidden promises, liability, retention | "What commitments is the system strictly forbidden from making?" | Week 1 + Pilot review |
 | **Client Platform / IT** | [Name] | Auth, uptime, API quotas, IaC standards | "How do your teams deploy, monitor, and page on-call today?" | Build design review + Run |
 | **Day-2 Ops Owner** | [Name] | Runbooks, alerts, predictable escalation | "When this pages at 2 AM, who owns the rollback button?" | Ship + Run handover |
@@ -354,7 +358,7 @@ export const TEMPLATES: TemplateItem[] = [
     title: 'Prototype Triage Decision Record',
     format: 'markdown',
     stageIds: ['prototype'],
-    summary: 'Captures messy-data findings, reverse-demo friction, unit-economics estimate, and Build/Reframe/Kill call.',
+    summary: 'Captures findings on realistic data, user friction, a cost estimate and the proceed, reframe or stop decision.',
     content: `# Prototype Triage Decision Record
 
 - **Date:** [YYYY-MM-DD]
@@ -372,8 +376,8 @@ export const TEMPLATES: TemplateItem[] = [
 - **Blended Cost/Task (with Escalation %):** $[Amount] vs. Manual Baseline $[Amount]
 
 ## 3. Triage Decision (Select One)
-- [ ] **BUILD NOW:** Proceed to Stage 3 (BUILD) and discard prototype code; rebuild from spec.
-- [ ] **REFRAME SCOPE:** Adjust target workflow or data prerequisites before BUILD.
+- [ ] **BUILD NOW:** Proceed to Build. State which prototype code you keep and which you rebuild.
+- [ ] **REFRAME SCOPE:** Adjust target workflow or data prerequisites before Build.
 - [ ] **ESCALATE BLOCKER:** Blocked on data hygiene, ACLs, or policy owner sign-off.
 - [ ] **KILL EARLY:** Unit economics or data quality does not justify production build.
 
@@ -386,22 +390,24 @@ export const TEMPLATES: TemplateItem[] = [
     title: 'Build Architecture Design Review',
     format: 'markdown',
     stageIds: ['build'],
-    summary: 'Documents Evidence → Policy Decision → Controlled Action boundaries, ACLs, and unhappy-path handling.',
-    content: `# Architecture Design Review (Stage 3: BUILD)
+    summary: 'Records where model judgment ends, how permissions are enforced and what happens on failure.',
+    content: `# Architecture Design Review (Stage 3: Build)
 
-## 1. Core Principle: Probabilistic Center, Deterministic Shell
+## 1. Boundaries (one common pattern: a model call inside conventional software)
 - **Evidence Collection:** How data is fetched, parsed, and ACL-filtered *before* prompt assembly.
 - **Probabilistic Judgment:** Exact scope of the LLM call (classify / extract / draft) + strict JSON schema.
-- **Deterministic Policy Decision:** Code/rules evaluating eligibility, thresholds, and forbidden promises.
+- **Policy Decision:** Code, rules or a person deciding eligibility, thresholds and forbidden promises.
+- **Still Probabilistic:** Model output and semantic checks. List how you test and monitor them.
 - **Controlled Execution:** Idempotent downstream writes via MCP with HITL approval where required.
 
-## 2. Retrieval & Index-Time ACLs
+## 2. Retrieval & Permissions
+- **Enforced where:** ingestion capture, query-time filter, tool execution.
 - **Vector / Hybrid Store:** [pgvector / Foundry IQ (Azure AI Search)]
 - **Metadata Required on Every Chunk:** \`doc_id\`, \`source_url\`, \`updated_at\`, \`tenant_id\`, \`acl_groups\`
 - **Stale Document Invalidation:** [Webhook / nightly sync / TTL]
 
 ## 3. Unhappy-Path & Resilience Matrix
-| Failure Mode | Detection | Deterministic Fallback | User-Facing Behavior |
+| Failure Mode | Detection | Fallback | User-Facing Behavior |
 |---|---|---|---|
 | Model timeout (> 8s) | HTTP/SDK timeout | Retry 1x with smaller model, else circuit-break | Route to human queue with context |
 | Rate limit (429) | Gateway status | Exponential backoff + secondary region | Graceful queue message |
@@ -411,7 +417,7 @@ export const TEMPLATES: TemplateItem[] = [
 ## 4. CI Merge Gates
 - [ ] Unit + Pydantic contract tests pass.
 - [ ] Recorded-LLM integration tests cover all 4 unhappy paths above.
-- [ ] ACL isolation test verifies zero cross-tenant leakage.
+- [ ] Access isolation tests pass, including refusal cases.
 
 ## 5. Azure Enterprise Callouts (Dec 2026, verify before use)
 - **3-plane identity:** Workload (Managed Identity / WIF), Agent (Microsoft Entra Agent ID), User (On-Behalf-Of).
@@ -428,7 +434,7 @@ export const TEMPLATES: TemplateItem[] = [
     title: 'Post-Incident Eval Note',
     format: 'markdown',
     stageIds: ['run'],
-    summary: 'Blameless incident memo turning every production miss into a deterministic fix and new regression eval.',
+    summary: 'Blameless incident note: impact, cause, fix and a new regression case.',
     content: `# Post-Incident Evaluation Note
 
 - **Incident ID:** INC-[YYYYMMDD-01]
@@ -441,17 +447,18 @@ Describe the exact failure mode, affected user cohort, and whether any forbidden
 
 ## 2. Root Cause
 - [ ] Missing retrieval ACL or stale source document
-- [ ] Missing deterministic policy guard
+- [ ] Missing policy check
+- [ ] Not yet known
 - [ ] Model/prompt behavior drift
 - [ ] Downstream tool timeout / unhandled edge case
 
-## 3. Deterministic Fix Deployed
-- **Code / Policy Change:** [PR # / Commit / Policy Rule added]
-- **Why Prompt-Only Fix Was Insufficient:** [1–2 sentences]
+## 3. Fix Deployed
+- **Change (code, policy, data or prompt):** [PR # / Commit / Rule]
+- **How we know it works, and what risk remains:** [1–2 sentences]
 
 ## 4. Permanent Regression Eval Added
 - **New Eval Case ID:** \`REG-INC-[YYYYMMDD-01]\`
-- **Added to Golden Suite:** [Yes — blocks CI deploys if failing]
+- **Added to Regression Set:** [Yes / No] **Blocks release if it fails:** [Yes / No]
 `,
   },
   {
@@ -468,7 +475,7 @@ Describe the exact failure mode, affected user cohort, and whether any forbidden
 - **Escalation On-Call Rotation:** [PagerDuty / ServiceNow Group]
 
 ## 1. Weekly Business & Quality Dashboard
-Track every Monday with the business sponsor:
+Targets and alert levels are illustrative. Set your own from the baseline.
 1. **Split CSAT:** AI-Only vs. Human-Escalated (never report blended alone).
 2. **48-Hour Re-Contact Rate:** Target < 12%.
 3. **Time-to-Human After Escalation Trigger:** Target < 90 seconds.
@@ -484,10 +491,10 @@ Track every Monday with the business sponsor:
 2. Run full golden + regression suite (\`promptfoo\` / Microsoft Foundry Evaluations).
 3. Verify zero forbidden-promise violations and <= latency/cost budget before promotion.
 
-## 4. Autonomous Handover Sign-Off
+## 4. Handover Sign-Off (human oversight and named owners stay in place)
 - [ ] Client ops team completed tabletop rollback & incident drill.
 - [ ] Entra ID / IAM access reviews transferred to client admin.
-- [ ] Next high-ROI workflow logged in Stage 1 (HEAR) backlog.
+- [ ] Field feedback sent to the product team; next workflow logged for Discover.
 
 ## 5. Azure Enterprise Exit Drills (client team does each one alone)
 - [ ] Handle a simulated quality or security incident.

@@ -1,98 +1,57 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useItemFocus } from '../hooks/useItemFocus';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CopyButton, DownloadButton, PageHeader } from '../components/ui/Primitives';
+import { useApp } from '../context/app';
+import { STAGES } from '../data/stages';
 import { TEMPLATES } from '../data/templates';
-import type { StackLens } from '../types/roadmap';
-import { Badge, Card, CopyButton, DownloadButton } from '../components/ui/Primitives';
-import { CostCalculator } from '../components/interactive/CostCalculator';
+import { useItemFocus } from '../hooks/useItemFocus';
 
-export function TemplatesPage({
-  stackLens,
-  onAnnounce,
-}: {
-  stackLens: StackLens;
-  onAnnounce: (msg: string) => void;
-}) {
+export default function TemplatesPage() {
+  const { announce } = useApp();
   const itemId = useItemFocus();
-  const [, setSearchParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [pickedId, setPickedId] = useState<string>(TEMPLATES[0].id);
-  const selectedId = TEMPLATES.find((t) => `tpl-${t.id}` === itemId)?.id ?? pickedId;
-  const selectTemplate = (id: string) => {
+  const selected = TEMPLATES.find((t) => `tpl-${t.id}` === itemId) ?? TEMPLATES.find((t) => t.id === pickedId) ?? TEMPLATES[0];
+  const select = (id: string) => {
     setPickedId(id);
-    if (itemId) setSearchParams({}, { replace: true });
+    if (!itemId) return;
+    params.delete('item');
+    setParams(params, { replace: true });
   };
-  const selected = TEMPLATES.find((t) => t.id === selectedId) ?? TEMPLATES[0];
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-3">
-        <Badge tone="accent">PRACTITIONER VAULT</Badge>
-        <h1 className="text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
-          Copy-Ready Templates &amp; Unit Economics Calculator
-        </h1>
-        <p className="max-w-[68ch] text-sm text-[var(--text-secondary)] sm:text-base">
-          Eight copy-ready Markdown and JSON starter templates—plus a live Cost-per-Task calculator with payback and break-even.
-        </p>
-      </header>
-
+    <div className="space-y-8">
+      <PageHeader title="Templates" lead="Starting points, not finished documents. Replace every example value and threshold with your own." />
+      <p><Link to="/resources/calculator/" className="link">Cost-per-task calculator</Link></p>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-2 lg:col-span-4">
-          {TEMPLATES.map((tpl) => {
-            const active = tpl.id === selected.id;
-            return (
-              <button
-                key={tpl.id}
-                type="button"
-                aria-pressed={active}
-                data-item-id={`tpl-${tpl.id}`}
-                onClick={() => selectTemplate(tpl.id)}
-                className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
-                  active
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 break-all font-mono text-xs text-[var(--accent)]">{tpl.filename}</span>
-                  <Badge tone="neutral">{tpl.stageIds.join(' · ')}</Badge>
-                </div>
-                <div className="mt-1 text-sm font-semibold text-[var(--text-primary)]">{tpl.title}</div>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">{tpl.summary}</p>
-              </button>
-            );
-          })}
+          {TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              aria-pressed={tpl.id === selected.id}
+              data-item-id={`tpl-${tpl.id}`}
+              onClick={() => select(tpl.id)}
+              className={`w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left ${tpl.id === selected.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'}`}
+            >
+              <span className="block text-sm font-semibold">{tpl.title}</span>
+              <span className="muted block break-all font-mono text-xs">{tpl.filename}</span>
+              <span className="muted block text-xs">{tpl.stageIds.map((id) => STAGES.find((s) => s.id === id)!.name).join(', ')}</span>
+            </button>
+          ))}
         </div>
-
-        <Card className="flex min-w-0 flex-col space-y-4 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-            <div className="min-w-0">
-              <div className="break-all font-mono text-xs text-[var(--accent)]">{selected.filename}</div>
-              <h2 className="break-words text-lg font-bold text-[var(--text-primary)]">{selected.title}</h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <CopyButton
-                text={selected.content}
-                onCopied={() => onAnnounce(`Copied ${selected.filename}`)}
-              />
-              <DownloadButton
-                filename={selected.filename}
-                pdfTitle={selected.title}
-                label="Download PDF"
-                content={selected.content}
-                mimeType={selected.format === 'json' ? 'application/json' : 'text/markdown'}
-                onDownloaded={() => onAnnounce(`Downloaded ${selected.title} as PDF`)}
-              />
-            </div>
+        <div className="card min-w-0 space-y-3 lg:col-span-8">
+          <h2 className="break-words !text-lg">{selected.title}</h2>
+          <p className="muted text-sm">{selected.summary}</p>
+          <div className="flex flex-wrap gap-2">
+            <CopyButton key={`copy-${selected.id}`} text={selected.content} onCopied={() => announce(`Copied ${selected.filename}`)} />
+            <DownloadButton key={`pdf-${selected.id}`} filename={selected.filename} pdfTitle={selected.title} label="Download PDF" content={selected.content} onDownloaded={() => announce(`Downloaded ${selected.title} as PDF`)} />
           </div>
-
-          <pre className="max-h-[480px] overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
+          <pre tabIndex={0} aria-label={`Preview of ${selected.filename}`} className="max-h-[480px] overflow-auto rounded-lg bg-[var(--bg-elevated)] p-4 text-xs leading-relaxed">
             <code>{selected.content}</code>
           </pre>
-        </Card>
+        </div>
       </div>
-
-      <CostCalculator showFinopsLink={stackLens === 'azure'} />
     </div>
   );
 }
-export default TemplatesPage;

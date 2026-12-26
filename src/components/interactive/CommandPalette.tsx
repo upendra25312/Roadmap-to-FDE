@@ -43,14 +43,14 @@ export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-20 backdrop-blur-xs">
+    <div className="dialog-backdrop items-start !pt-20">
       <div
         ref={containerRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette search"
+        aria-label="Search"
         onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl"
+        className="dialog max-w-xl !overflow-hidden"
       >
         <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" />
@@ -61,15 +61,15 @@ export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProp
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Search stages, tools, Azure services, traps, templates, OWASP..."
-            aria-label="Search roadmap"
+            placeholder="Search stages, tools, templates, risks…"
+            aria-label="Search the site"
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="btn btn-secondary btn-sm icon-btn"
           >
             <X className="h-4 w-4" />
           </button>
@@ -78,7 +78,7 @@ export function CommandPalette({ isOpen, onClose, onSelect }: CommandPaletteProp
         <div className="max-h-80 overflow-y-auto p-2">
           {results.length === 0 ? (
             <div className="px-3 py-8 text-center text-sm text-[var(--text-secondary)]">
-              No matching stages, tools, templates, or OWASP controls found.
+              Nothing matched. Try a stage, tool or template name.
             </div>
           ) : (
             results.map((doc, idx) => (

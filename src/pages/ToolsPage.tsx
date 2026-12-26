@@ -1,14 +1,19 @@
-import { useMemo, useState } from 'react';
-import { useItemFocus } from '../hooks/useItemFocus';
+import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { LayoutGrid, Table } from 'lucide-react';
-import type { StackLens, StageId, ToolCategory, ToolItem, ToolPriority } from '../types/roadmap';
-import { TOOLS } from '../data/tools';
-import { Badge, Card } from '../components/ui/Primitives';
 import { CertificationStrip, PlatformDecisionStrip, StatusBadge, StatusPills } from '../components/azure/AzureLens';
+import { ExamplesToggle } from '../components/ui/ExamplesToggle';
+import { ExternalLink, PageHeader } from '../components/ui/Primitives';
+import { useApp } from '../context/app';
+import { STAGES } from '../data/stages';
+import { MINIMAL_STACK, TOOL_EXERCISES, TOOLS } from '../data/tools';
+import { useItemFocus } from '../hooks/useItemFocus';
+import type { StageId, ToolItem, ToolPriority } from '../types/roadmap';
 
-const STAGES_FILTER: ('all' | StageId)[] = ['all', 'hear', 'prototype', 'build', 'ship', 'run'];
-const PRIORITY_FILTER: ('all' | ToolPriority)[] = ['all', 'learn-first', 'learn-next', 'good-to-know'];
+const PRIORITY_LABELS: Record<ToolPriority, string> = {
+  'learn-first': 'Core',
+  'learn-next': 'Add when needed',
+  'good-to-know': 'Optional',
+};
 const STATUS_FILTER = ['All', 'GA', 'Preview', 'Verify Docs'] as const;
 type StatusFilter = (typeof STATUS_FILTER)[number];
 
@@ -22,272 +27,106 @@ function statusesOf(tool: ToolItem): StatusFilter[] {
   }
   return found.size ? [...found] : ['Verify Docs'];
 }
+const hasStatus = (tool: ToolItem, status: StatusFilter) => status === 'All' || statusesOf(tool).includes(status);
 
-const CATEGORY_FILTER: ('all' | ToolCategory)[] = [
-  'all',
-  'Discovery',
-  'Prototyping',
-  'Retrieval',
-  'Agents',
-  'Evals',
-  'Security',
-  'Delivery',
-  'Observability',
-];
-
-function AzureToolMeta({ tool }: { tool: ToolItem }) {
-  return (
-    <div className="mt-1.5 space-y-1">
-      {tool.legacyNames && (
-        <div className="text-xs text-[var(--text-secondary)]">formerly {tool.legacyNames.join(' + ')}</div>
-      )}
-      {tool.releaseStatus || tool.featureStatuses ? <StatusPills item={tool} /> : <StatusBadge status="Verify Docs" />}
-      {tool.learnUrl && (
-        <a
-          href={tool.learnUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs text-[var(--accent)] underline underline-offset-2"
-        >
-          Source
-        </a>
-      )}
-    </div>
-  );
-}
-
-export function ToolsPage({ stackLens }: { stackLens: StackLens }) {
-  const [view, setView] = useState<'bubble' | 'table'>('bubble');
+export default function ToolsPage() {
+  const azure = useApp().state.stackLens === 'azure';
   const [stageFilter, setStageFilter] = useState<'all' | StageId>('all');
-  const [priorityFilter, setPriorityFilter] = useState<'all' | ToolPriority>('all');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | ToolCategory>('all');
+  const [priority, setPriority] = useState<'all' | ToolPriority>('all');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
-  const azure = stackLens === 'azure';
+  const [status, setStatus] = useState<StatusFilter>('All');
 
   // A search result must be visible, so clear any filter that could hide it.
   const itemId = useItemFocus();
-  const { key } = useLocation(); // new on every navigation, even to the same tool
+  const { key } = useLocation();
   const [shownKey, setShownKey] = useState<string | null>(null);
   if (itemId && key !== shownKey) {
     setShownKey(key);
     setStageFilter('all');
-    setPriorityFilter('all');
-    setCategoryFilter('all');
+    setPriority('all');
     setSearch('');
-    setStatusFilter('All');
+    setStatus('All');
   }
 
-  const matching = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return TOOLS.filter((t) => {
-      if (stageFilter !== 'all' && !t.stageIds.includes(stageFilter)) return false;
-      if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false;
-      if (categoryFilter !== 'all' && t.category !== categoryFilter) return false;
-      if (q) {
-        const hay = `${t.name} ${t.azureEquivalent} ${t.purpose} ${t.category}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [stageFilter, priorityFilter, categoryFilter, search]);
-  // Status describes Azure services, so it only filters under the Azure lens.
-  const hasStatus = (tool: ToolItem, status: StatusFilter) => status === 'All' || statusesOf(tool).includes(status);
-  const filtered = azure ? matching.filter((t) => hasStatus(t, statusFilter)) : matching;
+  const q = search.trim().toLowerCase();
+  const matching = TOOLS.filter(
+    (t) =>
+      (stageFilter === 'all' || t.stageIds.includes(stageFilter)) &&
+      (priority === 'all' || t.priority === priority) &&
+      `${t.capability} ${t.general.name} ${t.azure.name} ${t.difference}`.toLowerCase().includes(q)
+  );
+  const shown = matching.filter((t) => hasStatus(t, status));
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <Badge tone="accent">DUAL-LENS TOOL MATRIX</Badge>
-          <h1 className="text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
-            Priority Tools: Vendor-Neutral ↔ Azure Enterprise
-          </h1>
-          <p className="max-w-[68ch] text-sm text-[var(--text-secondary)]">
-            Active lens: <strong className="text-[var(--text-primary)]">{stackLens === 'azure' ? 'Azure Enterprise' : 'Vendor-Neutral'}</strong>. Master &ldquo;Learn First&rdquo; tools before expanding into specialized layers.
-          </p>
-        </div>
+      <PageHeader title="Tools by capability" lead="Pick by the job to be done. Options in the same row may sit at different layers, so read the differences before swapping one for another." />
+      <section aria-labelledby="minimal-h" className="card space-y-2">
+        <h2 id="minimal-h">Start small</h2>
+        <p className="muted text-sm">You do not need to learn every product here. A first system can use:</p>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {MINIMAL_STACK.map((s) => <li key={s}>{s}</li>)}
+        </ul>
+      </section>
+      <ExamplesToggle />
 
-        <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
-          <button
-            type="button"
-            aria-pressed={view === 'bubble'}
-            onClick={() => setView('bubble')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
-              view === 'bubble'
-                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Bubble Priority
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === 'table'}
-            onClick={() => setView('table')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
-              view === 'table'
-                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            <Table className="h-3.5 w-3.5" />
-            Comparison Table
-          </button>
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-3">
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter by capability or product" aria-label="Filter tools" className="field w-full max-w-sm" />
+          <select aria-label="Filter by stage" value={stageFilter} onChange={(e) => setStageFilter(e.target.value as 'all' | StageId)} className="field">
+            <option value="all">All stages</option>
+            {STAGES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <select aria-label="Filter by priority" value={priority} onChange={(e) => setPriority(e.target.value as 'all' | ToolPriority)} className="field">
+            <option value="all">All priorities</option>
+            {Object.entries(PRIORITY_LABELS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </select>
         </div>
-      </header>
+        <div role="group" aria-label="Filter by release status" className="flex flex-wrap items-center gap-2">
+          <span className="muted text-sm">Azure release status:</span>
+          {STATUS_FILTER.map((s) => (
+            <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={`btn btn-sm ${status === s ? 'btn-primary' : 'btn-secondary'}`}>
+              {s} ({matching.filter((t) => hasStatus(t, s)).length})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p role="status" className="muted text-sm">{shown.length} of {TOOLS.length} capabilities shown</p>
+      <ul className="space-y-4">
+        {shown.map((t) => (
+          <li key={t.id} data-item-id={`tool-${t.id}`} tabIndex={-1} className="card space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="!text-lg">{t.capability}</h2>
+              <span className="muted text-xs">{PRIORITY_LABELS[t.priority]} · {t.stageIds.map((id) => STAGES.find((s) => s.id === id)!.name).join(', ')}</span>
+            </div>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              {([['General option', t.general], ['Azure implementation option', t.azure]] as const).map(([label, option]) => (
+                <div key={label}>
+                  <dt className="muted">{label}</dt>
+                  <dd>
+                    <strong>{option.name}</strong> <span className="muted">· {option.layer}</span>
+                    <br />
+                    <ExternalLink href={option.docs}>Documentation<span className="sr-only"> for {option.name}</span></ExternalLink>
+                  </dd>
+                </div>
+              ))}
+              <div><dt className="muted">Important differences</dt><dd>{t.difference}</dd></div>
+              <div><dt className="muted">When to use it</dt><dd>{t.when}</dd></div>
+            </dl>
+            <details className="text-sm">
+              <summary className="link cursor-pointer">Try it: a first exercise</summary>
+              <p className="mt-1">{TOOL_EXERCISES[t.id][azure ? 'azure' : 'general']}</p>
+            </details>
+            <div className="space-y-1">
+              {t.legacyNames && <p className="muted text-xs">Formerly {t.legacyNames.join(' + ')}</p>}
+              {t.releaseStatus || t.featureStatuses ? <StatusPills item={t} /> : <StatusBadge status="Verify Docs" />}
+            </div>
+          </li>
+        ))}
+      </ul>
 
       {azure && <PlatformDecisionStrip />}
       {azure && <CertificationStrip />}
-
-      {/* Filters */}
-      <Card className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter by tool name, Azure service, or purpose..."
-            aria-label="Filter tools"
-            className="w-full max-w-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-          />
-
-          <select
-            aria-label="Filter by stage"
-            value={stageFilter}
-            onChange={(e) => setStageFilter(e.target.value as 'all' | StageId)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-          >
-            {STAGES_FILTER.map((s) => (
-              <option key={s} value={s}>
-                Stage: {s === 'all' ? 'All Stages' : s.toUpperCase()}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by priority"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value as 'all' | ToolPriority)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-          >
-            {PRIORITY_FILTER.map((p) => (
-              <option key={p} value={p}>
-                Priority: {p === 'all' ? 'All Tiers' : p.replace('-', ' ')}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by category"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as 'all' | ToolCategory)}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
-          >
-            {CATEGORY_FILTER.map((c) => (
-              <option key={c} value={c}>
-                Category: {c === 'all' ? 'All' : c}
-              </option>
-            ))}
-          </select>
-        </div>
-        {azure && (
-          <div role="group" aria-label="Filter by release status" className="flex flex-wrap gap-2">
-            {STATUS_FILTER.map((status) => (
-              <button
-                key={status}
-                type="button"
-                aria-pressed={statusFilter === status}
-                onClick={() => setStatusFilter(status)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium ${
-                  statusFilter === status
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
-                    : 'border-[var(--border-strong)] text-[var(--text-secondary)]'
-                }`}
-              >
-                {status} ({matching.filter((t) => hasStatus(t, status)).length})
-              </button>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {view === 'bubble' ? (
-        <div className="flex flex-wrap gap-3">
-          {filtered.map((tool) => {
-            const sizeClass =
-              tool.priority === 'learn-first'
-                ? 'min-h-[124px] w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.5rem)] border-[var(--accent)]/50 bg-[var(--accent-soft)]'
-                : tool.priority === 'learn-next'
-                ? 'min-h-[108px] w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.6rem)] bg-[var(--bg-surface)]'
-                : 'min-h-[96px] w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(20%-0.6rem)] bg-[var(--bg-elevated)]/60';
-
-            return (
-              <div
-                key={tool.id}
-                data-item-id={`tool-${tool.id}`}
-                tabIndex={0}
-                aria-label={`${tool.name}, Azure equivalent ${tool.azureEquivalent}, priority ${tool.priority}`}
-                className={`flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] p-4 transition-colors hover:border-[var(--accent)] ${sizeClass}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone={tool.priority === 'learn-first' ? 'accent' : 'neutral'}>
-                      {tool.priority.replace('-', ' ')}
-                    </Badge>
-                    <span className="font-mono text-xs uppercase text-[var(--text-secondary)]">
-                      {tool.stageIds.join(' · ')}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-sm font-bold text-[var(--text-primary)]">
-                    {stackLens === 'azure' ? tool.azureEquivalent : tool.name}
-                  </div>
-                  {azure && <AzureToolMeta tool={tool} />}
-                </div>
-                <p className="mt-2 text-sm text-[var(--text-secondary)]">{tool.purpose}</p>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
-                <th className="px-4 py-3 font-mono">Vendor-Neutral</th>
-                <th className="px-4 py-3 font-mono">Azure Enterprise</th>
-                <th className="px-4 py-3 font-mono">Stage</th>
-                <th className="px-4 py-3 font-mono">Priority</th>
-                <th className="px-4 py-3 font-mono">Starter Lab</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {filtered.map((tool) => (
-                <tr key={tool.id} data-item-id={`tool-${tool.id}`} tabIndex={-1} className="hover:bg-[var(--bg-elevated)]/40">
-                  <td className="px-4 py-3 font-semibold text-[var(--text-primary)]">{tool.name}</td>
-                  <td className="px-4 py-3 text-[var(--status-info)]">
-                    {tool.azureEquivalent}
-                    {azure && <AzureToolMeta tool={tool} />}
-                  </td>
-                  <td className="px-4 py-3 font-mono uppercase text-[var(--text-secondary)]">
-                    {tool.stageIds.join(', ')}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge tone={tool.priority === 'learn-first' ? 'accent' : 'neutral'}>
-                      {tool.priority.replace('-', ' ')}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">
-                    {stackLens === 'azure' ? tool.azureStarterLab : tool.starterLab}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   );
 }
-export default ToolsPage;

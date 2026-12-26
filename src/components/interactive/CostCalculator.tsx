@@ -144,6 +144,7 @@ export function CostCalculator({
           </p>
           {showFinopsLink && (
             <a
+              data-item-id="azure-finops"
               href={LINKS.finops}
               target="_blank"
               rel="noopener noreferrer"

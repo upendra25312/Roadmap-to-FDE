@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { AzureService, PracticeLink, ReleaseStatus, RolloutTier, StageId } from '../../types/roadmap';
 import {
   AZURE_GOTCHAS,
@@ -18,7 +17,7 @@ import {
   SECRETLESS_NOTE,
   STAGE_AZURE,
 } from '../../data/azure';
-import { Badge, Card } from '../ui/Primitives';
+import { Badge, Card, ExternalLink } from '../ui/Primitives';
 
 const TONES: Record<ReleaseStatus, 'accent' | 'warn' | 'info' | 'neutral'> = {
   GA: 'accent',
@@ -48,18 +47,10 @@ export function StatusPills({ item }: { item: Pick<AzureService, 'releaseStatus'
 }
 
 export function RolloutTierTag({ tier }: { tier: RolloutTier }) {
-  return <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">{tier}</h3>;
+  return <h3>{tier}</h3>;
 }
 
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="break-words text-[var(--accent)] underline underline-offset-2">
-      {children}
-    </a>
-  );
-}
-
-const box = 'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4';
+const box = 'card !p-4';
 const muted = 'text-sm text-[var(--text-secondary)]';
 const strong = 'text-sm font-semibold text-[var(--text-primary)]';
 
@@ -107,7 +98,7 @@ export function PracticeValidateStrip({ links }: { links: PracticeLink[] }) {
   return (
     <details className={box}>
       <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">
-        Practice &amp; Validate (Hands-On Labs &amp; Credentials)
+        Practice &amp; Validate: labs and credentials
       </summary>
       <div className="mt-3 space-y-4">
         {links.map((link) => (
@@ -121,7 +112,7 @@ export function PracticeValidateStrip({ links }: { links: PracticeLink[] }) {
 export function IqWorkloadsStrip() {
   return (
     <section aria-label="Microsoft IQ workloads" className="space-y-2">
-      <h3 className={strong}>Microsoft IQ Workloads</h3>
+      <h3 className={strong}>Microsoft IQ workloads</h3>
       <div className="grid gap-2 sm:grid-cols-2">
         {IQ_WORKLOADS.map((w) => (
           <div key={w.name} className={box}>
@@ -142,7 +133,7 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
       <ServiceList tier="Week-1 Core" services={content.core} />
       <ServiceList tier="Enterprise Scale-Out" services={content.scaleOut} />
       <p className={muted}>
-        <strong className="text-[var(--text-primary)]">Replaces (Vendor-Neutral):</strong> {content.replaces}.
+        <strong className="text-[var(--text-primary)]">General tools these can stand in for:</strong> {content.replaces}. They are not one-for-one equivalents.
       </p>
       {stageId === 'build' && <IqWorkloadsStrip />}
       {content.playbooks.map((p) => (
@@ -166,8 +157,7 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
 export function AzureGotchasCard() {
   return (
     <section data-item-id="azure-gotchas" tabIndex={-1} aria-label="Azure field gotchas" className="space-y-3">
-      <Badge tone="risk">AZURE FIELD GOTCHAS</Badge>
-      <h2 className="text-xl font-bold text-[var(--text-primary)]">What Azure Still Doesn’t Do For You</h2>
+      <h2>What Azure still does not do for you</h2>
       <div className="grid gap-3 md:grid-cols-2">
         {AZURE_GOTCHAS.map((g) => (
           <div key={g.id} className={`${box} space-y-1.5`}>
@@ -223,7 +213,9 @@ export function CertificationStrip() {
       </ol>
       <p className="text-xs text-[var(--text-secondary)]">{CERT_TIP}</p>
       <div className="border-t border-[var(--border-subtle)] pt-3">
-        <PracticeCard link={FRONTIER_BADGE} />
+        <div data-item-id="azure-frontier" tabIndex={-1}>
+          <PracticeCard link={FRONTIER_BADGE} />
+        </div>
       </div>
     </section>
   );
@@ -280,7 +272,9 @@ export function AzureGovernanceSection() {
           ))}
         </ul>
         <p className={muted}>{SECRETLESS_NOTE}</p>
-        <PracticeCard link={PURVIEW_PATH} />
+        <div data-item-id="azure-purview-path" tabIndex={-1}>
+          <PracticeCard link={PURVIEW_PATH} />
+        </div>
       </Card>
       <SharedResponsibilityStrip />
       <section className={box}>

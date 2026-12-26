@@ -1,0 +1,30 @@
+import { STAGES } from '../data/stages';
+
+export const SITE_URL = 'https://upendra25312.github.io/Roadmap-to-FDE';
+export const SITE_NAME = 'Roadmap to FDE';
+
+export interface PageMeta {
+  path: string;
+  title: string;
+  description: string;
+}
+
+/** Every prerendered page. Drives the router titles, the static HTML and the sitemap. */
+export const PAGES: PageMeta[] = [
+  { path: '/', title: 'Roadmap to Forward Deployed Engineering', description: 'A practical five-stage guide for engineers and architects learning to deliver enterprise AI systems as Forward Deployed Engineers.' },
+  { path: '/roadmap/', title: 'Delivery roadmap', description: 'Five stages from customer problem to production: Discover, Prototype, Build, Launch and Operate.' },
+  ...STAGES.map((s) => ({ path: `/roadmap/${s.slug}/`, title: `Stage ${s.number}: ${s.name}`, description: `${s.summary} Actions, deliverables, completion criteria and common mistakes.` })),
+  { path: '/example/', title: 'Worked example: a support assistant', description: 'An illustrative enterprise support assistant followed from discovery to operation, with synthetic data and a tested thin slice.' },
+  { path: '/resources/', title: 'Resources', description: 'Templates, tools, governance, deployment lessons, a cost calculator and career context.' },
+  { path: '/resources/templates/', title: 'Templates', description: 'Eight starter templates for enterprise AI delivery. Preview, copy or download as PDF.' },
+  { path: '/resources/tools/', title: 'Tools by capability', description: 'General and Azure options for each capability, what layer each one is, and when to use it.' },
+  { path: '/resources/governance/', title: 'Governance and safety', description: 'Controls around a model call, what each can and cannot guarantee, and an OWASP GenAI LLM Top 10 (2026) map.' },
+  { path: '/resources/lessons/', title: 'Lessons from deployments', description: 'Air Canada and Klarna: reported facts, our interpretation and recommended controls, kept separate.' },
+  { path: '/resources/calculator/', title: 'Cost-per-task calculator', description: 'Estimate token, escalation and fixed costs per task, payback and break-even.' },
+  { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements and one article on India pay.' },
+  { path: '/about/', title: 'About, sources and update policy', description: 'Who curates this guide, where its claims come from, how it is updated and what it does not promise.' },
+];
+
+export const documentTitle = (page: PageMeta) => (page.path === '/' ? page.title : `${page.title} — ${SITE_NAME}`);
+export const metaFor = (pathname: string) =>
+  PAGES.find((p) => p.path === (pathname.endsWith('/') ? pathname : `${pathname}/`)) ?? PAGES[0];

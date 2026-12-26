@@ -205,7 +205,7 @@ export const FURTHER_WATCHING: PracticeLink = {
 };
 
 export const PRO_BADGE: PracticeLink = {
-  title: 'Get recognized for your GitHub Copilot skills: Meet Pro Badge', type: 'Pro Badge', level: 'All Roles', durationOrFormat: '27 items, ~14 hr 24 min', valueNote: 'Real-usage proficiency note: finishing playlists alone does not raise mastery. Shipping real systems, and knowing when deterministic code beats AI, does.', url: LINKS.proBadge,
+  title: 'Get recognized for your GitHub Copilot skills: Meet Pro Badge', type: 'Pro Badge', level: 'All Roles', durationOrFormat: '27 items, ~14 hr 24 min', valueNote: 'Real-usage proficiency note: finishing playlists alone does not raise mastery. Shipping real systems, and knowing when plain code beats AI, does.', url: LINKS.proBadge,
 };
 
 export const PURVIEW_PATH: PracticeLink = {
@@ -219,9 +219,9 @@ export const FRONTIER_BADGE: PracticeLink = {
 export const AZURE_GOTCHAS: AzureGotcha[] = [
   { id: 'router-auto', status: 'Preview', title: 'Model Router Auto processes data as Global Standard', impact: 'Even in a regulated subscription, model="auto" bypasses Data Zone or Regional data residency.', mitigation: 'Use Auto only for prototypes or unrestricted traffic. For residency-bound workloads, deploy your own model-router (Data Zone Standard or Provisioned).' },
   { id: 'sharepoint-drift', status: 'Verify', title: 'Parent-scope SharePoint permission drift is not auto-detected', impact: 'Permissions are captured at indexing, so inherited or parent-scope changes can drift. Purview retrieval checks fail closed if a policy cannot be verified.', mitigation: 'Trigger a permissions-only resync after parent-scope changes (verify the SharePoint REST payload in the docs) and check ACL fields on indexed test chunks before launch.' },
-  { id: 'spotlighting', status: 'Preview', title: 'Spotlighting carries encoding and token trade-offs', impact: 'Base64-encoding documents adds token overhead and can make the model mention base64 unasked. Verify the current API/agent scope and limits.', mitigation: 'Benchmark token cost and context size before enabling broadly. Pair with deterministic output validation and Content Safety.' },
+  { id: 'spotlighting', status: 'Preview', title: 'Spotlighting carries encoding and token trade-offs', impact: 'Base64-encoding documents adds token overhead and can make the model mention base64 unasked. Verify the current API/agent scope and limits.', mitigation: 'Benchmark token cost and context size before enabling broadly. Pair with output validation and Content Safety.' },
   { id: 'hosted-state', status: 'Verify', title: 'Idle hosted-agent memory and private-endpoint voice storage', impact: 'Session memory and local files in hosted agents do not reliably survive idle periods. BYO storage restricted to a private endpoint does not currently receive copied voice recordings.', mitigation: 'Keep durable state in a database or session store, and confirm voice-recording retention (verify the current window) at architecture review.' },
-  { id: 'no-trace', status: 'Architecture', title: '"No trace data found" does not only mean RBAC', impact: 'Teams lose hours re-granting permissions. Azure also does not define your business policy (forbidden refund promises, escalation SLAs, golden dispute cases).', mitigation: 'Check all 5: Application Insights connection, ingestion delay, time window, agent/version filter, reader identity/RBAC. Give business policy an owner in Stage 01 HEAR.' },
+  { id: 'no-trace', status: 'Architecture', title: '"No trace data found" does not only mean RBAC', impact: 'Teams lose hours re-granting permissions. Azure also does not define your business policy (forbidden refund promises, escalation SLAs, golden dispute cases).', mitigation: 'Check all 5: Application Insights connection, ingestion delay, time window, agent/version filter, reader identity/RBAC. Give business policy an owner during Discover.' },
 ];
 
 export const IQ_WORKLOADS = [
@@ -251,13 +251,13 @@ export const CERT_TIP =
 export const GOVERNANCE_MAPPING = [
   { control: 'Pre-retrieval ACLs', azure: 'Foundry IQ + Entra OBO/user token, plus Purview fail-closed checks (Preview)' },
   { control: 'Routing and quotas', azure: 'Azure AI Gateway + Model Router (Auto is Preview)' },
-  { control: 'Validation and prompt injection', azure: 'Prompt Shields + Content Safety + Purview DLP + deterministic workflow checks' },
+  { control: 'Validation and prompt injection', azure: 'Prompt Shields + Content Safety + Purview DLP + workflow checks. Detection can miss, so keep authorisation and approval outside the model' },
   { control: 'Identity and kill-switch', azure: 'Entra Agent ID blueprints + Agent 365' },
 ];
 export const GOVERNANCE_EXAMPLE =
   'Example: an agent reads risk evidence and recommends a refund; deterministic policy authorizes or holds it; a controlled service pays out and writes the audit log.';
 export const SECRETLESS_NOTE =
-  'Secretless by default: Managed Identity or Workload Identity Federation stores no long-lived secrets. For local or shadow agents and MCP servers outside the agent’s control, constrain them with Microsoft Intune / Microsoft Execution Containers (MXC) on Windows and Global Secure Access (Preview).';
+  'Prefer secretless access: Managed Identity or Workload Identity Federation avoids storing long-lived secrets. For local or shadow agents and MCP servers outside the agent’s control, constrain them with Microsoft Intune / Microsoft Execution Containers (MXC) on Windows and Global Secure Access (Preview).';
 export const NOT_DEFAULT_NOTE =
   'Azure-native is not automatically right. Architects reasonably choose otherwise when core data lives in AWS, Snowflake or GCP, when air-gapped or open-weight self-hosting wins on economics, or when another hyperscaler commitment already exists.';
 

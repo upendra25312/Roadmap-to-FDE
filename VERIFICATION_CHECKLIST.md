@@ -46,3 +46,14 @@ Added after the first release: Well-Architected AI guidance, Plan for AI adoptio
 - [ ] Verified: who can earn the Frontier badge outside a Microsoft partner. The page and its FAQ only say access varies by partner program; the site tells readers to check. The page lists GH-300 or GH-600, its FAQ lists only GH-300.
 - [ ] Verified: Foundry toolbox GA/Preview status. Shown as `Verify Docs`.
 - [ ] Verified: both playlist links open the named playlist in a signed-in browser.
+
+## Redesign fact-check, December 26, 2026
+
+Confirmed against primary sources: OWASP GenAI LLM Top 10 2026 (published August 4, 2026; names and order), MCP 2026-07-28 (stateless), Azure AI Gateway as a standalone product alongside AI gateway features in Azure API Management, and Azure AI Search document-level access (security filters and native trimming; Purview labels still preview).
+
+Still unverified:
+- [ ] Moffatt v. Air Canada: confirmed from secondary reporting only; the decision itself (CanLII, tribunal site) could not be opened.
+- [ ] Klarna: quotes taken from Entrepreneur; the Bloomberg interview was not read.
+- [ ] Documentation links in `src/data/tools.ts` returned HTTP 200; not every page was read against the description beside it.
+- [ ] India pay figures: one article, not checked.
+

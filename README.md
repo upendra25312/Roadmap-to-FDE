@@ -1,26 +1,36 @@
-# FDE//MAP — Roadmap to Forward Deployed Engineer
+# Roadmap to FDE
 
-Interactive, open-source field guide and 5-stage engineering roadmap for closing the **"Last Mile" of enterprise AI deployment**.
+An open-source, practical guide to delivering enterprise AI systems as a Forward Deployed Engineer.
 
 - **Live Site:** `https://upendra25312.github.io/Roadmap-to-FDE/`
 - **Curated by:** Upendra Kumar (Azure Cloud & AI Transformation Architect, Microsoft Certified Trainer)
   - Portfolio: [portfolio.upendrakumar.com](https://portfolio.upendrakumar.com/)
   - Mentorship: [mypivot.work/industry-mentors/Upendra-Kumar](https://mypivot.work/industry-mentors/Upendra-Kumar)
 
-## Features
-- **5-Stage Execution Spine (`HEAR -> PROTOTYPE -> BUILD -> SHIP -> RUN`)** with URL-synced Stage Drawer (`HashRouter` + `useSearchParams`).
-- **Dual-Lens Stack Toggle:** Switch globally between `Vendor-Neutral` and `Azure Enterprise` architectures. The Azure lens uses Dec 2026 Microsoft naming and adds field gotchas and hands-on practice links; see `VERIFICATION_CHECKLIST.md` before publishing changes to it.
-- **Below-the-Waterline Iceberg, Stakeholder Bridge & Cross-Cutting Threads Matrix.**
-- **Case Study Deep Dives (`/failures`):** *Moffatt v. Air Canada* (2024 BCCRT 149) and Klarna's May 2025 human-escalation pivot + interactive quiz.
-- **Zero-Trust Governance (`/governance`):** Probabilistic center + deterministic guards, `Evidence -> Policy Decision -> Controlled Action`, and OWASP GenAI LLM Top 10 (2026).
-- **Dual-Lens Tool Matrix (`/tools`)** & **8 Templates (copy as text, download as PDF) + Cost-per-Task Calculator (`/templates`).**
-- **100% Client-Side & Privacy-First:** Self-hosted `@fontsource-variable/*` fonts, `localStorage` progress (`fde_map_state_v1`) with JSON export/import, zero external tracking.
+## What is here
+- **Five stages**, each a full page: Discover, Prototype, Build, Launch, Operate (`/roadmap/<stage>/`).
+- **Worked example** (`/example/`): an illustrative support assistant with synthetic data. Its thin slice is real code in `src/example/thinSlice.ts`, tested in `tests/e2e/example.spec.ts`.
+- **Resources:** 8 templates (copy or PDF), tools by capability, governance and safety with an OWASP GenAI LLM Top 10 (2026) map, two deployment lessons, a cost-per-task calculator, career context.
+- **Examples: General / Azure** on the pages where it matters; `?examples=azure` in a link keeps the view. See `VERIFICATION_CHECKLIST.md` before changing Azure content.
+- **Checklist** saved in the browser, with backup and restore. No backend, accounts or tracking.
+
+## How pages are built
+`npm run build` builds the app, then prerenders every page listed in `src/routes/meta.ts` to static HTML and writes `sitemap.xml` and `404.html`. Add a page there and in `src/App.tsx`. Old `#/…` bookmarks are redirected by `src/routes/legacy.ts`.
+
+Stage ids (`hear`, `prototype`, `build`, `ship`, `run`) and checkpoint ids are stored in visitors' browsers. Change labels, not ids.
 
 ## Local Development
 
 ```bash
 npm ci
 npm run dev
+```
+
+To preview the built site, including the static pages:
+
+```bash
+npm run build
+npm run preview   # http://localhost:4173/Roadmap-to-FDE/
 ```
 
 ## Verification & E2E Tests
@@ -39,4 +49,4 @@ npm run test:e2e
 3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build` and the browser tests, then deploys `./dist` to `/Roadmap-to-FDE/`.
 
 ## Attribution
-See the in-app **Sources & Attribution** modal for full case study, technical standard, market data caveat, and conceptual inspiration credits.
+See the **About** page for full case study, technical standard, market data caveat, and conceptual inspiration credits.

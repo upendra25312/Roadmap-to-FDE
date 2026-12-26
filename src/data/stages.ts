@@ -1,502 +1,302 @@
-import type { StageData } from '../types/roadmap';
+import type { StageData, StageId } from '../types/roadmap';
 
+// Ids ("hear", "ship"…) and checkpoint ids are saved in visitors' browsers and old links.
+// Change labels and slugs freely; never change ids.
 export const STAGES: StageData[] = [
   {
     id: 'hear',
-    number: '01',
-    name: 'HEAR',
-    tagline: 'Clients ask for features. Find the outcome.',
-    objective:
-      'Uncover the real operational bottleneck, shadow daily operators, and lock a signed one-page outcome spec plus 20 real acceptance cases before writing production code.',
-    azureEnterpriseTip:
-      'Pull the Security & Responsible AI intake checklist into Week 1 using Azure DevOps Boards and Microsoft Teams Intelligent Recap so InfoSec and Legal align before any data moves.',
-    expertUpgradeNote:
-      'Pull the security questionnaire and "what the bot may never promise" policy boundary into Week 1 (Hear), not launch week.',
-    fieldPlays: [
-      {
-        title: 'Two Discovery Calls',
-        detail: 'Interview the executive sponsor for business ROI first, then interview daily operators separately for real friction and workarounds.',
-      },
-      {
-        title: 'Sit With the Workflow Screen-by-Screen',
-        detail: 'Watch an operator complete 5 real tasks end-to-end. Note every copy-paste, shadow spreadsheet, and unwritten rule.',
-      },
-      {
-        title: 'One-Page Spec Signed Before Code',
-        detail: 'Lock the measurable outcome, non-goals, forbidden promises, and named operational owner in a 1-page agreement.',
-      },
+    slug: 'discover',
+    number: '1',
+    name: 'Discover',
+    summary: 'Agree on the problem and how success will be measured.',
+    why: 'A request for a feature rarely names the real bottleneck. If the problem, the baseline and the owner are unclear now, no later test can show whether the system helped.',
+    actions: [
+      { title: 'Talk to the sponsor and the operators separately', detail: 'Ask the sponsor which business result matters. Ask daily operators where the work actually slows down and what they do to get around it.' },
+      { title: 'Watch real work', detail: 'Observe several complete tasks. Note every copy-paste, side spreadsheet and unwritten rule.' },
+      { title: 'Write a one-page outcome spec', detail: 'State the outcome, baseline, non-goals, commitments the system must never make, and the operational owner.' },
+      { title: 'Start the security review', detail: 'Raise data classification, access rules and legal limits in the first week, not before launch.' },
     ],
     proofOfWork: [
       {
         id: 'hear-pow-1',
-        title: 'Signed One-Page AI Spec',
-        summary: 'Outcome, non-goals, forbidden promises, and measurable definition of done.',
-        whatGoodLooksLike: [
-          'Names a single business outcome metric and baseline.',
-          'Explicitly lists forbidden promises (e.g., refunds, legal advice, pricing commitments).',
-          'Signed off by both sponsor and operations lead before coding.',
-        ],
+        title: 'One-page outcome spec',
+        decision: 'Whether this problem is worth solving, and whether AI is a reasonable way to solve it.',
+        evidence: ['One outcome metric with a measured baseline', 'Non-goals and commitments the system must never make', 'Named sponsor, operations lead and operational owner'],
+        reviewer: 'Business sponsor and operations lead',
+        changes: 'The baseline shows the problem is small, or a rule or form change would solve it.',
       },
       {
         id: 'hear-pow-2',
-        title: '20 Acceptance Cases (With Edge Cases)',
-        summary: 'Real historical examples including messy, ambiguous, and adversarial cases.',
-        whatGoodLooksLike: [
-          'At least 40% are hard, incomplete, or policy-boundary cases.',
-          'Each case has expected decision, required citations, and escalation rule.',
-        ],
+        title: 'Starter set of acceptance cases',
+        decision: 'What “correct” means before anything is built.',
+        evidence: ['Real or realistic cases, including ambiguous, incomplete and hostile ones', 'Expected action, required sources and escalation rule for each', 'Start with about 20; grow the set as you learn'],
+        reviewer: 'Subject-matter experts who handle these cases today',
+        changes: 'Experts disagree about the right answer. Resolve the policy before testing the system.',
       },
       {
         id: 'hear-pow-3',
-        title: 'Stakeholder & Blocker Map',
-        summary: 'Identifies who decides, who operates daily, who owns InfoSec/Legal, and who can block launch.',
-        whatGoodLooksLike: [
-          'InfoSec and Legal contacts engaged in Week 1, not pre-launch.',
-          'Named Day-2 operational owner identified.',
-        ],
+        title: 'Stakeholder and blocker map',
+        decision: 'Who decides, who operates, and who can stop the launch.',
+        evidence: ['Security, privacy and legal contacts', 'Day-2 operational owner', 'Long-lead items such as access, quota and network changes'],
+        reviewer: 'Sponsor',
+        changes: 'No one will own the system after launch.',
       },
+    ],
+    completion: [
+      'The sponsor and operations lead agree on one outcome and its baseline.',
+      'You can say who operates the system after you leave.',
+      'You have written down why AI is, or is not, appropriate here.',
     ],
     traps: [
-      {
-        id: 'hear-trap-1',
-        trap: 'Building exactly what they asked for ("build us a chatbot")',
-        doInstead: 'Spec the measurable business outcome and workflow decision first.',
-        consequence: 'You ship a polished chat box that operators bypass because it does not fit their queue.',
-      },
-      {
-        id: 'hear-trap-2',
-        trap: 'Only talking to the executive sponsor',
-        doInstead: 'Shadow daily operators to capture messy data and unwritten exceptions.',
-        consequence: 'Demo works on clean slides but collapses on day-one production tickets.',
-      },
-      {
-        id: 'hear-trap-3',
-        trap: 'Starting without a definition of done or forbidden-promise list',
-        doInstead: 'Agree on 20 acceptance cases and hard policy boundaries before code.',
-        consequence: 'Scope creeps endlessly and legal liability (like Air Canada) goes unchecked.',
-      },
+      { id: 'hear-trap-1', trap: 'Building exactly what was asked for ("build us a chatbot")', doInstead: 'Specify the business outcome and the workflow decision first.', consequence: 'A polished chat box that operators bypass because it does not fit their queue.' },
+      { id: 'hear-trap-2', trap: 'Only talking to the executive sponsor', doInstead: 'Observe daily operators to find messy data and unwritten exceptions.', consequence: 'The demo works on clean examples and fails on ordinary tickets.' },
+      { id: 'hear-trap-3', trap: 'Starting without a definition of done', doInstead: 'Agree on acceptance cases and hard policy limits before writing code.', consequence: 'Scope keeps growing and no one can say whether the system is ready.' },
     ],
-    coreSkills: [
-      'Outcome-first discovery interviewing',
-      'Workflow shadowing & exception mapping',
-      'Policy boundary & forbidden-promise scoping',
-      'Week-1 Security & Responsible AI intake',
-    ],
+    coreSkills: ['Discovery interviewing', 'Workflow observation', 'Scoping policy limits', 'Early security intake'],
     starterLabs: [
-      {
-        id: 'hear-lab-1',
-        title: 'Author a 1-Page AI Spec',
-        task: 'Complete template 01-one-page-ai-spec.md for a real or target client workflow.',
-        azureTask: 'Create an Azure DevOps Epic from 01-one-page-ai-spec.md and link Week-1 RAI intake.',
-      },
-      {
-        id: 'hear-lab-2',
-        title: 'Build a 20-Case Acceptance Matrix',
-        task: 'Populate 02-twenty-case-eval-matrix.json with 10 normal, 6 edge, and 4 escalation cases.',
-        azureTask: 'Format 20 real cases in JSONL ready for Microsoft Foundry Evaluations.',
-      },
-      {
-        id: 'hear-lab-3',
-        title: 'Run Week-1 Security Intake',
-        task: 'Fill out 03-week-1-security-questionnaire.md covering ACLs, PII, and forbidden promises.',
-        azureTask: 'Map data classification and Entra ID group boundaries in 03-week-1-security-questionnaire.md.',
-      },
+      { id: 'hear-lab-1', title: 'Write a one-page AI spec', task: 'Complete template 01-one-page-ai-spec.md for a real or realistic workflow.', azureTask: 'Create an Azure DevOps Epic from 01-one-page-ai-spec.md and link the Week-1 Responsible AI intake.' },
+      { id: 'hear-lab-2', title: 'Build a 20-case starter matrix', task: 'Adapt 02-twenty-case-eval-matrix.json: 10 normal, 6 edge and 4 escalation cases.', azureTask: 'Format your cases as JSONL ready for Microsoft Foundry evaluations.' },
+      { id: 'hear-lab-3', title: 'Run a Week-1 security intake', task: 'Fill out 03-week-1-security-questionnaire.md: access rules, personal data and forbidden commitments.', azureTask: 'Map data classification and Entra ID group boundaries in 03-week-1-security-questionnaire.md.' },
     ],
   },
   {
     id: 'prototype',
-    number: '02',
-    name: 'PROTOTYPE',
-    tagline: 'Show something working, on their data, in days.',
-    objective:
-      'Prove feasibility fast on their messiest real records, establish a first cost-per-task estimate, and make a disciplined triage call before committing engineering weeks.',
-    azureEnterpriseTip:
-      'Use VS Code + GitHub Copilot with Microsoft Foundry Model Catalog to benchmark a small, fast model against a frontier model on real messy records before committing.',
-    fieldPlays: [
-      {
-        title: 'Build a Live Vertical Slice During the Call',
-        detail: 'Wire a rough, end-to-end slice on 10 real client records to surface data-hygiene surprises immediately.',
-      },
-      {
-        title: 'Reverse Demo (User Drives)',
-        detail: 'Hand the keyboard to the daily operator. Watch where they hesitate, distrust outputs, or ask for missing context.',
-      },
-      {
-        title: 'Explicit Triage Call',
-        detail: 'Decide in writing: Build Now, Reframe Scope, Escalate Data/Policy Blocker, or Kill Early.',
-      },
+    slug: 'prototype',
+    number: '2',
+    name: 'Prototype',
+    summary: 'Test the riskiest assumption with realistic data.',
+    why: 'A prototype is an experiment, not an early product. Its job is to show what is hard, such as poor documents or missing access, while changing course is still cheap.',
+    actions: [
+      { title: 'Name the riskiest assumption', detail: 'For example: the answer exists in documents the user is allowed to read.' },
+      { title: 'Build one thin slice', detail: 'One path from question to answer, on realistic data you are permitted to use.' },
+      { title: 'Let the operator drive', detail: 'Watch where they hesitate, distrust the output or ask for missing context.' },
+      { title: 'Decide in writing', detail: 'Proceed, reframe, escalate a blocker, or stop.' },
     ],
     proofOfWork: [
       {
         id: 'proto-pow-1',
-        title: 'Clicked-Through Prototype on Messy Data',
-        summary: 'Working slice tested against real, uncleaned client records—not synthetic samples.',
-        whatGoodLooksLike: [
-          'Tested on at least 10–20 real messy records with broken formatting or missing fields.',
-          'Operator reverse-demo notes captured.',
-        ],
+        title: 'Thin slice tested on realistic data',
+        decision: 'Whether the riskiest assumption holds.',
+        evidence: ['Results on representative and difficult cases', 'Failures listed with their cause', 'Operator feedback from hands-on use'],
+        reviewer: 'Daily operators and a client engineer',
+        changes: 'Failures come from missing or wrong data that the project cannot fix.',
       },
       {
         id: 'proto-pow-2',
-        title: 'Written Triage Decision',
-        summary: 'Explicit Build / Reframe / Escalate / Kill record signed with sponsor.',
-        whatGoodLooksLike: [
-          'Documents what worked, what failed on messy data, and scope adjustments.',
-        ],
+        title: 'Written proceed, reframe or stop decision',
+        decision: 'Whether to spend engineering weeks on this.',
+        evidence: ['What worked and what failed', 'Open assumptions', 'Scope changes'],
+        reviewer: 'Sponsor',
+        changes: 'A key assumption remains untested, or a policy owner has not approved the use.',
       },
       {
         id: 'proto-pow-3',
-        title: 'First Cost-per-Task Estimate',
-        summary: 'Unit economics check comparing small vs. frontier models against manual baseline.',
-        whatGoodLooksLike: [
-          'Includes retry/loop multiplier and human-escalation cost.',
-          'Uses smallest model that passes the 20 acceptance cases.',
-        ],
+        title: 'First cost-per-task estimate',
+        decision: 'Whether the economics can work at the expected volume.',
+        evidence: ['Model calls and retries per task', 'Human review and escalation cost', 'Comparison with the current process'],
+        reviewer: 'Sponsor and engineering lead',
+        changes: 'Volume, escalation rate or model price differs materially from the estimate.',
       },
+    ],
+    completion: [
+      'The riskiest assumption has a result, not an opinion.',
+      'An operator has used the slice.',
+      'The decision and its open assumptions are written down.',
     ],
     traps: [
-      {
-        id: 'proto-trap-1',
-        trap: 'Polishing the prototype into the production product',
-        doInstead: 'Throw the prototype away on purpose and rebuild cleanly from the spec.',
-        consequence: 'Fragile notebook hacks become unmaintainable production technical debt.',
-      },
-      {
-        id: 'proto-trap-2',
-        trap: 'Demoing on clean, cherry-picked sample data',
-        doInstead: 'Test on the messiest scanned PDFs, truncated tables, and ambiguous tickets.',
-        consequence: 'Stakeholders sign off on a mirage that breaks in week one of pilot.',
-      },
-      {
-        id: 'proto-trap-3',
-        trap: 'Reaching for the biggest frontier model by default',
-        doInstead: 'Benchmark the smallest, cheapest model that passes your 20 cases.',
-        consequence: 'Latency and token bills blow past ROI before launch.',
-      },
+      { id: 'proto-trap-1', trap: 'Polishing the prototype into the production product', doInstead: 'Decide deliberately what to keep and rebuild the rest from the spec.', consequence: 'Fragile shortcuts become production technical debt.' },
+      { id: 'proto-trap-2', trap: 'Demonstrating on clean, cherry-picked data', doInstead: 'Test scanned files, truncated tables and ambiguous tickets.', consequence: 'Stakeholders approve something that fails in the first week of the pilot.' },
+      { id: 'proto-trap-3', trap: 'Reaching for the largest model by default', doInstead: 'Compare a smaller model on the same cases and keep it if it meets the bar.', consequence: 'Higher latency and cost than the task needs.' },
     ],
-    coreSkills: [
-      'Plan-first coding agents & repo context files',
-      'Model mechanics (tokens, context, structured outputs)',
-      'Reverse-demo facilitation',
-      'Early unit-economics & cost-per-task modeling',
-    ],
+    coreSkills: ['Thin-slice delivery', 'Model behaviour: tokens, context, structured output', 'Observing users', 'Unit economics'],
     starterLabs: [
-      {
-        id: 'proto-lab-1',
-        title: 'Benchmark Small vs. Frontier Models',
-        task: 'Run your 20 acceptance cases against 1 small model and 1 frontier model and compare pass rate + cost.',
-        azureTask: 'Compare two models in Microsoft Foundry Model Catalog via Azure AI Gateway.',
-      },
-      {
-        id: 'proto-lab-2',
-        title: 'Conduct a Reverse Demo',
-        task: 'Record 3 usability friction points from letting an operator drive the prototype.',
-        azureTask: 'Deploy preview to Azure Static Web Apps and capture operator feedback.',
-      },
-      {
-        id: 'proto-lab-3',
-        title: 'Complete Triage Record & Cost Check',
-        task: 'Fill out 05-prototype-triage-record.md and run the Cost-per-Task Calculator.',
-        azureTask: 'Document Azure Container Apps + Foundry token budget in 05-prototype-triage-record.md.',
-      },
+      { id: 'proto-lab-1', title: 'Compare two models', task: 'Run your cases against a smaller and a larger model. Record pass rate, latency and cost.', azureTask: 'Compare two models from the Microsoft Foundry model catalog and record the same three measures.' },
+      { id: 'proto-lab-2', title: 'Let the user drive', task: 'Record three points of friction while an operator uses the prototype.', azureTask: 'Deploy a preview to Azure Static Web Apps and capture operator feedback.' },
+      { id: 'proto-lab-3', title: 'Record the decision and cost', task: 'Fill out 05-prototype-triage-record.md and run the cost-per-task calculator.', azureTask: 'Record the Azure hosting and Foundry token budget in 05-prototype-triage-record.md.' },
     ],
   },
   {
     id: 'build',
-    number: '03',
-    name: 'BUILD',
-    tagline: 'Make it real inside their systems.',
-    objective:
-      'Engineer deterministic boundaries around the probabilistic model: index-time ACLs, typed MCP tool contracts, unhappy-path resilience, and CI-blocking automated tests.',
-    azureEnterpriseTip:
-      'Pair Foundry IQ (Azure AI Search: hybrid + semantic ranker + ACL security trimming) with MCP servers governed by Azure AI Gateway and Entra ID least-privilege identities.',
-    fieldPlays: [
-      {
-        title: 'Architecture Design Review With Client Engineers',
-        detail: 'Have their platform and security engineers poke holes in boundaries, failure modes, and data flows before scaling code.',
-      },
-      {
-        title: 'Retrieval With Index-Time ACLs',
-        detail: 'Tag every chunk with document permissions at ingestion time—never filter permissions after generation.',
-      },
-      {
-        title: 'Safe Tool Calling via MCP + HITL',
-        detail: 'Expose typed, stateless MCP tools (`2026-07-28`) with deterministic policy checks and human approval on risky writes.',
-      },
+    slug: 'build',
+    number: '3',
+    name: 'Build',
+    summary: 'Connect the solution to the customer’s systems.',
+    why: 'Most of the engineering is around the model: identity, permissions, data freshness, failures and deployment. Some of these controls can be deterministic. The model’s behaviour remains probabilistic, so the whole system still needs testing and monitoring.',
+    actions: [
+      { title: 'Draw the boundaries', detail: 'Show the interface, backend, retrieval and tools, and which identity each call uses.' },
+      { title: 'Preserve and enforce permissions', detail: 'Capture source permissions at ingestion, then check them at retrieval and again at tool execution. Stored metadata alone enforces nothing.' },
+      { title: 'Design the failure paths', detail: 'Timeouts, limited retries, safe fallbacks and escalation to a person.' },
+      { title: 'Automate build and deployment', detail: 'Tests on every change, and configuration kept outside the code.' },
     ],
     proofOfWork: [
       {
         id: 'build-pow-1',
-        title: 'Reviewed Architecture Design Doc',
-        summary: 'Separates probabilistic model judgment from deterministic policy and execution.',
-        whatGoodLooksLike: [
-          'Explicitly defines Evidence → Policy Decision → Controlled Action.',
-          'Documents timeouts, retries, fallbacks, and circuit breakers.',
-        ],
+        title: 'Reviewed architecture design',
+        decision: 'Where model judgment ends and code, policy or people take over.',
+        evidence: ['Data flow with identities and permission checks', 'What happens on each failure', 'Options rejected, with reasons'],
+        reviewer: 'Client platform and security engineers',
+        changes: 'A new data source, a write action or a residency requirement.',
       },
       {
         id: 'build-pow-2',
-        title: 'Measured Retrieval Quality on Real Corpus',
-        summary: 'Hybrid search + reranking + verified ACL isolation on messy enterprise docs.',
-        whatGoodLooksLike: [
-          'Zero cross-tenant or unauthorized document leakage in ACL tests.',
-          'Citations map back to exact source spans.',
-        ],
+        title: 'Retrieval and access test results',
+        decision: 'Whether users get the right sources and only the ones they may see.',
+        evidence: ['Retrieval results on representative questions', 'Access tests for users who must be refused', 'Behaviour after a permission change or document update'],
+        reviewer: 'Data owner and security',
+        changes: 'Any unauthorised result, or a permission change that takes longer to apply than agreed.',
       },
       {
         id: 'build-pow-3',
-        title: 'Automated Tests Blocking Bad Merges in CI',
-        summary: 'Unit, schema-validation, and recorded-LLM E2E tests running on every PR.',
-        whatGoodLooksLike: [
-          'Tests cover unhappy paths (timeouts, 429s, bad JSON, tool failures).',
-        ],
+        title: 'Automated tests that block bad merges',
+        decision: 'Whether a change is safe to merge.',
+        evidence: ['Unit and contract tests', 'Failure-path tests: timeout, rate limit, bad output, tool error', 'A recent run in CI'],
+        reviewer: 'Engineering lead',
+        changes: 'A production failure that no test would have caught.',
       },
+    ],
+    completion: [
+      'A user without access cannot retrieve or act on restricted data in your tests.',
+      'Every dependency failure has a defined, tested behaviour.',
+      'Someone other than you can deploy it from the repository.',
     ],
     traps: [
-      {
-        id: 'build-trap-1',
-        trap: 'Going multi-agent before one agent works reliably',
-        doInstead: 'Prove one single-agent workflow end-to-end first; split only when latency or context forces it.',
-        consequence: 'Compounding errors, opaque debugging, and 5x token burn.',
-      },
-      {
-        id: 'build-trap-2',
-        trap: 'Bolting on access control rules at the end',
-        doInstead: 'Attach ACL metadata to every document before indexing.',
-        consequence: 'Employees retrieve confidential HR/finance records they should never see.',
-      },
-      {
-        id: 'build-trap-3',
-        trap: 'Ignoring the unhappy path',
-        doInstead: 'Design timeouts, retries, rate limits, fallback responses, and human hand-off on day one.',
-        consequence: 'First downstream API blip causes silent failures or hallucinated promises.',
-      },
+      { id: 'build-trap-1', trap: 'Adding several agents before one path works reliably', doInstead: 'Prove one workflow first. Add orchestration only when the steps cannot be written down in advance.', consequence: 'Errors compound, debugging gets harder and cost rises.' },
+      { id: 'build-trap-2', trap: 'Adding access control at the end', doInstead: 'Design ingestion and query-time enforcement together from the start.', consequence: 'People retrieve records they should never see.' },
+      { id: 'build-trap-3', trap: 'Ignoring the unhappy path', doInstead: 'Design timeouts, retries, rate limits, fallbacks and hand-off early.', consequence: 'A downstream outage causes silent failures or invented answers.' },
     ],
-    coreSkills: [
-      'Deterministic system boundaries & queues',
-      'Hybrid retrieval, reranking & index-time ACLs',
-      'Typed tool schemas & MCP (2026-07-28) HITL gates',
-      'Recorded-LLM CI testing (unit + E2E)',
-    ],
+    coreSkills: ['Service design', 'Retrieval and authorisation', 'Typed tool interfaces', 'CI and deployment automation'],
     starterLabs: [
-      {
-        id: 'build-lab-1',
-        title: 'Enforce Index-Time ACL Filtering',
-        task: 'Verify retrieval queries filter by user group metadata before returning context to the LLM.',
-        azureTask: 'Configure a Foundry IQ (Azure AI Search) security-trimming filter with Entra ID group claims.',
-      },
-      {
-        id: 'build-lab-2',
-        title: 'Build a HITL-Gated MCP Tool',
-        task: 'Implement a stateless MCP tool where write/refund actions require explicit human confirmation.',
-        azureTask: 'Front your MCP server with Azure AI Gateway + Entra ID and test policy rejection.',
-      },
-      {
-        id: 'build-lab-3',
-        title: 'Add Unhappy-Path CI Tests',
-        task: 'Write pytest cases simulating model timeout, invalid JSON, and tool 503 with graceful fallback.',
-        azureTask: 'Wire pytest + Playwright smoke checks into GitHub Actions.',
-      },
+      { id: 'build-lab-1', title: 'Enforce permissions at query time', task: 'Filter retrieval by the caller’s groups before any text reaches the model, and write a test that proves refusal.', azureTask: 'Configure document-level access in Azure AI Search with Entra ID group claims and test a refused user.' },
+      { id: 'build-lab-2', title: 'Gate a write tool with approval', task: 'Implement a tool where a refund or update requires explicit human confirmation and an authorisation check.', azureTask: 'Publish the tool through Azure AI Gateway with Entra ID and test that policy rejects an unapproved call.' },
+      { id: 'build-lab-3', title: 'Test the failure paths', task: 'Simulate model timeout, invalid JSON and a tool 503, and check the fallback.', azureTask: 'Run those tests in GitHub Actions on every pull request.' },
     ],
   },
   {
     id: 'ship',
-    number: '04',
-    name: 'SHIP',
-    tagline: 'Prove quality, pass security, gate every deploy.',
-    objective:
-      'Replace launch optimism with quantified pilot scorecards, OWASP GenAI LLM Top 10 (2026) red-teaming, PII masking, and CI eval release gates.',
-    azureEnterpriseTip:
-      'Gate every release in GitHub Actions using Microsoft Foundry Evaluations, Azure AI Content Safety Prompt Shields, Microsoft Purview DLP, and Bicep/Terraform Landing Zone policies.',
-    fieldPlays: [
-      {
-        title: 'Pilot Scorecard Reviewed Line-by-Line',
-        detail: 'Review issues truly solved, escalation quality, and blended cost-per-task with the sponsor.',
-      },
-      {
-        title: 'Red-Team Yourself Before Security Does',
-        detail: 'Probe prompt injection, data exfiltration, and unbounded consumption against OWASP GenAI LLM Top 10 (2026).',
-      },
-      {
-        title: 'Gated Deploys',
-        detail: 'Automated golden-set evals decide what ships—never gut feel.',
-      },
+    slug: 'launch',
+    number: '4',
+    name: 'Launch',
+    summary: 'Release with evidence and a recovery plan.',
+    why: 'Launch is a decision someone must be able to defend. That takes results on cases the team did not tune against, a list of failures that block release, and a way back.',
+    actions: [
+      { title: 'Evaluate on representative and held-out cases', detail: 'Keep some cases out of day-to-day tuning. Use human review where automated scoring is unreliable.' },
+      { title: 'Define release-blocking failures', detail: 'For example, any unauthorised disclosure or any commitment the system may not make.' },
+      { title: 'Test misuse', detail: 'Try prompt injection, data exfiltration and runaway consumption.' },
+      { title: 'Plan the rollout and the rollback', detail: 'Start with a small group, name who can switch it off, and rehearse it.' },
     ],
     proofOfWork: [
       {
         id: 'ship-pow-1',
-        title: 'Quantified Pilot Scorecard',
-        summary: 'Task resolution rate, split CSAT, latency, and cost-per-task vs. baseline.',
-        whatGoodLooksLike: [
-          'Shows both AI-only and human-escalated metrics.',
-          'Includes 48-hour re-contact rate.',
-        ],
+        title: 'Evaluation report and pilot scorecard',
+        decision: 'Whether quality is good enough for this risk level.',
+        evidence: ['Results by category, not one average', 'Critical failures listed individually', 'Latency and cost against the baseline'],
+        reviewer: 'Sponsor, operations lead and subject-matter experts',
+        changes: 'A new failure category, or live traffic that differs from the test set.',
       },
       {
         id: 'ship-pow-2',
-        title: 'Red-Team & OWASP 2026 Mitigation Report',
-        summary: 'Evidence of prompt-injection, PII masking, and consumption-limit controls.',
-        whatGoodLooksLike: [
-          'Maps controls across OWASP GenAI LLM Top 10 (2026) categories.',
-          'PII scrubbed from outbound prompts and telemetry logs.',
-        ],
+        title: 'Security test and mitigation report',
+        decision: 'Whether remaining security risk is accepted, and by whom.',
+        evidence: ['Attacks attempted and results', 'Mapping to the OWASP GenAI LLM Top 10 (2026)', 'Known gaps and their owner'],
+        reviewer: 'Security and privacy',
+        changes: 'A new tool, data source or model, or a newly published attack that applies.',
       },
       {
         id: 'ship-pow-3',
-        title: 'CI/CD Eval Gate & Named Rollback Owner',
-        summary: 'Reproducible deploy pipeline with automated eval gate and 1-click rollback.',
-        whatGoodLooksLike: [
-          'Named on-call/rollback owner documented before go-live.',
-        ],
+        title: 'Release gate and named rollback owner',
+        decision: 'Who approves release and who can reverse it.',
+        evidence: ['Automated gate in the pipeline', 'Rehearsed rollback with its measured duration', 'Named on-call owner'],
+        reviewer: 'Operational owner',
+        changes: 'The owner leaves or the rollback rehearsal fails.',
       },
+    ],
+    completion: [
+      'No release-blocking failure is open.',
+      'Users have accepted it on their own tasks.',
+      'A named person approved the release, and rollback has been rehearsed.',
     ],
     traps: [
-      {
-        id: 'ship-trap-1',
-        trap: 'Measuring quality with vibes ("looks good to me")',
-        doInstead: 'Maintain a golden dataset and quantified before/after scorecard.',
-        consequence: 'Silent regressions slip into production on every prompt tweak.',
-      },
-      {
-        id: 'ship-trap-2',
-        trap: 'Treating security review as a launch-week surprise',
-        doInstead: 'Engage InfoSec in Week 1 and self-red-team before formal review.',
-        consequence: 'Launch stalls for 6–12 weeks waiting on architecture rework.',
-      },
-      {
-        id: 'ship-trap-3',
-        trap: 'Going live without a named operational owner or rollback plan',
-        doInstead: 'Assign the Day-2 owner and test rollback prior to cutover.',
-        consequence: 'Nobody knows who can disable the bot during a live hallucination incident.',
-      },
+      { id: 'ship-trap-1', trap: 'Judging quality by impression ("looks good to me")', doInstead: 'Keep a versioned evaluation set and compare before and after.', consequence: 'Regressions reach production with a prompt or model change.' },
+      { id: 'ship-trap-2', trap: 'Treating security review as a launch-week task', doInstead: 'Involve security from the first week and test misuse yourself first.', consequence: 'Late findings force rework and delay the launch.' },
+      { id: 'ship-trap-3', trap: 'Going live without an owner or rollback plan', doInstead: 'Assign the operational owner and rehearse rollback before cutover.', consequence: 'During an incident, no one knows who can turn the system off.' },
     ],
-    coreSkills: [
-      'Golden-set evals & calibrated LLM-as-judge',
-      'OWASP GenAI LLM Top 10 (2026) mitigations',
-      'PII masking & prompt-shield defenses',
-      'IaC & CI/CD eval release gates',
-    ],
+    coreSkills: ['Evaluation design', 'OWASP GenAI risks', 'Sensitive-data handling', 'Release automation'],
     starterLabs: [
-      {
-        id: 'ship-lab-1',
-        title: 'Run CI Golden-Set Eval Gate',
-        task: 'Execute promptfoo on your 20-case matrix and block deploy if pass rate < 90%.',
-        azureTask: 'Run Microsoft Foundry Evaluations in GitHub Actions as a deployment gate.',
-      },
-      {
-        id: 'ship-lab-2',
-        title: 'Verify PII Masking in Traces',
-        task: 'Send synthetic SSN/email/phone inputs through Presidio and confirm zero raw PII in logs.',
-        azureTask: 'Test Azure AI Content Safety + Purview DLP rules on staging payloads.',
-      },
-      {
-        id: 'ship-lab-3',
-        title: 'Execute a Rollback Drill',
-        task: 'Document and time a full rollback to the previous known-good container tag.',
-        azureTask: 'Verify Azure Container Apps revision traffic-shift rollback in under 2 minutes.',
-      },
+      { id: 'ship-lab-1', title: 'Gate a release on evaluations', task: 'Run your cases in CI and block the deploy on any critical failure or a drop below your agreed pass rate.', azureTask: 'Run Microsoft Foundry evaluations in GitHub Actions as a deployment gate.' },
+      { id: 'ship-lab-2', title: 'Check what reaches your logs', task: 'Send synthetic email, phone and ID values through the system and inspect traces and logs for them.', azureTask: 'Test content safety and data-loss rules on staging payloads and inspect Application Insights.' },
+      { id: 'ship-lab-3', title: 'Rehearse a rollback', task: 'Roll back to the previous known-good version and record how long it takes.', azureTask: 'Shift Azure Container Apps traffic to the previous revision and record the time.' },
     ],
   },
   {
     id: 'run',
-    number: '05',
-    name: 'RUN',
-    tagline: 'Go-live is halfway.',
-    objective:
-      'Monitor real business quality (not just uptime), turn every production incident into a permanent regression eval, and hand over operations cleanly so the client runs autonomously.',
-    azureEnterpriseTip:
-      'Share weekly Azure Monitor Workbooks with business sponsors, run nightly Foundry regression suites, and enforce Entra Access Reviews during client handover.',
-    fieldPlays: [
-      {
-        title: 'Live Weekly Dashboards Read by the Sponsor',
-        detail: 'Report true resolution, split CSAT, 48-hr re-contact rate, and cost per task in plain business language.',
-      },
-      {
-        title: 'Post-Incident Notes → New Regression Evals',
-        detail: 'Every production miss gets a written root-cause memo, a deterministic guard, and a new regression test.',
-      },
-      {
-        title: 'Structured Handover Until Autonomous',
-        detail: 'Pair-operate with client engineers, transfer runbooks, and capture the next high-ROI workflow to restart the loop.',
-      },
+    slug: 'operate',
+    number: '5',
+    name: 'Operate',
+    summary: 'Measure adoption, improve quality, and transfer ownership.',
+    why: 'A system can be available and still be wrong or unused. The goal is reliable operation by the customer, with appropriate human oversight and clear ownership.',
+    actions: [
+      { title: 'Review a small dashboard with the business', detail: 'Task success, adoption, latency, cost and escalation, in plain language.' },
+      { title: 'Turn incidents into tests', detail: 'Record impact and cause, fix it, and add a case that would catch it again.' },
+      { title: 'Re-evaluate every change', detail: 'Model, prompt, data and tool changes all go through the same gate.' },
+      { title: 'Hand over on purpose', detail: 'The client team runs drills without you before you leave.' },
     ],
     proofOfWork: [
       {
         id: 'run-pow-1',
-        title: 'Live Quality + Cost + Latency Dashboard',
-        summary: 'Non-engineer-friendly weekly view of split CSAT, re-contact, and spend.',
-        whatGoodLooksLike: [
-          'Tracks 48-hour re-contact rate and silent abandonment.',
-          'Alerts on quality drift, not just HTTP 500s.',
-        ],
+        title: 'Quality, cost and latency report',
+        decision: 'Whether to expand, fix, pause or retire the system.',
+        evidence: ['Task success and repeat contacts', 'Adoption among intended users', 'Escalation, latency and cost trends'],
+        reviewer: 'Sponsor and operational owner, on a regular schedule',
+        changes: 'A metric crosses its agreed threshold.',
       },
       {
         id: 'run-pow-2',
-        title: 'Written Post-Incident Eval Note',
-        summary: 'Root cause, customer impact, deterministic fix, and new regression eval ID.',
-        whatGoodLooksLike: [
-          'Turns every incident into a permanent CI regression case.',
-        ],
+        title: 'Incident note with a regression case',
+        decision: 'What changes so this failure is caught next time.',
+        evidence: ['Customer impact and cause, including what is still unknown', 'Fix applied: code, policy, data or prompt', 'New case in the evaluation set'],
+        reviewer: 'Operational owner',
+        changes: 'The failure recurs.',
       },
       {
         id: 'run-pow-3',
-        title: 'Day-2 Handover Runbook & Next-Ask Brief',
-        summary: 'Escalation SLAs, model-upgrade gate, and client sign-off for autonomous ops.',
-        whatGoodLooksLike: [
-          'Client team runs a full incident & upgrade drill without FDE intervention.',
-        ],
+        title: 'Handover runbook and next-step brief',
+        decision: 'Whether the client team can operate without you.',
+        evidence: ['Named owners for alerts, upgrades and rollback', 'Drills completed by the client team', 'Field feedback sent to the product team'],
+        reviewer: 'Operational owner and sponsor',
+        changes: 'A drill fails or an owner changes.',
       },
+    ],
+    completion: [
+      'The client team has handled a drill incident and an upgrade on their own.',
+      'Every alert has a named owner.',
+      'Feedback from the field reaches the people who can change the product.',
     ],
     traps: [
-      {
-        id: 'run-trap-1',
-        trap: 'Monitoring uptime instead of answer quality',
-        doInstead: 'Alert on wrong answers, 48-hr re-contact spikes, PII leaks, and 2nd-turn abandonment.',
-        consequence: '200 OK status hides a broken customer experience for weeks.',
-      },
-      {
-        id: 'run-trap-2',
-        trap: 'Upgrading the underlying model without re-running evals',
-        doInstead: 'Gate every model or prompt change through the full regression suite.',
-        consequence: 'Silent behavior shifts break structured outputs or tone overnight.',
-      },
-      {
-        id: 'run-trap-3',
-        trap: 'Becoming the only person who can operate the system',
-        doInstead: 'Pair-operate, document runbooks, and hand over ownership deliberately.',
-        consequence: 'You stay trapped in permanent L2 support instead of moving to the next problem.',
-      },
+      { id: 'run-trap-1', trap: 'Monitoring uptime but not answer quality', doInstead: 'Watch wrong answers, repeat contacts, data leaks and abandonment.', consequence: 'Successful responses hide a poor customer experience.' },
+      { id: 'run-trap-2', trap: 'Changing the model without re-running evaluations', doInstead: 'Send every model or prompt change through the regression set.', consequence: 'Output format or behaviour shifts without anyone noticing.' },
+      { id: 'run-trap-3', trap: 'Being the only person who can operate the system', doInstead: 'Pair-operate, write runbooks and hand over ownership.', consequence: 'You become permanent support and the client stays dependent.' },
     ],
-    coreSkills: [
-      'Real-traffic trace & split-CSAT observability',
-      'Blameless incident memos & regression capture',
-      'Drift monitoring & model-upgrade gating',
-      'Client team enablement & clean handover',
-    ],
+    coreSkills: ['Observability', 'Incident review', 'Change control', 'Team enablement'],
     starterLabs: [
-      {
-        id: 'run-lab-1',
-        title: 'Build a 4-Metric Sponsor Dashboard',
-        task: 'Configure Grafana panels for Split CSAT, 48-hr Re-contact, Time-to-Human, and Cost/Task.',
-        azureTask: 'Build an Azure Monitor Workbook with the 4 Klarna Monday operational metrics.',
-      },
-      {
-        id: 'run-lab-2',
-        title: 'Write a Post-Incident Eval Note',
-        task: 'Complete 07-post-incident-eval-note.md and append 1 new regression case to your eval matrix.',
-        azureTask: 'Add the incident case to your nightly Microsoft Foundry regression schedule.',
-      },
-      {
-        id: 'run-lab-3',
-        title: 'Complete Day-2 Handover Sign-Off',
-        task: 'Finalize 08-day2-handover-runbook.md and run a tabletop handover with the client ops owner.',
-        azureTask: 'Complete Entra Access Review and transfer Azure Monitor alert ownership.',
-      },
+      { id: 'run-lab-1', title: 'Build a four-metric dashboard', task: 'Chart task success, repeat contacts, time to a person, and cost per task.', azureTask: 'Build the same four measures in an Azure Monitor workbook.' },
+      { id: 'run-lab-2', title: 'Write an incident note', task: 'Complete 07-post-incident-eval-note.md and add one regression case.', azureTask: 'Add the incident case to a scheduled Foundry evaluation run.' },
+      { id: 'run-lab-3', title: 'Hand over with a drill', task: 'Complete 08-day2-handover-runbook.md and run a tabletop drill with the operational owner.', azureTask: 'Transfer Azure Monitor alert ownership and complete an Entra access review.' },
     ],
   },
 ];
 
-export const TOTAL_CHECKPOINTS = STAGES.reduce(
-  (total, stage) => total + stage.proofOfWork.length + stage.starterLabs.length,
-  0
-);
+export const stageById = (id: StageId) => STAGES.find((s) => s.id === id)!;
+export const stagePath = (id: StageId) => `/roadmap/${stageById(id).slug}/`;
+
+export const TOTAL_DELIVERABLES = STAGES.reduce((n, s) => n + s.proofOfWork.length, 0);
+export const TOTAL_EXERCISES = STAGES.reduce((n, s) => n + s.starterLabs.length, 0);
+export const TOTAL_CHECKPOINTS = TOTAL_DELIVERABLES + TOTAL_EXERCISES;
+
+/** Shown with the Azure examples. */
+export const AZURE_STAGE_TIPS: Record<StageId, string> = {
+  hear: 'Pull the Security & Responsible AI intake checklist into Week 1 using Azure DevOps Boards and Microsoft Teams Intelligent Recap so InfoSec and Legal align before any data moves.',
+  prototype: 'Use VS Code + GitHub Copilot with Microsoft Foundry Model Catalog to benchmark a small, fast model against a frontier model on real messy records before committing.',
+  build: 'Pair Foundry IQ (Azure AI Search: hybrid + semantic ranker + ACL security trimming) with MCP servers governed by Azure AI Gateway and Entra ID least-privilege identities.',
+  ship: 'Gate every release in GitHub Actions using Microsoft Foundry Evaluations, Azure AI Content Safety Prompt Shields, Microsoft Purview DLP, and Bicep/Terraform Landing Zone policies.',
+  run: 'Share weekly Azure Monitor Workbooks with business sponsors, run nightly Foundry regression suites, and enforce Entra Access Reviews during client handover.',
+};
