@@ -22,9 +22,9 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`card ${className}`}>{children}</div>;
 }
 
-export function Disclosure({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+export function Disclosure({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="card !p-0" open={defaultOpen || undefined}>
+    <details className="card !p-0">
       <summary className="px-4 py-3 text-sm font-semibold">{title}</summary>
       <div className="border-t border-[var(--border-subtle)] px-4 py-3 text-sm">{children}</div>
     </details>

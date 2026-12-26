@@ -46,10 +46,6 @@ export function StatusPills({ item }: { item: Pick<AzureService, 'releaseStatus'
   );
 }
 
-export function RolloutTierTag({ tier }: { tier: RolloutTier }) {
-  return <h3>{tier}</h3>;
-}
-
 const box = 'card !p-4';
 const muted = 'text-sm text-[var(--text-secondary)]';
 const strong = 'text-sm font-semibold text-[var(--text-primary)]';
@@ -57,7 +53,7 @@ const strong = 'text-sm font-semibold text-[var(--text-primary)]';
 function ServiceList({ tier, services }: { tier: RolloutTier; services: AzureService[] }) {
   return (
     <section className="space-y-2.5">
-      <RolloutTierTag tier={tier} />
+      <h3>{tier}</h3>
       {services.map((s) => (
         <div key={s.name} className={`${box} space-y-1.5`}>
           <div className={strong}>{s.name}</div>

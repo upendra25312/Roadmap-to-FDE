@@ -1,3 +1,4 @@
+import { CASES, evaluate } from '../example/thinSlice';
 import type { StageId } from '../types/roadmap';
 
 /** The continuing example, one short beat per stage. The full version is at /example/. */
@@ -13,7 +14,7 @@ export const EXAMPLE_BEATS: Record<StageId, { problem: string; constraint: strin
     problem: 'It is unknown whether retrieval finds the right, current document.',
     constraint: 'Only synthetic documents may be used until data access is approved.',
     decision: 'Build one thin slice: access filter, search, escalate when unsure.',
-    evidence: 'Eight of nine synthetic cases behave as expected; a reworded question is missed.',
+    evidence: `${evaluate().passed} of ${CASES.length} synthetic cases behave as expected; a reworded question is missed.`,
     next: 'Proceed, and replace keyword matching with real retrieval before judging quality.',
   },
   build: {

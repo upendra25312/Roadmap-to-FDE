@@ -38,19 +38,34 @@ const DEFAULT_INPUTS: CostInputs = {
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]';
 
+type Field = { key: keyof CostInputs; label: string; step?: string; min?: number; max?: number };
+
+const RUN_FIELDS: Field[] = [
+  { key: 'avgInputTokens', label: 'Avg Input Tokens' },
+  { key: 'avgOutputTokens', label: 'Avg Output Tokens' },
+  { key: 'callsPerTask', label: 'Model Calls / Task', step: '0.5' },
+  { key: 'loopMultiplier', label: 'Retry / Loop Multiplier', step: '0.1', min: 1 },
+  { key: 'monthlyVolume', label: 'Monthly Tasks' },
+  { key: 'pricePer1MInput', label: '$/1M Input (Sample)', step: '0.05' },
+  { key: 'pricePer1MOutput', label: '$/1M Output (Sample)', step: '0.05' },
+  { key: 'escalationPct', label: '% Escalated to Human', max: 100 },
+  { key: 'humanEscalationCost', label: 'Human Escalation ($)', step: '0.25' },
+  { key: 'manualBaselineCost', label: 'Manual Baseline ($/task)', step: '0.25' },
+];
+
+const FIXED_FIELDS: Field[] = [
+  { key: 'buildCost', label: 'One-Time Build Cost ($, sample)', step: '500' },
+  { key: 'monthlyHosting', label: 'Monthly Hosting ($, sample)', step: '500' },
+  { key: 'monthlyMaintenance', label: 'Monthly Maintenance ($, sample)', step: '500' },
+];
+
 const usd = (value: number) => Math.round(value).toLocaleString('en-US');
 
 function clampNonNeg(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-export function CostCalculator({
-  compact = false,
-  showFinopsLink = false,
-}: {
-  compact?: boolean;
-  showFinopsLink?: boolean;
-}) {
+export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: boolean }) {
   // The boxes hold what was typed; the maths reads numbers from it. An empty box counts as 0.
   const [text, setText] = useState(
     () => Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>
@@ -120,11 +135,20 @@ export function CostCalculator({
         ? 'Under 1 month'
         : `${metrics.paybackMonths.toFixed(1)} months`;
 
-  const fixedFields = [
-    { key: 'buildCost', label: 'One-Time Build Cost ($, sample)' },
-    { key: 'monthlyHosting', label: 'Monthly Hosting ($, sample)' },
-    { key: 'monthlyMaintenance', label: 'Monthly Maintenance ($, sample)' },
-  ] as const;
+  const field = ({ key, label, step, min = 0, max }: Field) => (
+    <label key={key} className="block text-xs">
+      <span className="text-[var(--text-secondary)]">{label}</span>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        value={text[key]}
+        onChange={(e) => updateField(key, e.target.value, max)}
+        className={INPUT_CLASS}
+      />
+    </label>
+  );
 
   const bars = [
     { label: 'Manual Baseline', value: inputs.manualBaselineCost, color: 'var(--text-secondary)' },
@@ -163,131 +187,9 @@ export function CostCalculator({
         </Badge>
       </div>
 
-      <div className={`grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-5'}`}>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Avg Input Tokens</span>
-          <input
-            type="number"
-            min={0}
-            value={text.avgInputTokens}
-            onChange={(e) => updateField('avgInputTokens', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Avg Output Tokens</span>
-          <input
-            type="number"
-            min={0}
-            value={text.avgOutputTokens}
-            onChange={(e) => updateField('avgOutputTokens', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Model Calls / Task</span>
-          <input
-            type="number"
-            min={0}
-            step="0.5"
-            value={text.callsPerTask}
-            onChange={(e) => updateField('callsPerTask', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Retry / Loop Multiplier</span>
-          <input
-            type="number"
-            min={1}
-            step="0.1"
-            value={text.loopMultiplier}
-            onChange={(e) => updateField('loopMultiplier', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Monthly Tasks</span>
-          <input
-            type="number"
-            min={0}
-            value={text.monthlyVolume}
-            onChange={(e) => updateField('monthlyVolume', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">$/1M Input (Sample)</span>
-          <input
-            type="number"
-            min={0}
-            step="0.05"
-            value={text.pricePer1MInput}
-            onChange={(e) => updateField('pricePer1MInput', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">$/1M Output (Sample)</span>
-          <input
-            type="number"
-            min={0}
-            step="0.05"
-            value={text.pricePer1MOutput}
-            onChange={(e) => updateField('pricePer1MOutput', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">% Escalated to Human</span>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            value={text.escalationPct}
-            onChange={(e) => updateField('escalationPct', e.target.value, 100)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Human Escalation ($)</span>
-          <input
-            type="number"
-            min={0}
-            step="0.25"
-            value={text.humanEscalationCost}
-            onChange={(e) => updateField('humanEscalationCost', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-        <label className="block text-xs">
-          <span className="text-[var(--text-secondary)]">Manual Baseline ($/task)</span>
-          <input
-            type="number"
-            min={0}
-            step="0.25"
-            value={text.manualBaselineCost}
-            onChange={(e) => updateField('manualBaselineCost', e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
-          />
-        </label>
-      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{RUN_FIELDS.map(field)}</div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        {fixedFields.map((field) => (
-          <label key={field.key} className="block text-xs">
-            <span className="text-[var(--text-secondary)]">{field.label}</span>
-            <input
-              type="number"
-              min={0}
-              step="500"
-              value={text[field.key]}
-              onChange={(e) => updateField(field.key, e.target.value)}
-              className={INPUT_CLASS}
-            />
-          </label>
-        ))}
-      </div>
+      <div className="grid gap-3 sm:grid-cols-3">{FIXED_FIELDS.map(field)}</div>
 
       {/* Output Summary */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
