@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { TEMPLATES } from '../../src/data/templates';
 
 async function answerSelfCheck(page: Page, answer: 'Yes' | 'No') {
   const buttons = page.getByRole('dialog').getByRole('button', { name: answer, exact: true });
@@ -435,5 +437,24 @@ test.describe('Roadmap to FDE E2E Validation Suite', () => {
     await page.goto('./#/templates');
     await page.getByRole('button', { name: /^Copy/ }).first().click();
     await expect(page.getByRole('button', { name: 'Copy failed' })).toBeVisible();
+  });
+
+  test('TC-21: every template downloads as a PDF', async ({ page }) => {
+    await page.goto('#/templates');
+    for (const tpl of TEMPLATES) {
+      await page.getByRole('button', { name: tpl.title }).click();
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download PDF' }).click(),
+      ]);
+      expect(download.suggestedFilename()).toBe(tpl.filename.replace(/\.\w+$/, '.pdf'));
+      const pdf = readFileSync(await download.path(), 'latin1');
+      expect(pdf.startsWith('%PDF-')).toBe(true);
+      // The end of each template must reach the file, and no markdown marks may be printed.
+      const last = tpl.format === 'json' ? 'CASE-20' : 'Page 1';
+      expect(pdf).toContain(last);
+      expect(pdf).not.toContain('**');
+      if (process.env.PDF_DIR) await download.saveAs(`${process.env.PDF_DIR}/${download.suggestedFilename()}`);
+    }
   });
 });

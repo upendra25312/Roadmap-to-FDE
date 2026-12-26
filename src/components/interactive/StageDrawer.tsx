@@ -371,9 +371,11 @@ export function StageDrawer({
                       />
                       <DownloadButton
                         filename={tpl.filename}
+                        pdfTitle={tpl.title}
+                        label="Download PDF"
                         content={tpl.content}
                         mimeType={tpl.format === 'json' ? 'application/json' : 'text/markdown'}
-                        onDownloaded={() => onAnnounce(`Downloaded ${tpl.filename}`)}
+                        onDownloaded={() => onAnnounce(`Downloaded ${tpl.title} as PDF`)}
                       />
                     </div>
                   </div>

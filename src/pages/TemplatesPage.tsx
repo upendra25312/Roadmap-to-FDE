@@ -69,9 +69,11 @@ export function TemplatesPage({ onAnnounce }: { onAnnounce: (msg: string) => voi
               />
               <DownloadButton
                 filename={selected.filename}
+                pdfTitle={selected.title}
+                label="Download PDF"
                 content={selected.content}
                 mimeType={selected.format === 'json' ? 'application/json' : 'text/markdown'}
-                onDownloaded={() => onAnnounce(`Downloaded ${selected.filename}`)}
+                onDownloaded={() => onAnnounce(`Downloaded ${selected.title} as PDF`)}
               />
             </div>
           </div>

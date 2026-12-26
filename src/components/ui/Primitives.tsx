@@ -144,15 +144,31 @@ export function DownloadButton({
   content,
   mimeType = 'text/plain;charset=utf-8',
   label = 'Download',
+  pdfTitle,
   onDownloaded,
 }: {
   filename: string;
   content: string;
   mimeType?: string;
   label?: string;
+  /** Set to download a formatted PDF with this title instead of the raw text. */
+  pdfTitle?: string;
   onDownloaded?: () => void;
 }) {
-  const handleDownload = () => {
+  const [failed, setFailed] = useState(false);
+  const handleDownload = async () => {
+    if (pdfTitle) {
+      try {
+        // Loaded on first click so the PDF library does not slow the page down.
+        const { downloadPdf } = await import('../../lib/pdf');
+        downloadPdf(filename, pdfTitle, content);
+        setFailed(false);
+        onDownloaded?.();
+      } catch {
+        setFailed(true);
+      }
+      return;
+    }
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -172,7 +188,7 @@ export function DownloadButton({
       className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--text-on-accent)] hover:opacity-90"
     >
       <Download className="h-3.5 w-3.5" />
-      {label}
+      {failed ? 'Download failed' : label}
     </button>
   );
 }

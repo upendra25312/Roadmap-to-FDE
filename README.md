@@ -13,7 +13,7 @@ Interactive, open-source field guide and 5-stage engineering roadmap for closing
 - **Below-the-Waterline Iceberg, Stakeholder Bridge & Cross-Cutting Threads Matrix.**
 - **Case Study Deep Dives (`/failures`):** *Moffatt v. Air Canada* (2024 BCCRT 149) and Klarna's May 2025 human-escalation pivot + interactive quiz.
 - **Zero-Trust Governance (`/governance`):** Probabilistic center + deterministic guards, `Evidence -> Policy Decision -> Controlled Action`, and OWASP GenAI LLM Top 10 (2026).
-- **Dual-Lens Tool Matrix (`/tools`)** & **8 Complete Copy/Download Templates + Cost-per-Task Calculator (`/templates`).**
+- **Dual-Lens Tool Matrix (`/tools`)** & **8 Templates (copy as text, download as PDF) + Cost-per-Task Calculator (`/templates`).**
 - **100% Client-Side & Privacy-First:** Self-hosted `@fontsource-variable/*` fonts, `localStorage` progress (`fde_map_state_v1`) with JSON export/import, zero external tracking.
 
 ## Local Development
