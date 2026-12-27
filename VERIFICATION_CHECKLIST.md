@@ -1,5 +1,9 @@
 # Pre-merge verification checklist (Azure Enterprise lens, Dec 2026)
 
+## Learning-journey update, 2026-12-27
+
+Checked the Build lab and Azure tip against [Microsoft's document-level access overview](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview) and [security-filter pattern](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search). Native ACL trimming depends on a supported source and current permission metadata. A security filter is application managed: the application must authenticate callers, supply trusted identity values and apply the filter on every query. The lab asks learners to test refusal and permission-update lag. This check does not verify the separate Azure release claims listed below.
+
 Sign off each item by hand before merging `feat/azure-enterprise-hardening` into `main`.
 Line numbers move; search the file for the quoted text.
 

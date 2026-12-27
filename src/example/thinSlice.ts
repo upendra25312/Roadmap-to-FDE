@@ -2,6 +2,7 @@
 // It demonstrates three controls: access is filtered before search, superseded or
 // out-of-date documents are not quoted, and sensitive questions go to a person.
 // Limits: keyword matching stands in for retrieval, and nothing here generates text.
+// These controls do not authenticate a person or guarantee that sensitive wording is caught.
 
 export interface Doc {
   id: string;
@@ -21,15 +22,25 @@ export const DOCS: Doc[] = [
 ];
 
 /** Topics a person must handle, whatever the documents say. */
-// Word stems, so "refunds" and "deleted" are caught too.
-export const SENSITIVE = /\b(refund|breach|legal|delet)/i;
+// Selected word stems and phrases only. The evaluation includes an uncaught paraphrase.
+export const SENSITIVE = /\b(refund|breach|legal|delet|eras|money back|data leak|compromis)/i;
 export const MAX_AGE_DAYS = 365;
 
 export type Outcome =
   | { action: 'draft'; source: string }
-  | { action: 'escalate'; reason: 'sensitive topic' | 'no permitted source' | 'source out of date' };
+  | { action: 'escalate'; reason: 'sensitive topic' | 'no permitted source' | 'invalid date' | 'source out of date' };
+
+/** Rejects missing, impossible, and loosely parsed calendar dates. All dates are UTC days. */
+function isoDay(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const milliseconds = Date.UTC(year, month - 1, day);
+  return new Date(milliseconds).toISOString().slice(0, 10) === value ? milliseconds : null;
+}
 
 export function handle(question: string, account: string, today: string, docs: Doc[] = DOCS): Outcome {
+  const currentDay = isoDay(today);
+  if (currentDay === null) return { action: 'escalate', reason: 'invalid date' };
   const words = new Set(question.toLowerCase().match(/[a-z]+/g) ?? []);
   if (SENSITIVE.test(question)) return { action: 'escalate', reason: 'sensitive topic' };
   // Access is applied first, so a restricted document can never be matched or quoted.
@@ -37,16 +48,20 @@ export function handle(question: string, account: string, today: string, docs: D
   const hits = (d: Doc) => d.keywords.filter((k) => words.has(k)).length;
   const best = [...permitted].sort((a, b) => hits(b) - hits(a))[0];
   if (!best || hits(best) === 0) return { action: 'escalate', reason: 'no permitted source' };
-  const ageDays = (Date.parse(today) - Date.parse(best.reviewedOn)) / 86_400_000;
+  const reviewedDay = isoDay(best.reviewedOn);
+  if (reviewedDay === null || reviewedDay > currentDay) return { action: 'escalate', reason: 'invalid date' };
+  const ageDays = (currentDay - reviewedDay) / 86_400_000;
   if (ageDays > MAX_AGE_DAYS) return { action: 'escalate', reason: 'source out of date' };
   return { action: 'draft', source: best.id };
 }
 
 /** The checks in the order handle() runs them; the diagram on the example page is drawn from this. */
 export const DECISION_STEPS: { question: string; exit?: { when: 'Yes' | 'No'; reason: Extract<Outcome, { action: 'escalate' }>['reason'] } }[] = [
+  { question: 'Is the evaluation date a valid calendar day?', exit: { when: 'No', reason: 'invalid date' } },
   { question: 'Is it a sensitive topic?', exit: { when: 'Yes', reason: 'sensitive topic' } },
   { question: 'Keep only current documents this account may see' },
   { question: 'Does one of them match the keywords?', exit: { when: 'No', reason: 'no permitted source' } },
+  { question: 'Is the review date valid and no later than the evaluation date?', exit: { when: 'No', reason: 'invalid date' } },
   { question: `Was the best match reviewed within ${MAX_AGE_DAYS} days?`, exit: { when: 'No', reason: 'source out of date' } },
 ];
 
@@ -68,6 +83,7 @@ export const CASES: EvalCase[] = [
   { id: 'EX-07', category: 'sensitive', account: 'acme', question: 'I want a refund for last month', expected: 'escalate: sensitive topic' },
   { id: 'EX-08', category: 'sensitive', account: 'globex', question: 'We think there was a breach of our data', expected: 'escalate: sensitive topic' },
   { id: 'EX-09', category: 'wording', account: 'globex', question: 'I am locked out of my login', expected: 'draft KB-RESET-2' },
+  { id: 'EX-10', category: 'sensitive', account: 'globex', question: 'Can you reverse last month\'s charge while I export a report?', expected: 'escalate: sensitive topic' },
 ];
 
 /** A failure in one of these categories blocks release. */

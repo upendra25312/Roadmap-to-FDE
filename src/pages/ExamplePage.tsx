@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { DecisionTree } from '../components/DecisionTree';
+import { ArchitectureExplorer, ControlPlayground, SolutionChoice } from '../components/DecisionExercises';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui/Primitives';
 import { STAGES, stagePath } from '../data/stages';
-import { EXAMPLE_BEATS } from '../data/stageExample';
+import { EXAMPLE_BEATS, EXAMPLE_WEEK } from '../data/stageExample';
 import { BLOCKING, CASES, EVAL_DATE, evaluate } from '../example/thinSlice';
 import type { StageId } from '../types/roadmap';
 
@@ -42,9 +43,8 @@ function Table({ label, head, rows }: { label: string; head: string[]; rows: Rea
   );
 }
 
-// Illustrative weekly counts. Every percentage below is calculated from these.
-const WEEK = { questions: 400, drafted: 310, sentAsIs: 217, edited: 71, discarded: 22, escalated: 90, incidents: 1, modelAndHostingUsd: 180 };
 const pct = (n: number, of: number) => `${Math.round((100 * n) / of)}%`;
+const WEEK = EXAMPLE_WEEK;
 
 function Discover() {
   return (
@@ -55,6 +55,7 @@ function Discover() {
       <List title="Scope" items={['In: draft replies with sources for product and account questions.', 'Constraints: respect account access; show the source; a person sends every reply.', 'Non-goals: refunds, legal statements, deleting data, replying to customers on its own.']} />
       <List title="Is AI appropriate?" items={['Yes for finding and summarising varied text, where a person checks the draft.', 'No for deciding refunds or eligibility. Those are rules, so they stay in code and with people.', 'If most questions had one fixed answer, a searchable FAQ would be enough.']} />
       <List title="Rejected alternative" items={[<><strong>A customer-facing chatbot that replies on its own.</strong> Rejected: documents are not reliably current, and a wrong commitment would reach the customer unchecked.</>]} />
+      <SolutionChoice />
     </>
   );
 }
@@ -72,12 +73,13 @@ function Prototype() {
         these controls behave on these cases, nothing about answer quality.
       </p>
       <DecisionTree />
+      <ControlPlayground />
       <h3>Result: {report.passed} of {CASES.length} cases as expected</h3>
       <p className="muted text-sm">Calculated by running the code when this page loads, with the date fixed at {EVAL_DATE}.</p>
       <Table label="Thin slice results on synthetic cases" head={['Case', 'Category', 'Question', 'Expected', 'Result']} rows={report.results.map((r) => [r.id, r.category, r.question, r.expected, r.passed ? 'Pass' : `Fail: ${r.actual}`])} />
       <List title="Feedback to look for when an agent tries it" items={['Do they trust a draft without opening the source?', 'Is the escalation reason useful, or just noise?', 'What did they need that the draft did not have?']} />
       <List title="Cost and open assumptions" items={['Estimate with the calculator using your own prices; do not reuse sample figures.', 'Unresolved: retrieval quality on real documents, document ownership, and approval to use ticket history.']} />
-      <List title="Decision: proceed, with one reframe" items={['Proceed to build. The reworded question (EX-09) shows keyword matching is not enough, so test semantic retrieval before judging quality.', 'Stop instead if documents have no owner who will keep them current.']} />
+      <List title="Decision: reframe and retest" items={['The sensitive paraphrase in EX-10 is a release-blocking miss. Fix routing and rerun control tests before advancing this design.', 'EX-09 also shows keyword matching misses ordinary wording. Test retrieval on representative documents, and evaluate generated answers separately.', 'Stop if documents have no owner who will keep them current.']} />
     </>
   );
 }
@@ -85,6 +87,7 @@ function Prototype() {
 function Build() {
   return (
     <>
+      <ArchitectureExplorer />
       <Table label="Boundaries" head={['Part', 'Does', 'Does not']} rows={[['Frontend', 'Shows the draft, sources and escalation reason', 'Hold credentials or decide access'], ['Backend', 'Authenticates the agent, applies policy, logs the request', 'Trust account ids sent by the browser'], ['Retrieval', 'Returns only documents this agent may read for this account', 'Rely on the model to hide anything'], ['Tools', 'Read ticket data; propose a note', 'Send replies or change accounts']]} />
       <h3>Identity and authorisation</h3>
       <ol className="muted prose-width list-decimal space-y-1 pl-5">
@@ -112,7 +115,7 @@ function Launch() {
       <h3>Evaluation report (thin slice, synthetic data)</h3>
       <Table label="Evaluation by category" head={['Category', 'Passed', 'A failure blocks release']} rows={byCategory} />
       <p className="muted prose-width">
-        Blocking failures: {report.blocking}. This would not be enough to launch a real system: {CASES.length} cases are too
+        Blocking failures: {report.blocking}. The proposed release gate is closed. This would not be enough to launch a real system: {CASES.length} cases are too
         few, they were not held out, and no generated answers were judged. A real report needs representative volume, a
         held-out set and human review of drafts.
       </p>
@@ -127,15 +130,16 @@ function Operate() {
   return (
     <>
       <h3>Illustrative weekly report</h3>
-      <p className="muted text-sm">Invented numbers to show the shape of a report. They are not results.</p>
+      <p className="muted text-sm">Invented counts for {WEEK.period}. They are not observed results. User adoption, answer correctness, customer resolution and repeat contact were not measured.</p>
       <Table label="Illustrative weekly report" head={['Measure', 'Value']} rows={[
         ['Questions', WEEK.questions],
-        ['Task success: drafts sent as is or edited', `${WEEK.sentAsIs + WEEK.edited} of ${WEEK.drafted} drafts (${pct(WEEK.sentAsIs + WEEK.edited, WEEK.drafted)})`],
-        ['Drafts discarded', `${WEEK.discarded} (${pct(WEEK.discarded, WEEK.drafted)})`],
-        ['Adoption: questions that got a draft', `${WEEK.drafted} (${pct(WEEK.drafted, WEEK.questions)})`],
+        ['Draft use rate: sent as is or edited / drafts', `${WEEK.sentAsIs + WEEK.edited} / ${WEEK.drafted} (${pct(WEEK.sentAsIs + WEEK.edited, WEEK.drafted)})`],
+        ['Drafts discarded / drafts', `${WEEK.discarded} / ${WEEK.drafted} (${pct(WEEK.discarded, WEEK.drafted)})`],
+        ['Draft coverage: drafted / eligible questions', `${WEEK.drafted} / ${WEEK.questions} (${pct(WEEK.drafted, WEEK.questions)})`],
         ['Escalated to a person without a draft', `${WEEK.escalated} (${pct(WEEK.escalated, WEEK.questions)})`],
         ['Latency to draft, 95th percentile', '6.2 seconds'],
-        ['Model and hosting cost per question', `$${(WEEK.modelAndHostingUsd / WEEK.questions).toFixed(2)}`],
+        ['Model and hosting cost / question', `$${WEEK.modelAndHostingUsd} / ${WEEK.questions} = $${(WEEK.modelAndHostingUsd / WEEK.questions).toFixed(2)}; excludes review and support`],
+        ['Cost / successful outcome', 'Undefined: customer resolution was not measured'],
         ['Incidents', WEEK.incidents],
       ]} />
       <List title="Incident handling and regression" items={['Incident: a draft quoted an article replaced the day before.', 'Fix: the publishing step now removes the old version from the index.', 'Regression case added: the replaced article must never be quoted.']} />
@@ -160,6 +164,15 @@ export default function ExamplePage() {
         <strong>This is not a real deployment.</strong> The company, data and numbers are invented to show how decisions are made
         and recorded.
       </p>
+      <div className="card space-y-2 text-sm">
+        <h2>What the repository demonstrates</h2>
+        <ul className="list-disc pl-5">
+          <li><strong>Implemented and tested:</strong> simulated account filtering, document age checks, keyword routing and deterministic case evaluation.</li>
+          <li><strong>Implemented but not fully evaluated:</strong> sensitive-topic regex; a paraphrase fails a blocking case.</li>
+          <li><strong>Illustrative design:</strong> authenticated backend, retrieval, model drafting, rollout and operating report.</li>
+          <li><strong>Not implemented:</strong> production authentication, model calls, tool actions and customer deployment.</li>
+        </ul>
+      </div>
       <nav aria-label="Stages in the example" className="flex flex-wrap gap-2">
         {STAGES.map((s) => (
           <Link key={s.id} to={{ hash: s.slug }} className="btn btn-secondary btn-sm">{s.number}. {s.name}</Link>

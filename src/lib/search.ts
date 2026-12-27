@@ -6,6 +6,7 @@ import { TEMPLATES } from '../data/templates';
 import { FAILURE_CASE_STUDIES } from '../data/failures';
 import { OWASP_2026_ITEMS } from '../data/governance';
 import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
+import { PRESALES_ARTIFACTS } from '../data/presales';
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -58,6 +59,18 @@ export function buildSearchIndex(): SearchDocument[] {
       subtitle: tpl.title,
       keywords: `${tpl.summary} ${tpl.stageIds.join(' ')}`,
       route: '/resources/templates/',
+    });
+  }
+
+  for (const artifact of PRESALES_ARTIFACTS) {
+    docs.push({
+      id: `presales-${artifact.id}`,
+      kind: 'page',
+      title: artifact.title,
+      subtitle: `Optional Pre-sales Toolkit: ${artifact.decision}`,
+      keywords: `${artifact.reviewer} ${artifact.stageId} ${artifact.good.join(' ')}`,
+      route: '/resources/presales/',
+      hash: artifact.id,
     });
   }
 

@@ -66,19 +66,24 @@ function clampNonNeg(value: number): number {
 }
 
 export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: boolean }) {
-  // The boxes hold what was typed; the maths reads numbers from it. An empty box counts as 0.
+  // Keep text while editing. Invalid inputs suppress conclusions rather than silently becoming zero.
   const [text, setText] = useState(
     () => Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>
   );
   const inputs = useMemo(
-    () => Object.fromEntries(Object.entries(text).map(([k, v]) => [k, clampNonNeg(parseFloat(v))])) as unknown as CostInputs,
+    () => Object.fromEntries(Object.entries(text).map(([k, v]) => [k, clampNonNeg(Number(v))])) as unknown as CostInputs,
     [text]
   );
+  const invalidFields = [...RUN_FIELDS, ...FIXED_FIELDS].filter(({ key, min = 0, max }) => {
+    const raw = text[key].trim();
+    const value = Number(raw);
+    return raw === '' || !Number.isFinite(value) || value < min || (max !== undefined && value > max);
+  });
 
   const updateField = (key: keyof CostInputs, raw: string, max?: number) => {
-    const parsed = parseFloat(raw);
+    const parsed = Number(raw);
     // Rewrite the box only when the value is out of range.
-    const next = parsed < 0 ? '0' : max !== undefined && parsed > max ? String(max) : raw;
+    const next = raw.trim() !== '' && parsed < 0 ? '0' : max !== undefined && parsed > max ? String(max) : raw;
     setText((prev) => ({ ...prev, [key]: next }));
   };
 
@@ -92,15 +97,15 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
     const escalationRate = inputs.escalationPct / 100;
     const blendedCostPerTask =
       tokenCostPerTask + escalationRate * inputs.humanEscalationCost;
-    const monthlyRunRate = blendedCostPerTask * inputs.monthlyVolume;
+    const monthlyVariableCost = blendedCostPerTask * inputs.monthlyVolume;
     const monthlyManualBaseline = inputs.manualBaselineCost * inputs.monthlyVolume;
     const fixedMonthly = inputs.monthlyHosting + inputs.monthlyMaintenance;
-    const monthlySavings = monthlyManualBaseline - monthlyRunRate - fixedMonthly;
+    const monthlyCapacityDelta = monthlyManualBaseline - monthlyVariableCost - fixedMonthly;
     const fullyLoadedPerTask =
       inputs.monthlyVolume > 0 ? blendedCostPerTask + fixedMonthly / inputs.monthlyVolume : null;
     const marginPerTask = inputs.manualBaselineCost - blendedCostPerTask;
     const breakEvenVolume = marginPerTask > 0 ? Math.ceil(fixedMonthly / marginPerTask) : null;
-    const paybackMonths = monthlySavings > 0 ? inputs.buildCost / monthlySavings : null;
+    const paybackMonths = monthlyCapacityDelta > 0 ? inputs.buildCost / monthlyCapacityDelta : null;
 
     const optimisticBlended =
       tokenCostPerTask * 0.8 + Math.max(0, escalationRate - 0.08) * inputs.humanEscalationCost;
@@ -110,9 +115,8 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
     return {
       tokenCostPerTask,
       blendedCostPerTask,
-      monthlyRunRate,
-      monthlyManualBaseline,
-      monthlySavings,
+      monthlyVariableCost,
+      monthlyCapacityDelta,
       fullyLoadedPerTask,
       breakEvenVolume,
       paybackMonths,
@@ -130,7 +134,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
 
   const payback =
     metrics.paybackMonths === null
-      ? 'Never'
+      ? 'Unreached'
       : metrics.paybackMonths < 1
         ? 'Under 1 month'
         : `${metrics.paybackMonths.toFixed(1)} months`;
@@ -144,18 +148,19 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
         max={max}
         step={step}
         value={text[key]}
+        aria-invalid={invalidFields.some((item) => item.key === key)}
         onChange={(e) => updateField(key, e.target.value, max)}
         className={INPUT_CLASS}
       />
     </label>
   );
 
-  const bars = [
-    { label: 'Manual Baseline', value: inputs.manualBaselineCost, color: 'var(--text-secondary)' },
-    { label: 'Optimistic AI', value: metrics.optimisticBlended, color: 'var(--status-info)' },
-    { label: 'Current Blended', value: metrics.blendedCostPerTask, color: 'var(--accent)' },
-    { label: 'Stress (+15% esc)', value: metrics.stressBlended, color: 'var(--status-warn)' },
+  const scenarios = [
+    { label: 'Optimistic', value: metrics.optimisticBlended, color: 'var(--status-info)', assumption: 'Token cost 20% lower; escalation share 8 percentage points lower' },
+    { label: 'Expected', value: metrics.blendedCostPerTask, color: 'var(--accent)', assumption: 'Editable inputs above' },
+    { label: 'Adverse', value: metrics.stressBlended, color: 'var(--status-warn)', assumption: 'Token cost 60% higher; escalation share 15 percentage points higher' },
   ];
+  const bars = [{ label: 'Manual baseline', value: inputs.manualBaselineCost, color: 'var(--text-secondary)' }, ...scenarios];
 
   return (
     <Card className="space-y-5">
@@ -168,7 +173,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
             </h3>
           </div>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Token prices and build, hosting and maintenance costs are <strong>editable sample values</strong>, not quotes. Replace them with your own.
+            All values are editable samples, not quotes. The baseline comparison assumes every manual task can be displaced. Validate actual cash effects before using payback in a business case.
           </p>
           {showFinopsLink && (
             <a
@@ -182,14 +187,18 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
             </a>
           )}
         </div>
-        <Badge tone={metrics.monthlySavings >= 0 ? 'accent' : 'risk'}>
-          {metrics.monthlySavings >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}
-        </Badge>
+        <Badge tone={metrics.monthlyCapacityDelta >= 0 ? 'accent' : 'risk'}>{metrics.monthlyCapacityDelta >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}</Badge>
       </div>
+
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setText(Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>)}>Reset sample values</button>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{RUN_FIELDS.map(field)}</div>
 
       <div className="grid gap-3 sm:grid-cols-3">{FIXED_FIELDS.map(field)}</div>
+
+      {invalidFields.length > 0 && <p role="alert" className="rounded-lg border border-[var(--status-risk)] p-3 text-sm">Enter valid nonnegative numbers for {invalidFields.map((field) => field.label).join(', ')}. Estimates below are paused until every input is valid.</p>}
+
+      {invalidFields.length === 0 && <>
 
       {/* Output Summary */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -206,19 +215,19 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-          <div className="text-xs text-[var(--text-secondary)]">Monthly Run-Rate</div>
+          <div className="text-xs text-[var(--text-secondary)]">Monthly Variable Cost</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
-            ${metrics.monthlyRunRate.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+            ${metrics.monthlyVariableCost.toLocaleString('en-US', { maximumFractionDigits: 0 })}
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-          <div className="text-xs text-[var(--text-secondary)]">Monthly Net Savings</div>
+          <div className="text-xs text-[var(--text-secondary)]">Theoretical Monthly Capacity Value</div>
           <div
             className={`mt-1 font-mono text-lg font-bold tabular-nums ${
-              metrics.monthlySavings >= 0 ? 'text-[var(--status-info)]' : 'text-[var(--status-risk)]'
+              metrics.monthlyCapacityDelta >= 0 ? 'text-[var(--status-info)]' : 'text-[var(--status-risk)]'
             }`}
           >
-            {metrics.monthlySavings >= 0 ? '+' : '-'}${usd(Math.abs(metrics.monthlySavings))}
+            {metrics.monthlyCapacityDelta >= 0 ? '+' : '-'}${usd(Math.abs(metrics.monthlyCapacityDelta))}
           </div>
         </div>
       </div>
@@ -231,19 +240,26 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-          <div className="text-xs text-[var(--text-secondary)]">Build Cost Payback</div>
+          <div className="text-xs text-[var(--text-secondary)]">Illustrative Build Cost Payback</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
             {payback}
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-          <div className="text-xs text-[var(--text-secondary)]">Break-Even Tasks / Month</div>
+          <div className="text-xs text-[var(--text-secondary)]">Theoretical Break-Even Tasks / Month</div>
           <div className="mt-1 font-mono text-lg font-bold tabular-nums text-[var(--text-primary)]">
             {metrics.breakEvenVolume === null ? 'Not reachable' : usd(metrics.breakEvenVolume)}
           </div>
         </div>
       </div>
-
+      <p className="muted text-sm">One-time build cost is separate from monthly hosting and maintenance. Token and human escalation costs vary with volume. Every draft may also need human review, which is not priced here. Released capacity is not automatically cash saved; the payback figure is only meaningful if the benefit is realized and monetized without double-counting.</p>
+      <div className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
+        <h4 className="font-semibold">Scenario assumptions</h4>
+        <ul className="mt-2 list-disc pl-5">
+          {scenarios.map((scenario) => <li key={scenario.label}><strong>{scenario.label}:</strong> {scenario.assumption}.</li>)}
+        </ul>
+        <p className="muted mt-2">The bars compare variable cost per task only. They do not include fixed cost, build cost, review of accepted drafts, support, or uncertain benefits.</p>
+      </div>
       <div>
         <div className="mb-2 text-xs font-medium text-[var(--text-secondary)]">
           Cost per task comparison (before fixed costs)
@@ -264,6 +280,14 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
           ))}
         </ul>
       </div>
+      <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] text-sm">
+        <table className="w-full border-collapse text-left">
+          <caption className="px-3 py-2 text-left font-semibold">Monthly cost range at {usd(inputs.monthlyVolume)} tasks</caption>
+          <thead><tr className="bg-[var(--bg-elevated)]"><th scope="col" className="px-3 py-2">Scenario</th><th scope="col" className="px-3 py-2">Variable / task</th><th scope="col" className="px-3 py-2">Variable + fixed / month</th></tr></thead>
+          <tbody>{scenarios.map((scenario) => <tr key={scenario.label} className="border-t border-[var(--border-subtle)]"><th scope="row" className="px-3 py-2">{scenario.label}</th><td className="px-3 py-2">${scenario.value.toFixed(2)}</td><td className="px-3 py-2">${usd(scenario.value * inputs.monthlyVolume + inputs.monthlyHosting + inputs.monthlyMaintenance)}</td></tr>)}</tbody>
+        </table>
+      </div>
+      </>}
     </Card>
   );
 }

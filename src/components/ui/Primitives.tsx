@@ -70,9 +70,14 @@ export function CopyButton({
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
-      textarea.select();
-      ok = document.execCommand('copy');
-      document.body.removeChild(textarea);
+      try {
+        textarea.select();
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      } finally {
+        textarea.remove();
+      }
     }
     setStatus(ok ? 'Copied' : 'Copy failed');
     if (ok) onCopied?.();

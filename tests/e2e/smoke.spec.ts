@@ -31,7 +31,7 @@ test.describe('Roadmap to FDE', () => {
   test('TC-01: first visit goes from homepage to the first task and on to the next stage', async ({ page }) => {
     await open(page, './');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('h1')).toHaveText('Build AI systems that work in the real world.');
+    await expect(page.locator('h1')).toHaveText('Take enterprise AI from problem to production.');
     await expect(page.locator('[data-stage-id] .text-lg')).toHaveText(['Discover', 'Prototype', 'Build', 'Launch', 'Operate']);
     await page.getByRole('link', { name: 'Start the roadmap' }).click();
     await expect(page).toHaveURL(/\/roadmap\/discover\/$/);
@@ -272,7 +272,7 @@ test.describe('Roadmap to FDE', () => {
     }
     await page.getByLabel('Manual Baseline ($/task)').fill('0.5');
     await expect(body).toContainText('-$12,225');
-    await expect(body).toContainText('Never');
+    await expect(body).toContainText('Unreached');
     await expect(body).toContainText('Not reachable');
     await expect(body).not.toContainText('Infinity');
 

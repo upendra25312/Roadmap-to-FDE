@@ -10,6 +10,9 @@ import { EXAMPLE_BEATS } from '../data/stageExample';
 import { TEMPLATES } from '../data/templates';
 import { TOOLS } from '../data/tools';
 import { useItemFocus } from '../hooks/useItemFocus';
+import { STAGE_LEARNING } from '../data/stageLearning';
+import { ArtifactViewer, StageVisual } from '../components/StageLearning';
+import { PRESALES_ARTIFACTS } from '../data/presales';
 import type { StageData } from '../types/roadmap';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -38,18 +41,26 @@ export default function StagePage({ stage }: { stage: StageData }) {
   const prev = STAGES[index - 1];
   const next = STAGES[index + 1];
   const beat = EXAMPLE_BEATS[stage.id];
+  const learning = STAGE_LEARNING[stage.id];
   const tools = TOOLS.filter((t) => t.stageIds.includes(stage.id));
   const templates = TEMPLATES.filter((t) => t.stageIds.includes(stage.id));
   const sources = tools.flatMap((t) => (azure ? [t.general, t.azure] : [t.general]));
+  const presales = PRESALES_ARTIFACTS.filter((artifact) => artifact.stageId === stage.id);
 
   return (
     <article className="space-y-12">
       <header className="space-y-3">
         <p className="text-sm font-medium text-[var(--accent)]">Stage {stage.number} of {STAGES.length}</p>
         <h1>{stage.name}</h1>
-        <p className="prose-width text-lg">{stage.summary}</p>
+        <p className="prose-width text-lg">{learning.outcome}</p>
+        <p className="muted prose-width"><strong>Why it matters:</strong> {learning.relevance}</p>
+        <div className="card space-y-2">
+          <p><strong>Main decision:</strong> {learning.decision}</p>
+          <p><strong>Start here:</strong> {learning.firstTask}</p>
+          <a href="#actions" className="link">Go to the practical task</a>
+        </div>
         <nav aria-label="On this page" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {[['actions', 'Actions'], ['deliverables', 'Deliverables'], ['completion', 'Ready to move on?'], ['mistakes', 'Mistakes'], ['tools', 'Tools'], ['templates', 'Templates']].map(([id, label]) => (
+          {[['visual', 'Visual'], ['actions', 'Actions'], ['artifact', 'Example and rubric'], ['deliverables', 'Deliverables'], ['completion', 'Ready to move on?'], ['mistakes', 'Mistakes'], ['tools', 'Tools'], ['templates', 'Templates']].map(([id, label]) => (
             <Link key={id} to={{ hash: id }} className="link">{label}</Link>
           ))}
         </nav>
@@ -57,6 +68,10 @@ export default function StagePage({ stage }: { stage: StageData }) {
 
       <Section id="why" title="Why this stage matters">
         <p className="prose-width">{stage.why}</p>
+      </Section>
+
+      <Section id="visual" title="How the decision works">
+        <StageVisual id={stage.id} />
       </Section>
 
       <Section id="actions" title="What to do">
@@ -81,6 +96,10 @@ export default function StagePage({ stage }: { stage: StageData }) {
         <p className="muted text-sm">
           Illustrative, not a real deployment. <Link to={{ pathname: '/example/', hash: stage.slug }} className="link">See the {stage.name} detail in the worked example</Link>
         </p>
+      </Section>
+
+      <Section id="artifact" title="Example, starter and quality check">
+        <ArtifactViewer id={stage.id} />
       </Section>
 
       <Section id="deliverables" title="What to produce">
@@ -117,6 +136,13 @@ export default function StagePage({ stage }: { stage: StageData }) {
           {stage.completion.map((c) => <li key={c} className="prose-width">{c}</li>)}
         </ul>
       </Section>
+
+      <Disclosure title="Optional: delivery and pre-sales decision">
+        <p>{learning.deliveryDecision}</p>
+        <p className="mt-2">{presales.length > 0 ? 'Related toolkit starters: ' : 'Review the business case after operating data is available: '}
+          {presales.length > 0 ? presales.map((artifact, i) => <span key={artifact.id}>{i > 0 && ', '}<Link to={`/resources/presales/#${artifact.id}`} className="link">{artifact.title}</Link></span>) : <Link to="/resources/presales/#business-case-estimate" className="link">Business-case and estimation worksheet</Link>}.
+        </p>
+      </Disclosure>
 
       <Section id="mistakes" title="Common mistakes">
         {stage.traps.map((t) => (

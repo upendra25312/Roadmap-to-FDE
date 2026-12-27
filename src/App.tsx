@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { AppContext } from './context/app';
 import { useAppState } from './hooks/useAppState';
 import { useCommandPaletteShortcut } from './hooks/useKeyboardShortcuts';
@@ -23,13 +23,48 @@ import LessonsPage from './pages/LessonsPage';
 import CalculatorPage from './pages/CalculatorPage';
 import CareerPage from './pages/CareerPage';
 import AboutPage from './pages/AboutPage';
+import PresalesPage from './pages/PresalesPage';
 import type { SearchDocument } from './types/roadmap';
 
 /** Titles, scrolling and focus after a route change. */
+const readingPositions = new Map<string, number>();
 function useRouteEffects() {
   const { pathname, hash, search, key, state } = useLocation();
+  const navigationType = useNavigationType();
+  const restorePosition = readingPositions.get(key);
   const firstPath = useRef(true);
   const lastPath = useRef(pathname);
+
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+
+  useEffect(() => {
+    let leaving = false;
+    const remember = () => {
+      if (!leaving && window.location.pathname === pathname) readingPositions.set(key, window.scrollY);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const anchor = event.target.closest('a[href]');
+      if (!anchor) return;
+      if ((anchor as HTMLAnchorElement).target === '_blank') return;
+      const target = new URL((anchor as HTMLAnchorElement).href);
+      if (target.origin === window.location.origin && target.pathname !== pathname) {
+        remember();
+        leaving = true;
+      }
+    };
+    window.addEventListener('scroll', remember, { passive: true });
+    window.addEventListener('click', onClick, true);
+    return () => {
+      remember();
+      window.removeEventListener('scroll', remember);
+      window.removeEventListener('click', onClick, true);
+    };
+  }, [key, pathname]);
 
   useEffect(() => {
     const page = metaFor(pathname);
@@ -49,11 +84,14 @@ function useRouteEffects() {
     if (target) {
       target.scrollIntoView();
       target.focus({ preventScroll: true });
+    } else if (navigationType === 'POP' && restorePosition !== undefined) {
+      window.requestAnimationFrame(() => window.scrollTo(0, restorePosition));
+      if (changedPage && !initial) document.getElementById('main-content')?.focus({ preventScroll: true });
     } else if (changedPage && !initial) {
       window.scrollTo(0, 0);
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
-  }, [pathname, hash, key, state]);
+  }, [pathname, hash, key, state, navigationType, restorePosition]);
 
   return search;
 }
@@ -111,6 +149,14 @@ export function AppShell() {
 
         <Header onOpenSearch={() => setOverlay('search')} onOpenChecklist={() => setOverlay('checklist')} />
 
+        {app.storageFailed && (
+          <div role="status" className="mx-auto w-full max-w-5xl px-4 pt-3 text-sm sm:px-6">
+            <div className="rounded-lg border border-[var(--status-warn)] p-3">
+              Progress works in this tab, but this browser could not save it. <button type="button" className="link" onClick={() => setOverlay('checklist')}>Open My progress to save a backup</button>.
+            </div>
+          </div>
+        )}
+
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -121,6 +167,7 @@ export function AppShell() {
             <Route path="/example" element={<ExamplePage />} />
             <Route path="/resources" element={<ResourcesPage />} />
             <Route path="/resources/templates" element={<TemplatesPage />} />
+            <Route path="/resources/presales" element={<PresalesPage />} />
             <Route path="/resources/tools" element={<ToolsPage />} />
             <Route path="/resources/governance" element={<GovernancePage />} />
             <Route path="/resources/lessons" element={<LessonsPage />} />

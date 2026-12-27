@@ -84,6 +84,7 @@ export function isValidAppState(value: unknown): value is AppStateV1 {
 export function useAppState() {
   const [state, setState] = useState<AppStateV1>(() => loadStoredState());
   const [announcement, setAnnouncement] = useState<string>('');
+  const [storageFailed, setStorageFailed] = useState(false);
 
   const announce = useCallback((message: string) => {
     setAnnouncement('');
@@ -97,8 +98,9 @@ export function useAppState() {
     document.documentElement.style.colorScheme = state.theme;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setStorageFailed(false);
     } catch {
-      // Ignore storage quota / private mode failures safely
+      setStorageFailed(true);
     }
   }, [state]);
 
@@ -205,6 +207,7 @@ export function useAppState() {
   return {
     state,
     announcement,
+    storageFailed,
     announce,
     toggleTheme,
     setStackLens,

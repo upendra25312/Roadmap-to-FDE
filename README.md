@@ -8,11 +8,12 @@ An open-source, practical guide to delivering enterprise AI systems as a Forward
   - Mentorship: [mypivot.work/industry-mentors/Upendra-Kumar](https://mypivot.work/industry-mentors/Upendra-Kumar)
 
 ## What is here
-- **Five stages**, each a full page: Discover, Prototype, Build, Launch, Operate (`/roadmap/<stage>/`).
+- **Five stages**, each with a first task, decision visual, synthetic artifact, blank starter and quality criteria: Discover, Prototype, Build, Launch, Operate (`/roadmap/<stage>/`).
 - **Worked example** (`/example/`): an illustrative support assistant with synthetic data. Its thin slice is real code in `src/example/thinSlice.ts`, tested in `tests/e2e/example.spec.ts`.
-- **Resources:** 8 templates (copy or PDF), tools by capability, governance and safety with an OWASP GenAI LLM Top 10 (2026) map, two deployment lessons, a cost-per-task calculator, career context.
+- **Resources:** 8 engineering templates (copy or PDF), an optional 8-artifact Pre-sales Toolkit (`/resources/presales/`), tools by capability, governance and safety, deployment lessons, a cost-per-task calculator, career context.
 - **Examples: General / Azure** on the pages where it matters; `?examples=azure` in a link keeps the view. See `VERIFICATION_CHECKLIST.md` before changing Azure content.
 - **Checklist** saved in the browser, with backup and restore. No backend, accounts or tracking.
+- **Known sample limit:** the control demo uses simulated identity and keyword matching. Its case set includes a sensitive paraphrase it misses; this blocks the illustrative release gate. No model answer quality or production authentication is demonstrated.
 
 ## How pages are built
 `npm run build` builds the app, then prerenders every page listed in `src/routes/meta.ts` to static HTML and writes `sitemap.xml` and `404.html`. Add a page there and in `src/App.tsx`. Old `#/…` bookmarks are redirected by `src/routes/legacy.ts`.

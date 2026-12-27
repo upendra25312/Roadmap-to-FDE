@@ -5,8 +5,8 @@ import { CASES, DECISION_STEPS, EVAL_DATE, handle } from '../../src/example/thin
 const reasons = DECISION_STEPS.flatMap((s) => (s.exit ? [s.exit.reason] : []));
 
 test('VIS-01: every escalation the code can give is in the diagram, in the order it is checked', () => {
-  expect(reasons).toEqual(['sensitive topic', 'no permitted source', 'source out of date']);
-  expect(DECISION_STEPS.map((s) => s.exit?.when)).toEqual(['Yes', undefined, 'No', 'No']);
+  expect(reasons).toEqual(['invalid date', 'sensitive topic', 'no permitted source', 'invalid date', 'source out of date']);
+  expect(DECISION_STEPS.map((s) => s.exit?.when)).toEqual(['No', 'Yes', undefined, 'No', 'No', 'No']);
   for (const c of CASES) {
     const outcome = handle(c.question, c.account, EVAL_DATE);
     if (outcome.action === 'escalate') expect(reasons).toContain(outcome.reason);
@@ -134,7 +134,7 @@ test('VIS-08: the home page shows the roadmap early, the example result and the 
   await page.goto('./');
   await expect(page.locator('[data-stage-id="hear"]')).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: 'Take the 60-second self-check' })).toBeInViewport();
-  await expect(page.getByText(/synthetic cases behave as expected/)).toBeVisible();
+  await expect(page.getByText(/synthetic control cases behave as expected/)).toBeVisible();
   await expect(page.getByText(/not a real deployment/)).toBeVisible();
   await expect(page.getByRole('list', { name: 'What you will have produced' }).getByRole('listitem')).toHaveCount(5);
 });

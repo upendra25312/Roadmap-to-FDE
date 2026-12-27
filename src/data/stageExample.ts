@@ -14,8 +14,8 @@ export const EXAMPLE_BEATS: Record<StageId, { problem: string; constraint: strin
     problem: 'It is unknown whether retrieval finds the right, current document.',
     constraint: 'Only synthetic documents may be used until data access is approved.',
     decision: 'Build one thin slice: access filter, search, escalate when unsure.',
-    evidence: `${evaluate().passed} of ${CASES.length} synthetic cases behave as expected; a reworded question is missed.`,
-    next: 'Proceed, and replace keyword matching with real retrieval before judging quality.',
+    evidence: `${evaluate().passed} of ${CASES.length} synthetic control cases behave as expected; one sensitive paraphrase is missed and blocks this proposed gate.`,
+    next: 'Reframe the routing rule and test real retrieval and generated answers separately before a build commitment.',
   },
   build: {
     problem: 'A permission change must take effect before the next answer.',
@@ -38,4 +38,17 @@ export const EXAMPLE_BEATS: Record<StageId, { problem: string; constraint: strin
     evidence: 'To collect: an illustrative dashboard and a handover drill.',
     next: 'Send repeated failure patterns to the product team.',
   },
+};
+
+/** Hypothetical weekly operating counts, shared by the report and stage examples. Not observed results. */
+export const EXAMPLE_WEEK = {
+  period: 'one hypothetical week',
+  questions: 400,
+  drafted: 310,
+  sentAsIs: 217,
+  edited: 71,
+  discarded: 22,
+  escalated: 90,
+  incidents: 1,
+  modelAndHostingUsd: 180,
 };

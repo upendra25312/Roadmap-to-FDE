@@ -180,7 +180,7 @@ export const STAGES: StageData[] = [
     ],
     coreSkills: ['Service design', 'Retrieval and authorisation', 'Typed tool interfaces', 'CI and deployment automation'],
     starterLabs: [
-      { id: 'build-lab-1', title: 'Enforce permissions at query time', task: 'Filter retrieval by the caller’s groups before any text reaches the model, and write a test that proves refusal.', azureTask: 'Configure document-level access in Azure AI Search with Entra ID group claims and test a refused user.' },
+      { id: 'build-lab-1', title: 'Enforce permissions at query time', task: 'Filter retrieval by the caller’s groups before any text reaches the model, and write a test that proves refusal.', azureTask: 'Choose native ACL trimming where the source supports it, or an application-managed security filter in Azure AI Search. Test a refused caller and permission-update lag.' },
       { id: 'build-lab-2', title: 'Gate a write tool with approval', task: 'Implement a tool where a refund or update requires explicit human confirmation and an authorisation check.', azureTask: 'Publish the tool through Azure AI Gateway with Entra ID and test that policy rejects an unapproved call.' },
       { id: 'build-lab-3', title: 'Test the failure paths', task: 'Simulate model timeout, invalid JSON and a tool 503, and check the fallback.', azureTask: 'Run those tests in GitHub Actions on every pull request.' },
     ],
@@ -318,9 +318,9 @@ export const TOTAL_CHECKPOINTS = TOTAL_DELIVERABLES + TOTAL_EXERCISES;
 
 /** Shown with the Azure examples. */
 export const AZURE_STAGE_TIPS: Record<StageId, string> = {
-  hear: 'Pull the Security & Responsible AI intake checklist into Week 1 using Azure DevOps Boards and Microsoft Teams Intelligent Recap so InfoSec and Legal align before any data moves.',
-  prototype: 'Use VS Code + GitHub Copilot with Microsoft Foundry Model Catalog to benchmark a small, fast model against a frontier model on real messy records before committing.',
-  build: 'Pair Foundry IQ (Azure AI Search: hybrid + semantic ranker + ACL security trimming) with MCP servers governed by Azure AI Gateway and Entra ID least-privilege identities.',
-  ship: 'Gate every release in GitHub Actions using Microsoft Foundry Evaluations, Azure AI Content Safety Prompt Shields, Microsoft Purview DLP, and Bicep/Terraform Landing Zone policies.',
-  run: 'Share weekly Azure Monitor Workbooks with business sponsors, run nightly Foundry regression suites, and enforce Entra Access Reviews during client handover.',
+  hear: 'Start with a workflow observation, a measured baseline and named owners. Track security and data questions before moving real records.',
+  prototype: 'Test representative cases with the smallest suitable model and approved data. Compare models only after the task and pass criteria are clear.',
+  build: 'Start with backend identity checks, permitted-source retrieval and one model call. In Azure AI Search, native ACL trimming depends on the source; security filters are enforced by your application.',
+  ship: 'Gate the release on agreed evaluation and security cases, then rehearse rollback. Add specialist controls for risks the threat review identifies.',
+  run: 'Review quality, eligible-user adoption, cost and incidents with the operational owner. Automate regression checks before expanding usage.',
 };
