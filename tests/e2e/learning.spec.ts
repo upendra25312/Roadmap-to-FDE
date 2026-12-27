@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { STAGES } from '../../src/data/stages';
 import { PRESALES_ARTIFACTS } from '../../src/data/presales';
+import { TEMPLATES } from '../../src/data/templates';
 import { STAGE_LEARNING } from '../../src/data/stageLearning';
 
 test('roadmap explorer keeps a selected stage in the URL without completing a checkpoint', async ({ page }) => {
@@ -160,3 +161,38 @@ test('every stage artifact downloads as a formatted PDF', async ({ page }) => {
   }
 });
 
+
+test('the short stage layout moves text and drops none of it', async ({ page }) => {
+  for (const stage of STAGES) {
+    await page.goto(`./roadmap/${stage.slug}/`);
+    const all = (await page.locator('article').textContent()) ?? '';
+    const learning = STAGE_LEARNING[stage.id];
+    const content = [
+      learning.outcome, learning.relevance, learning.decision, learning.firstTask, learning.visualNote, stage.why, ...stage.completion, ...stage.coreSkills,
+      ...TEMPLATES.filter((tpl) => tpl.stageIds.includes(stage.id)).flatMap((tpl) => [tpl.title, tpl.summary]),
+      ...stage.actions.flatMap((a) => [a.title, a.detail]),
+      ...stage.proofOfWork.flatMap((p) => [p.title, p.decision, ...p.evidence, p.reviewer, p.changes]),
+      ...stage.traps.flatMap((t) => [t.trap, t.doInstead, t.consequence]),
+    ];
+    for (const text of content) expect(all, `${stage.slug}: ${text}`).toContain(text);
+    // Decisions and warnings are read without opening anything.
+    for (const text of [learning.decision, ...stage.proofOfWork.map((p) => p.changes), ...stage.traps.map((t) => t.consequence)]) {
+      await expect(page.getByText(text).first()).toBeVisible();
+    }
+  }
+});
+
+test('every stage picture lights up in order, and stays still with motion off', async ({ page }) => {
+  for (const stage of STAGES) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`./roadmap/${stage.slug}/`);
+    const parts = page.locator('#visual [data-seq]');
+    const names = () => parts.evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+    const count = STAGE_LEARNING[stage.id].steps.length;
+    await expect(parts).toHaveCount(count);
+    await page.locator('#visual').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect.poll(names, { message: stage.slug }).toEqual(Array(count).fill('lit'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await names(), stage.slug).toEqual(Array(count).fill('none'));
+  }
+});

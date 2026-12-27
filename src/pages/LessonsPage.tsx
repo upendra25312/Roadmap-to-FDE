@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Megaphone, ShieldCheck, TrendingDown, TriangleAlert, Users, Bot } from 'lucide-react';
+import { Flow, type FlowStep } from '../components/Flow';
 import { PracticeCard } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { PageHeader, SourceLinks } from '../components/ui/Primitives';
@@ -7,6 +9,20 @@ import { FURTHER_WATCHING } from '../data/azure';
 import { AIR_CANADA_DISCOVERY_QUESTIONS, FAILURE_CASE_STUDIES, FAILURE_QUIZ, KLARNA_MONDAY_METRICS } from '../data/failures';
 import { stageById } from '../data/stages';
 import { useItemFocus } from '../hooks/useItemFocus';
+
+/** Each case in three steps: what happened, what went wrong, what we would do. */
+const STRIPS: Record<string, FlowStep[]> = {
+  'air-canada': [
+    { icon: Megaphone, label: 'Promised', detail: 'The chatbot described a discount that could be claimed later.' },
+    { icon: TriangleAlert, label: 'Contradicted', detail: 'The written policy said otherwise, and nothing caught it.', warn: true },
+    { icon: ShieldCheck, label: 'Control', detail: 'Check commitments and route exceptions to a person.' },
+  ],
+  klarna: [
+    { icon: Bot, label: 'Expanded', detail: 'AI customer service grew in 2024.' },
+    { icon: TrendingDown, label: 'Quality', detail: 'The AI-focused approach was reported to give lower quality.', warn: true },
+    { icon: Users, label: 'Rebalanced', detail: 'Human support was added back alongside AI.' },
+  ],
+};
 
 export default function LessonsPage() {
   const azure = useApp().state.stackLens === 'azure';
@@ -24,6 +40,7 @@ export default function LessonsPage() {
               <h2>{cs.title}</h2>
               <p className="muted text-sm">{cs.dateLabel}</p>
             </div>
+            {STRIPS[cs.id] && <Flow label={`${cs.title} in three steps`} steps={STRIPS[cs.id]} />}
             <div>
               <h3>Reported facts</h3>
               <p className="prose-width">{cs.whatHappened} {cs.outcome}</p>

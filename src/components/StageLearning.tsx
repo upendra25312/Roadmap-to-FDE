@@ -4,24 +4,6 @@ import { stageById } from '../data/stages';
 import { stageDoc } from '../lib/artifactDoc';
 import type { StageId } from '../types/roadmap';
 
-export function StageVisual({ id }: { id: StageId }) {
-  const model = STAGE_LEARNING[id];
-  return (
-    <figure className="card space-y-3" aria-labelledby="stage-visual-title">
-      <h3 id="stage-visual-title">{model.visualTitle}</h3>
-      <ol className="grid gap-2 md:grid-cols-5">
-        {model.steps.map((step, index) => (
-          <li key={step.label} className="relative rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 text-sm">
-            <span className="block font-semibold">{index + 1}. {step.label}</span>
-            <span className="muted">{step.detail}</span>
-          </li>
-        ))}
-      </ol>
-      <figcaption className="muted text-sm">{model.visualNote} Read left to right on wide screens and top to bottom on narrow screens.</figcaption>
-    </figure>
-  );
-}
-
 export function ArtifactViewer({ id }: { id: StageId }) {
   const model = STAGE_LEARNING[id];
   const file = stageById(id).name.toLowerCase();
@@ -39,7 +21,7 @@ export function ArtifactViewer({ id }: { id: StageId }) {
         <CopyButton text={model.starter} label="Copy starter" />
         <CopyButton text={model.example} label="Copy example" />
       </div>
-      <Disclosure title="Completed synthetic example" open>
+      <Disclosure title="Completed synthetic example">
         <p>{model.example}</p>
       </Disclosure>
       <Disclosure title="Quality criteria">

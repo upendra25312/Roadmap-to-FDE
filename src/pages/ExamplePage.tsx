@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { BadgeCheck, FileSearch, KeyRound, ListFilter, Search, Send, ShieldCheck, Ticket, UserCheck } from 'lucide-react';
 import { DecisionTree } from '../components/DecisionTree';
+import { Flow } from '../components/Flow';
 import { ArchitectureExplorer, ControlPlayground, SolutionChoice } from '../components/DecisionExercises';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui/Primitives';
@@ -49,7 +51,13 @@ const WEEK = EXAMPLE_WEEK;
 function Discover() {
   return (
     <>
-      <List title="The current workflow" items={['A ticket arrives and an agent reads it.', 'The agent searches a knowledge base, a shared drive and old tickets.', 'The agent checks which plan and account the customer has.', 'The agent writes a reply, or passes a sensitive case to a senior person.']} />
+      <h3>The current workflow</h3>
+      <Flow steps={[
+        { icon: Ticket, label: 'Ticket', detail: 'A ticket arrives and an agent reads it.' },
+        { icon: Search, label: 'Search', detail: 'The agent searches a knowledge base, a shared drive and old tickets.' },
+        { icon: ShieldCheck, label: 'Check', detail: 'The agent checks which plan and account the customer has.' },
+        { icon: Send, label: 'Reply', detail: 'The agent writes a reply, or passes a sensitive case to a senior person.' },
+      ]} />
       <Table label="Baseline to measure before building" head={['Measure', 'How to collect it']} rows={[['Time to first reply', 'Ticket system timestamps for two weeks'], ['Time spent searching', 'Observe 20 tickets'], ['Repeat contact within 7 days', 'Ticket links'], ['Share passed to a senior agent', 'Ticket routing data']]} />
       <List title="People" items={['Users: first-line support agents.', 'Sponsor: head of customer support.', 'Operational owner: support operations lead (name the person).']} />
       <List title="Scope" items={['In: draft replies with sources for product and account questions.', 'Constraints: respect account access; show the source; a person sends every reply.', 'Non-goals: refunds, legal statements, deleting data, replying to customers on its own.']} />
@@ -76,6 +84,14 @@ function Prototype() {
       <ControlPlayground />
       <h3>Result: {report.passed} of {CASES.length} cases as expected</h3>
       <p className="muted text-sm">Calculated by running the code when this page loads, with the date fixed at {EVAL_DATE}.</p>
+      <ul aria-label="Results at a glance" className="flex flex-wrap gap-2">
+        {report.results.map((r) => (
+          <li key={r.id} className={`flex min-w-16 flex-col items-center rounded-lg border-2 px-2 py-1 text-xs ${r.passed ? 'border-[var(--status-info)] text-[var(--status-info)]' : 'border-[var(--status-risk)] text-[var(--status-risk)]'}`}>
+            {r.passed ? <BadgeCheck aria-hidden="true" className="h-5 w-5" /> : <span aria-hidden="true" className="text-base font-bold leading-5">✕</span>}
+            {r.id}<span className="sr-only">{r.passed ? ' passed' : ' failed'}</span>
+          </li>
+        ))}
+      </ul>
       <Table label="Thin slice results on synthetic cases" head={['Case', 'Category', 'Question', 'Expected', 'Result']} rows={report.results.map((r) => [r.id, r.category, r.question, r.expected, r.passed ? 'Pass' : `Fail: ${r.actual}`])} />
       <List title="Feedback to look for when an agent tries it" items={['Do they trust a draft without opening the source?', 'Is the escalation reason useful, or just noise?', 'What did they need that the draft did not have?']} />
       <List title="Cost and open assumptions" items={['Estimate with the calculator using your own prices; do not reuse sample figures.', 'Unresolved: retrieval quality on real documents, document ownership, and approval to use ticket history.']} />
@@ -90,12 +106,12 @@ function Build() {
       <ArchitectureExplorer />
       <Table label="Boundaries" head={['Part', 'Does', 'Does not']} rows={[['Frontend', 'Shows the draft, sources and escalation reason', 'Hold credentials or decide access'], ['Backend', 'Authenticates the agent, applies policy, logs the request', 'Trust account ids sent by the browser'], ['Retrieval', 'Returns only documents this agent may read for this account', 'Rely on the model to hide anything'], ['Tools', 'Read ticket data; propose a note', 'Send replies or change accounts']]} />
       <h3>Identity and authorisation</h3>
-      <ol className="muted prose-width list-decimal space-y-1 pl-5">
-        <li>The agent signs in; the backend validates the token.</li>
-        <li>The backend looks up which accounts this agent may serve.</li>
-        <li>Retrieval is filtered by that list before any text is read.</li>
-        <li>Each tool call is authorised again, with the agent’s identity.</li>
-      </ol>
+      <Flow steps={[
+        { icon: KeyRound, label: 'Sign in', detail: 'The agent signs in; the backend validates the token.' },
+        { icon: ListFilter, label: 'Look up', detail: 'The backend looks up which accounts this agent may serve.' },
+        { icon: FileSearch, label: 'Filter', detail: 'Retrieval is filtered by that list before any text is read.' },
+        { icon: UserCheck, label: 'Re-check', detail: 'Each tool call is authorised again, with the agent’s identity.' },
+      ]} />
       <List title="Permission changes and stale content" items={['Read access at query time where possible. If it is copied into an index, set and test a maximum delay for updates.', 'Every document has an owner and review date. Superseded documents leave the index; old ones are not quoted.']} />
       <List title="When things fail" items={['Model timeout: one retry, then show the sources without a draft.', 'Rate limit: back off; tell the agent to work manually.', 'Ticket system error: never guess a status.', 'No permitted source: escalate and say why.']} />
       <List title="Deployment and configuration" items={['One pipeline builds, tests and deploys. Model name, prompt version and limits are configuration, versioned with the code.', 'Secrets come from a secret store or a managed identity, never the repository.']} />
@@ -131,6 +147,20 @@ function Operate() {
     <>
       <h3>Illustrative weekly report</h3>
       <p className="muted text-sm">Invented counts for {WEEK.period}. They are not observed results. User adoption, answer correctness, customer resolution and repeat contact were not measured.</p>
+      <figure className="card space-y-2">
+        <figcaption className="font-semibold">Where {WEEK.questions} illustrative questions went</figcaption>
+        <ul className="space-y-2 text-sm">
+          {([['Sent as is', WEEK.sentAsIs, 'var(--status-info)'], ['Edited, then sent', WEEK.edited, 'var(--accent)'], ['Draft discarded', WEEK.discarded, 'var(--status-warn)'], ['Passed to a person, no draft', WEEK.escalated, 'var(--text-secondary)']] as const).map(([label, count, color]) => (
+            <li key={label} className="grid items-center gap-x-3 sm:grid-cols-[14rem_1fr]">
+              <span>{label}</span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-4 rounded" style={{ width: `${(count / WEEK.questions) * 85}%`, background: color }} />
+                <span className="font-mono text-xs">{count}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </figure>
       <Table label="Illustrative weekly report" head={['Measure', 'Value']} rows={[
         ['Questions', WEEK.questions],
         ['Draft use rate: sent as is or edited / drafts', `${WEEK.sentAsIs + WEEK.edited} / ${WEEK.drafted} (${pct(WEEK.sentAsIs + WEEK.edited, WEEK.drafted)})`],

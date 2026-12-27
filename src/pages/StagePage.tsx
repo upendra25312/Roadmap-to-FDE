@@ -6,13 +6,13 @@ import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { CopyButton, Disclosure, DownloadButton, ExternalLink } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
 import { AZURE_STAGE_TIPS, STAGES, stagePath } from '../data/stages';
-import { EXAMPLE_BEATS } from '../data/stageExample';
 import { TEMPLATES } from '../data/templates';
 import { TOOLS } from '../data/tools';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { STAGE_LEARNING } from '../data/stageLearning';
-import { ArtifactViewer, StageVisual } from '../components/StageLearning';
+import { ArtifactViewer } from '../components/StageLearning';
 import { PRESALES_ARTIFACTS } from '../data/presales';
+import { BriefActions, BriefDone, BriefExample, BriefFlow, BriefMistakes, More, ProductIcon } from '../components/StageBrief';
 import type { StageData } from '../types/roadmap';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -40,7 +40,6 @@ export default function StagePage({ stage }: { stage: StageData }) {
   const index = STAGES.indexOf(stage);
   const prev = STAGES[index - 1];
   const next = STAGES[index + 1];
-  const beat = EXAMPLE_BEATS[stage.id];
   const learning = STAGE_LEARNING[stage.id];
   const tools = TOOLS.filter((t) => t.stageIds.includes(stage.id));
   const templates = TEMPLATES.filter((t) => t.stageIds.includes(stage.id));
@@ -54,10 +53,22 @@ export default function StagePage({ stage }: { stage: StageData }) {
         <h1>{stage.name}</h1>
         <p className="prose-width text-lg">{learning.outcome}</p>
         <p className="muted prose-width"><strong>Why it matters:</strong> {learning.relevance}</p>
-        <div className="card space-y-2">
+        <More><p className="prose-width">{stage.why}</p></More>
+        <div className="card space-y-4 border-l-4 !border-l-[var(--accent)]">
           <p><strong>Main decision:</strong> {learning.decision}</p>
           <p><strong>Start here:</strong> {learning.firstTask}</p>
-          <a href="#actions" className="link">Go to the practical task</a>
+          <div>
+            <p className="text-sm font-semibold">You leave with</p>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+              {stage.proofOfWork.map((item, i) => (
+                <li key={item.id}>
+                  <Link to={{ hash: 'deliverables' }} className="flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-sm font-medium">
+                    <ProductIcon index={i} className="h-5 w-5" /> {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <nav aria-label="On this page" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {[['visual', 'Visual'], ['actions', 'Actions'], ['artifact', 'Example and rubric'], ['deliverables', 'Deliverables'], ['completion', 'Ready to move on?'], ['mistakes', 'Mistakes'], ['tools', 'Tools'], ['templates', 'Templates']].map(([id, label]) => (
@@ -66,33 +77,16 @@ export default function StagePage({ stage }: { stage: StageData }) {
         </nav>
       </header>
 
-      <Section id="why" title="Why this stage matters">
-        <p className="prose-width">{stage.why}</p>
-      </Section>
-
       <Section id="visual" title="How the decision works">
-        <StageVisual id={stage.id} />
+        <BriefFlow id={stage.id} />
       </Section>
 
       <Section id="actions" title="What to do">
-        <ol className="list-decimal space-y-3 pl-5">
-          {stage.actions.map((a) => (
-            <li key={a.title} className="prose-width">
-              <strong>{a.title}.</strong> <span className="muted">{a.detail}</span>
-            </li>
-          ))}
-        </ol>
+        <BriefActions id={stage.id} actions={stage.actions} />
       </Section>
 
       <Section id="example" title="In the worked example">
-        <dl className="card grid gap-3 sm:grid-cols-[8rem_1fr]">
-          {([['Problem', beat.problem], ['Constraint', beat.constraint], ['Decision', beat.decision], ['Evidence', beat.evidence], ['Next action', beat.next]] as const).map(([term, text]) => (
-            <div key={term} className="contents">
-              <dt className="font-semibold">{term}</dt>
-              <dd className="muted">{text}</dd>
-            </div>
-          ))}
-        </dl>
+        <BriefExample id={stage.id} />
         <p className="muted text-sm">
           Illustrative, not a real deployment. <Link to={{ pathname: '/example/', hash: stage.slug }} className="link">See the {stage.name} detail in the worked example</Link>
         </p>
@@ -103,9 +97,9 @@ export default function StagePage({ stage }: { stage: StageData }) {
       </Section>
 
       <Section id="deliverables" title="What to produce">
-        {stage.proofOfWork.map((item) => (
-          <div key={item.id} className="card space-y-3">
-            <h3>{item.title}</h3>
+        <div className="grid gap-3 lg:grid-cols-3">
+        {stage.proofOfWork.map((item, i) => {
+          const detail = (
             <dl className="space-y-2 text-sm">
               <div><dt className="inline font-semibold">Decision it supports: </dt><dd className="muted inline">{item.decision}</dd></div>
               <div>
@@ -115,9 +109,18 @@ export default function StagePage({ stage }: { stage: StageData }) {
               <div><dt className="inline font-semibold">Who reviews it: </dt><dd className="muted inline">{item.reviewer}</dd></div>
               <div><dt className="inline font-semibold">What would change the decision: </dt><dd className="muted inline">{item.changes}</dd></div>
             </dl>
-            <Check label={`Done: ${item.title}`} checked={state.completedProofIds.includes(item.id)} onChange={() => toggleProofId(item.id)} />
-          </div>
-        ))}
+          );
+          return (
+            <div key={item.id} className="card flex flex-col !gap-2 !p-4">
+              <div className="flex items-center gap-3 lg:flex-col lg:items-start"><ProductIcon index={i} className="h-6 w-6 lg:h-8 lg:w-8" /><h3>{item.title}</h3></div>
+              <p className="text-sm"><strong>Rethink if:</strong> {item.changes}</p><More label="What goes in it">{detail}</More>
+              <div className="mt-auto">
+                <Check label={`Done: ${item.title}`} checked={state.completedProofIds.includes(item.id)} onChange={() => toggleProofId(item.id)} />
+              </div>
+            </div>
+          );
+        })}
+        </div>
         <Disclosure title="Practice exercises">
           <ul className="space-y-4">
             {stage.starterLabs.map((lab) => (
@@ -132,9 +135,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
       </Section>
 
       <Section id="completion" title="Ready to move on?">
-        <ul className="list-disc space-y-2 pl-5">
-          {stage.completion.map((c) => <li key={c} className="prose-width">{c}</li>)}
-        </ul>
+        <BriefDone items={stage.completion} />
       </Section>
 
       <Disclosure title="Optional: delivery and pre-sales decision">
@@ -145,19 +146,13 @@ export default function StagePage({ stage }: { stage: StageData }) {
       </Disclosure>
 
       <Section id="mistakes" title="Common mistakes">
-        {stage.traps.map((t) => (
-          <div key={t.id} className="card space-y-1 text-sm">
-            <h3>{t.trap}</h3>
-            <p><strong>Instead:</strong> {t.doInstead}</p>
-            <p className="muted"><strong>Otherwise:</strong> {t.consequence}</p>
-          </div>
-        ))}
+        <BriefMistakes traps={stage.traps} />
       </Section>
 
       <Section id="tools" title="Tools and implementation options">
-        <p className="muted">Skills: {stage.coreSkills.join(', ')}. You do not need every product listed; pick the smallest set that does the job.</p>
+        <p className="muted">Pick the smallest set that does the job.</p><More label="Skills used here"><p>{stage.coreSkills.join(', ')}. You do not need every product listed.</p></More>
         <ExamplesToggle />
-        <ul className="space-y-2">
+        <ul className="grid gap-2 md:grid-cols-3">
           {tools.map((t) => {
             const option = azure ? t.azure : t.general;
             return (
@@ -173,18 +168,22 @@ export default function StagePage({ stage }: { stage: StageData }) {
       </Section>
 
       <Section id="templates" title="Templates">
-        {templates.map((tpl) => (
-          <div key={tpl.id} className="card flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <Link to={`/resources/templates/?item=tpl-${tpl.id}`} className="link font-semibold">{tpl.title}</Link>
-              <p className="muted text-sm">{tpl.summary}</p>
-            </div>
-            <div role="group" aria-label={tpl.title} className="flex gap-2">
-              <CopyButton text={tpl.content} onCopied={() => announce(`Copied ${tpl.filename}`)} />
-              <DownloadButton filename={tpl.filename} pdfTitle={tpl.title} label="Download PDF" content={tpl.content} onDownloaded={() => announce(`Downloaded ${tpl.title} as PDF`)} />
-            </div>
-          </div>
-        ))}
+        <div className="card !py-2">
+          <ul className="divide-y divide-[var(--border-subtle)]">
+            {templates.map((tpl) => (
+              <li key={tpl.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1">
+                <Link to={`/resources/templates/?item=tpl-${tpl.id}`} className="link py-2 text-sm font-semibold">{tpl.title}</Link>
+                <div role="group" aria-label={tpl.title} className="flex gap-2 py-1">
+                  <CopyButton text={tpl.content} onCopied={() => announce(`Copied ${tpl.filename}`)} />
+                  <DownloadButton filename={tpl.filename} pdfTitle={tpl.title} label="PDF" content={tpl.content} onDownloaded={() => announce(`Downloaded ${tpl.title} as PDF`)} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <More label="What each is for">
+            {templates.map((tpl) => <p key={tpl.id}><strong>{tpl.title}:</strong> {tpl.summary}</p>)}
+          </More>
+        </div>
       </Section>
 
       <Section id="sources" title="Sources">

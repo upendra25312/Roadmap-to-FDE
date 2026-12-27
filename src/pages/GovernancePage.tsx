@@ -1,3 +1,5 @@
+import { FileSearch, Scale, Zap } from 'lucide-react';
+import { Flow } from '../components/Flow';
 import { AzureGovernanceSection } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { Badge, ExternalLink, PageHeader } from '../components/ui/Primitives';
@@ -37,15 +39,14 @@ export default function GovernancePage() {
       <section aria-labelledby="flow-h" className="space-y-3">
         <h2 id="flow-h">For regulated decisions: evidence, policy, action</h2>
         <p className="muted prose-width">A model may read signals and recommend an option. Policy code or an authorised person approves, declines or holds it.</p>
-        <ol className="space-y-3">
-          {REGULATED_FLOW_STEPS.map((item) => (
-            <li key={item.step} className="card space-y-1 text-sm">
-              <h3>{item.step}</h3>
-              <p className="font-medium">{item.actor}</p>
-              <p className="muted">{item.detail}</p>
-            </li>
-          ))}
-        </ol>
+        <Flow
+          headings
+          steps={REGULATED_FLOW_STEPS.map((item, i) => ({
+            icon: [FileSearch, Scale, Zap][i],
+            label: item.step,
+            detail: <><p className="font-medium text-[var(--text-primary)]">{item.actor}</p><p>{item.detail}</p></>,
+          }))}
+        />
       </section>
 
       <section aria-labelledby="owasp-h" className="space-y-3">

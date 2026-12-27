@@ -88,7 +88,7 @@ test.describe('Roadmap to FDE', () => {
     for (const stage of STAGES) {
       await open(page, `./roadmap/${stage.slug}/`);
       await expect(page.locator('article h2')).toContainText([
-        'Why this stage matters', 'What to do', 'In the worked example', 'What to produce',
+        'What to do', 'In the worked example', 'What to produce',
         'Ready to move on?', 'Common mistakes', 'Tools and implementation options', 'Templates', 'Sources',
       ]);
       for (const label of ['Decision it supports', 'Evidence it should contain', 'Who reviews it', 'What would change the decision']) {

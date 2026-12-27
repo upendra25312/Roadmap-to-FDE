@@ -79,7 +79,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     level: 'Beginner → Int.',
     color: '#0284C7',
     topics: [
-      { label: 'Low-code or code spike', target: page('prototype', 'why') },
+      { label: 'Low-code or code spike', target: page('prototype', 'visual') },
       { label: 'Locked-down VDI fallback', target: book('prototype', 'Field tip: locked-down VDI fallback') },
       { label: 'Cost per task and PTU', target: { path: '/resources/calculator/' } },
       { label: 'Model Router Auto (Preview): Global Standard only', target: gotcha('model-router') },
@@ -139,7 +139,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     level: 'Advanced',
     color: '#334155',
     topics: [
-      { label: 'Continuous evals', target: page('run', 'why') },
+      { label: 'Continuous evals', target: page('run', 'visual') },
       { label: '“No trace data” checks', target: gotcha('trace-data') },
       { label: 'Memory and voice limits', target: gotcha('hosted-memory') },
       { label: 'FinOps and BCDR', target: { path: '/resources/calculator/', item: 'azure-finops' } },
