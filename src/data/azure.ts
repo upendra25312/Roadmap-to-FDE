@@ -49,7 +49,7 @@ export const NAMING_NOTE =
   'Updated for Dec 2026 Microsoft naming (post-Ignite Nov 2026 · verify current GA/Preview status & regional pricing before procurement)';
 
 export const DISCLAIMER =
-  'Independent personal curation by Upendra Kumar—not official Microsoft or employer guidance. Verify GA/Preview statuses, API versions, exam outlines, and regional pricing via Microsoft Learn, AI Skills Navigator, and the Azure Pricing Calculator before procurement or production commitments.';
+  'Independent personal work by Upendra Kumar—not official Microsoft or employer guidance. Verify GA/Preview statuses, API versions, exam outlines, and regional pricing via Microsoft Learn, AI Skills Navigator, and the Azure Pricing Calculator before procurement or production commitments.';
 
 const FOUNDRY: AzureService = {
   name: 'Microsoft Foundry (ai.azure.com)',

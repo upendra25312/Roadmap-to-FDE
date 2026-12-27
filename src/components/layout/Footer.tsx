@@ -5,7 +5,10 @@ export function Footer() {
   return (
     <footer className="mt-20 border-t border-[var(--border-subtle)]">
       <div className="muted mx-auto max-w-5xl space-y-3 px-4 py-8 text-sm sm:px-6">
-        <p className="font-medium text-[var(--text-primary)]">Curated by Upendra Kumar, Azure Cloud &amp; AI Transformation Architect.</p>
+        <p>
+          <span className="block font-medium text-[var(--text-primary)]">Written by Upendra Kumar</span>
+          Azure Cloud &amp; AI Transformation Architect · Microsoft Certified Trainer
+        </p>
         <p>An independent, open-source guide to enterprise AI delivery.</p>
         <p className="flex flex-wrap gap-x-5 gap-y-2">
           <Link to="/about/" className="link">About and sources</Link>

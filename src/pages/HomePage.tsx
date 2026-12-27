@@ -36,6 +36,9 @@ export default function HomePage() {
         <p className="muted prose-width text-lg">
           A practical guide for engineers and architects moving into forward deployed engineering.
         </p>
+        <p className="text-sm">
+          Written by <Link to="/about/" className="link">Upendra Kumar</Link>, Azure Cloud &amp; AI Transformation Architect and Microsoft Certified Trainer.
+        </p>
         <div className="flex flex-wrap gap-3">
           <Link to={stagePath('hear')} className="btn btn-primary">
             Start the roadmap <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -103,7 +106,7 @@ export default function HomePage() {
       <section aria-labelledby="author-h" className="space-y-3">
         <h2 id="author-h">Who writes this, and how it stays honest</h2>
         <p className="muted prose-width">
-          Upendra Kumar curates this guide. Claims about products and incidents link to sources. Anything not confirmed is
+          Upendra Kumar writes and maintains this guide. Claims about products and incidents link to sources. Anything not confirmed is
           labelled, and example data is marked as synthetic.
         </p>
         <Link to="/about/" className="link">Author, sources and update policy</Link>

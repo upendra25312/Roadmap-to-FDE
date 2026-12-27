@@ -22,7 +22,7 @@ export const PAGES: PageMeta[] = [
   { path: '/resources/lessons/', title: 'Lessons from deployments', description: 'Air Canada and Klarna: reported facts, our interpretation and recommended controls, kept separate.' },
   { path: '/resources/calculator/', title: 'Cost-per-task calculator', description: 'Estimate token, escalation and fixed costs per task, payback and break-even.' },
   { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements and one article on India pay.' },
-  { path: '/about/', title: 'About, sources and update policy', description: 'Who curates this guide, where its claims come from, how it is updated and what it does not promise.' },
+  { path: '/about/', title: 'About, sources and update policy', description: 'Who writes this guide, where its claims come from, how it is updated and what it does not promise.' },
 ];
 
 export const documentTitle = (page: PageMeta) => (page.path === '/' ? page.title : `${page.title} — ${SITE_NAME}`);
