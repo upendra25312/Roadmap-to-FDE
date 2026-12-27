@@ -142,6 +142,12 @@ body {
 }
 @media (min-width: 640px) { .hero { padding: 1rem 2rem; } }
 .hero h1 { max-width: 24ch; }
+/* Short enough that the first stage card fits a 1536x730 laptop screen. */
+@media (min-width: 1024px) {
+  .hero { padding-block: 0.5rem; }
+  .hero h1 { font-size: 2.125rem; }
+  .hero .orbit-stage { --r: 130px; --tile: 54px; height: 13rem; }
+}
 .orbit-stage { --r: 105px; --tile: 50px; position: relative; display: grid; place-items: center; height: 17rem; perspective: 900px; }
 @media (min-width: 640px) { .orbit-stage { --r: 165px; --tile: 70px; height: 17rem; } }
 .orbit-tilt, .orbit-ring { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; }

@@ -21,27 +21,29 @@ export default function HomePage() {
   const { openSelfCheck } = useApp();
   return (
     <div className="space-y-12">
-      <section className="hero grid items-center gap-6 lg:grid-cols-[1.7fr_1fr]">
-        <div className="space-y-3">
+      <section className="hero grid items-center gap-6 lg:!-mt-6 lg:grid-cols-[2.2fr_1fr]">
+        <div className="space-y-3 lg:space-y-2">
           <h1 className="max-w-[24ch]">Take enterprise AI from <span className="text-[var(--accent)]">problem to production.</span></h1>
-          <p className="muted prose-width text-lg">
+          <p className="muted prose-width text-lg lg:text-base">
             A practical FDE roadmap for architects and engineers. Learn the decisions, build the solution, and evaluate what works.
           </p>
-          <p className="text-sm">
-            Written by <Link to="/about/" className="link">Upendra Kumar</Link>, Azure Cloud &amp; AI Transformation Architect.
-          </p>
+          <div className="flex flex-wrap gap-x-4 text-sm">
+            <p>
+              Written by <Link to="/about/" className="link">Upendra Kumar</Link>, Azure Cloud &amp; AI Transformation Architect.
+            </p>
+            <p><span className="lg:hidden">Find your starting point: </span><button type="button" onClick={openSelfCheck} className="link">Take the 60-second self-check</button></p>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Link to={stagePath('hear')} className="btn btn-primary">
               Start the roadmap <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
             <Link to="/example/" className="btn btn-secondary">Follow the worked engagement</Link>
           </div>
-          <p className="text-sm">Find your starting point: <button type="button" onClick={openSelfCheck} className="link">Take the 60-second self-check</button></p>
         </div>
         <HeroOrbit />
       </section>
 
-      <section aria-labelledby="roadmap-h" className="space-y-4 lg:!mt-6">
+      <section aria-labelledby="roadmap-h" className="space-y-4 lg:!mt-4 lg:space-y-2">
         <h2 id="roadmap-h">From customer problem to production</h2>
         <StageList />
         <RoadmapExplorer />

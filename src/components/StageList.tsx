@@ -26,13 +26,13 @@ const Down = ({ className = '', at }: { className?: string; at?: number }) => (
 
 const End = ({ icon: Icon, title, text, tone }: { icon: typeof CircleAlert; title: string; text: string; tone: 'warn' | 'info' }) => (
   <div
-    className={`lit flex w-fit items-center gap-3 rounded-xl border-2 bg-[var(--bg-surface)] px-4 py-3 ${
+    className={`lit flex w-fit items-center gap-3 rounded-xl border-2 bg-[var(--bg-surface)] px-4 py-3 lg:py-1 ${
       tone === 'warn' ? 'border-[var(--status-warn)]' : 'border-[var(--status-info)]'
     }`}
   >
     <Icon aria-hidden="true" className={`h-6 w-6 shrink-0 ${tone === 'warn' ? 'text-[var(--status-warn)]' : 'text-[var(--status-info)]'}`} />
     <p>
-      <span className="block font-semibold">{title}</span>
+      <span className="block font-semibold lg:mr-2 lg:inline">{title}</span>
       <span className="muted text-sm">{text}</span>
     </p>
   </div>
@@ -51,7 +51,7 @@ export function StageList() {
       <div className="flex justify-center lg:justify-start">
         <End icon={CircleAlert} title="Customer problem" text="Slow work and messy data" tone="warn" />
       </div>
-      <Down at={0} className={`py-1 ${COLUMN}`} />
+      <Down at={0} className={`py-1 lg:py-0 ${COLUMN}`} />
       <ol className="flex flex-col lg:flex-row lg:items-stretch">
         {STAGES.map((stage, i) => {
           const total = stage.proofOfWork.length + stage.starterLabs.length;
@@ -76,8 +76,8 @@ export function StageList() {
                 <span aria-hidden="true" className="pop relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
                   {stage.number}
                 </span>
-                <span data-theme="dark" className="lift lit card art-card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[#f2a05c] lg:gap-2 lg:!pb-2 lg:!pt-2">
-                  <span className="self-center"><GlowIcon icon={Icon} size={2.25} /></span>
+                <span data-theme="dark" className="lift lit card art-card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[#f2a05c] lg:!pb-2 lg:!pt-1">
+                  <span className="self-center"><GlowIcon icon={Icon} size={1.9} /></span>
                   <span className="text-lg font-semibold">{stage.name}</span>
                   <span className="muted text-sm">{stage.tagline}</span>
                   <span className="mt-auto flex gap-1.5 rounded-md bg-[var(--bg-elevated)] p-2 text-sm">
