@@ -154,3 +154,12 @@ test('VIS-09: a stage can be highlighted on the topic tracks, and the sweep leav
   await expect.poll(() => tracks.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length)).toBe(0);
   for (const dot of await tracks.locator('[data-track-dot]').all()) await expect(dot).toBeVisible();
 });
+
+test('VIS-10: on a phone the deliverables are a short list with every item readable', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  const list = page.getByRole('list', { name: 'What you will have produced' });
+  for (const s of STAGES) for (const item of s.proofOfWork) await expect(list.getByText(item.title, { exact: true })).toBeVisible();
+  expect((await list.boundingBox())!.height).toBeLessThanOrEqual(450);
+});
+

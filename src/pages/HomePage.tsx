@@ -83,17 +83,17 @@ export default function HomePage() {
         <p className="muted prose-width">
           My progress records what you tick. It does not certify production readiness.
         </p>
-        <ol aria-label="What you will have produced" className="grid gap-4 lg:grid-cols-5 lg:gap-3">
+        <ol aria-label="What you will have produced" className="grid gap-3 lg:grid-cols-5">
           {STAGES.map((stage, n) => (
-            <li key={stage.id} className="space-y-2">
+            <li key={stage.id} className="grid grid-cols-[6.5rem_1fr] items-start gap-2 lg:block lg:space-y-2">
               <Link to={stagePath(stage.id)} className="link-quiet flex items-center gap-2 border-b-2 border-[var(--accent)] pb-1 text-sm font-semibold">
                 <span aria-hidden="true" className="text-[var(--accent)]">{n + 1}</span>
                 {stage.name}
               </Link>
-              <ul className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+              <ul className="space-y-1 lg:grid lg:gap-2 lg:space-y-0">
                 {stage.proofOfWork.map((item, k) => (
-                  <li key={item.title} className="card flex flex-col items-center gap-2 !p-3 text-center text-xs leading-snug">
-                    <ProductIcon index={k} className="h-6 w-6" />
+                  <li key={item.title} className="tile text-xs leading-snug">
+                    <ProductIcon index={k} className="hidden h-6 w-6 lg:block" />
                     {item.title}
                   </li>
                 ))}
