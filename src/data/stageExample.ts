@@ -52,3 +52,12 @@ export const EXAMPLE_WEEK = {
   incidents: 1,
   modelAndHostingUsd: 180,
 };
+
+/** The same example as one line per stage, for the home page. Later stages are plans, not results. */
+export const EXAMPLE_STORY: Record<StageId, string> = {
+  hear: 'Agents search several places to answer one question.',
+  prototype: `One thin slice on invented documents. ${evaluate().passed} of ${CASES.length} synthetic control cases behave as expected; one sensitive paraphrase is missed.`,
+  build: 'Planned: each search returns only what that agent may see.',
+  ship: 'Rule: one access or stale-source failure blocks release.',
+  run: 'Plan: weekly review with named owners.',
+};

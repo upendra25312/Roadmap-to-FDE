@@ -163,3 +163,13 @@ test('VIS-10: on a phone the deliverables are a short list with every item reada
   expect((await list.boundingBox())!.height).toBeLessThanOrEqual(450);
 });
 
+test('VIS-11: the home page follows one project through all five stages, without claiming results', async ({ page }) => {
+  await page.goto('./');
+  const story = page.getByRole('list', { name: 'The project in five steps' }).locator('> li');
+  await expect(story).toHaveCount(5);
+  for (const [i, s] of STAGES.entries()) {
+    await expect(story.nth(i)).toContainText(s.name);
+    await expect(story.nth(i).getByRole('link')).toHaveAttribute('href', new RegExp(`/example/#${s.slug}$`));
+  }
+  for (const [i, word] of [[2, 'Planned:'], [3, 'Rule:'], [4, 'Plan:']] as const) await expect(story.nth(i)).toContainText(word);
+});

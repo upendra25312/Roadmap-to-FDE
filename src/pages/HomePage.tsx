@@ -8,14 +8,8 @@ import { StageList } from '../components/StageList';
 import { WhatIsFde } from '../components/WhatIsFde';
 import { RoadmapExplorer } from '../components/RoadmapExplorer';
 import { useApp } from '../context/app';
-import { EXAMPLE_BEATS } from '../data/stageExample';
+import { EXAMPLE_STORY } from '../data/stageExample';
 import { STAGES, stagePath } from '../data/stages';
-
-const PREVIEW = [
-  ['Problem', EXAMPLE_BEATS.hear.problem],
-  ['Decision', EXAMPLE_BEATS.hear.decision],
-  ['Prototype result', EXAMPLE_BEATS.prototype.evidence],
-];
 
 export default function HomePage() {
   const { openSelfCheck } = useApp();
@@ -65,13 +59,15 @@ export default function HomePage() {
           width={1536}
           height={864}
           loading="lazy"
-          className="h-auto w-full rounded-2xl"
+          className="h-auto w-full rounded-2xl lg:h-72 lg:object-cover"
         />
-        <ol className="relative grid gap-3 lg:-mt-20 lg:grid-cols-3 lg:px-5">
-          {PREVIEW.map(([label, text]) => (
-            <li key={label} className="card !p-4 text-sm shadow-lg">
-              <span className="block font-semibold text-[var(--accent)]">{label}</span>
-              {text}
+        <ol aria-label="The project in five steps" className="relative grid gap-2 lg:-mt-16 lg:grid-cols-5 lg:px-3">
+          {STAGES.map((stage) => (
+            <li key={stage.id}>
+              <Link to={{ pathname: '/example/', hash: stage.slug }} className="card lift flex h-full gap-3 !p-3 text-sm shadow-lg lg:flex-col lg:gap-1">
+                <span className="w-24 shrink-0 font-semibold text-[var(--accent)] lg:w-auto">{stage.number}. {stage.name}</span>
+                <span>{EXAMPLE_STORY[stage.id]}</span>
+              </Link>
             </li>
           ))}
         </ol>
