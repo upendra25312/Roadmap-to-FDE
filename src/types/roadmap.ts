@@ -76,6 +76,8 @@ export interface AzureStageContent {
 
 export interface AzureGotcha {
   id: string;
+  /** Stable page anchor: #gotcha-<anchor>. */
+  anchor: string;
   title: string;
   impact: string;
   mitigation: string;

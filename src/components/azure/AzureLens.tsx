@@ -17,6 +17,7 @@ import {
   SECRETLESS_NOTE,
   STAGE_AZURE,
 } from '../../data/azure';
+import { bookItem, practiceItem, serviceItem } from '../../data/azureDiagram';
 import { Badge, Card, ExternalLink } from '../ui/Primitives';
 
 const TONES: Record<ReleaseStatus, 'accent' | 'warn' | 'info' | 'neutral'> = {
@@ -50,12 +51,12 @@ const box = 'card !p-4';
 const muted = 'text-sm text-[var(--text-secondary)]';
 const strong = 'text-sm font-semibold text-[var(--text-primary)]';
 
-function ServiceList({ tier, services }: { tier: RolloutTier; services: AzureService[] }) {
+function ServiceList({ tier, services, stageId }: { tier: RolloutTier; services: AzureService[]; stageId: StageId }) {
   return (
     <section className="space-y-2.5">
       <h3>{tier}</h3>
       {services.map((s) => (
-        <div key={s.name} className={`${box} space-y-1.5`}>
+        <div key={s.name} data-item-id={serviceItem(stageId, s.name)} tabIndex={-1} className={`${box} space-y-1.5`}>
           <div className={strong}>{s.name}</div>
           {s.legacyNames && <div className="text-xs text-[var(--text-secondary)]">formerly {s.legacyNames.join(' + ')}</div>}
           <StatusPills item={s} />
@@ -90,9 +91,9 @@ export function PracticeCard({ link }: { link: PracticeLink }) {
   );
 }
 
-export function PracticeValidateStrip({ links }: { links: PracticeLink[] }) {
+export function PracticeValidateStrip({ links, itemId }: { links: PracticeLink[]; itemId?: string }) {
   return (
-    <details className={box}>
+    <details data-item-id={itemId} tabIndex={-1} className={box}>
       <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">
         Practice &amp; Validate: labs and credentials
       </summary>
@@ -126,8 +127,8 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
   const content = STAGE_AZURE[stageId];
   return (
     <div className="space-y-5">
-      <ServiceList tier="Week-1 Core" services={content.core} />
-      <ServiceList tier="Enterprise Scale-Out" services={content.scaleOut} />
+      <ServiceList tier="Week-1 Core" services={content.core} stageId={stageId} />
+      <ServiceList tier="Enterprise Scale-Out" services={content.scaleOut} stageId={stageId} />
       <p className={muted}>
         <strong className="text-[var(--text-primary)]">General tools these can stand in for:</strong> {content.replaces}. They are not one-for-one equivalents.
       </p>
@@ -135,6 +136,8 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
       {content.playbooks.map((p) => (
         <section
           key={p.title}
+          data-item-id={bookItem(stageId, p.title)}
+          tabIndex={-1}
           className={p.tone === 'warn' ? 'rounded-xl border border-[var(--status-warn)]/40 bg-[var(--status-warn)]/10 p-4' : box}
         >
           <h3 className={strong}>{p.title}</h3>
@@ -145,18 +148,24 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
           </ul>
         </section>
       ))}
-      <PracticeValidateStrip links={PRACTICE_LINKS[stageId]} />
+      <PracticeValidateStrip links={PRACTICE_LINKS[stageId]} itemId={practiceItem(stageId)} />
     </div>
   );
 }
 
 export function AzureGotchasCard() {
   return (
-    <section data-item-id="azure-gotchas" tabIndex={-1} aria-label="Azure field gotchas" className="space-y-3">
+    <section id="azure-gotchas" data-item-id="azure-gotchas" tabIndex={-1} aria-label="Azure field gotchas" className="scroll-mt-24 space-y-3">
       <h2>What Azure still does not do for you</h2>
       <div className="grid gap-3 md:grid-cols-2">
         {AZURE_GOTCHAS.map((g) => (
-          <div key={g.id} className={`${box} space-y-1.5`}>
+          <div
+            key={g.id}
+            id={`gotcha-${g.anchor}`}
+            data-item-id={`gotcha-${g.anchor}`}
+            tabIndex={-1}
+            className={`${box} scroll-mt-24 space-y-1.5 md:[&:last-child:nth-child(odd)]:col-span-2`}
+          >
             <div className={strong}>{g.title}</div>
             {g.status && <Badge tone={g.status === 'Preview' ? 'warn' : 'neutral'}>{g.status}</Badge>}
             <p className={muted}>

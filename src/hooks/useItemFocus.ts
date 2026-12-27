@@ -13,8 +13,11 @@ export function useItemFocus() {
     const timer = window.setTimeout(() => {
       element = document.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(itemId)}"]`);
       if (!element) return;
+      if (element instanceof HTMLDetailsElement) element.open = true;
       element.setAttribute('data-highlight', 'true');
-      element.scrollIntoView({ block: 'center' });
+      // A tall target is shown from its top, clear of the sticky header (scroll-margin).
+      const tall = element.offsetHeight > window.innerHeight * 0.7;
+      element.scrollIntoView({ block: tall ? 'start' : 'center' });
       element.focus({ preventScroll: true });
     }, 60);
     return () => {

@@ -121,6 +121,7 @@ function azureDocs(): SearchDocument[] {
     }
   }
 
+  add({ id: 'azure-diagram', route: '/roadmap/', title: 'Step-by-step roadmap diagram', subtitle: 'Azure · five steps with topics and tools', keywords: 'step roadmap diagram Agent Framework Foundry IQ Agent 365', aliases: ['step roadmap', 'diagram'] });
   add({ id: 'azure-gotchas', route: '/roadmap/', title: 'Azure Enterprise Gotchas', subtitle: 'What Azure still does not do for you', keywords: AZURE_GOTCHAS.map((g) => `${g.title} ${g.impact} ${g.mitigation}`).join(' ') + ' resync private endpoint enable_sensitive_data', aliases: ['Spotlighting', 'resync', 'No trace data found', 'Global Standard', 'enable_sensitive_data', 'private endpoint', 'Data Zone'] });
   add({ id: 'azure-raci', route: '/resources/governance/', title: 'Shared Responsibility (RACI)', subtitle: 'Azure governance mapping', keywords: 'MXC secretless identity', aliases: ['RACI', 'MXC'] });
   add({ id: 'azure-certs', route: '/resources/tools/', title: 'Certifications and labs progression', subtitle: 'AI-901, AB-731, AI-103, AB-100', keywords: 'AI-102 AI-103 Applied Skills AI Skills Navigator', aliases: ['AI-102', 'Applied Skills', 'AI Skills Navigator'] });

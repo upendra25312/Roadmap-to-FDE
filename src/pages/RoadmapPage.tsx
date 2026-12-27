@@ -1,4 +1,5 @@
 import { AzureGotchasCard } from '../components/azure/AzureLens';
+import { AzureStepRoadmapDiagram } from '../components/interactive/AzureStepRoadmapDiagram';
 import { StageList } from '../components/StageList';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { Disclosure, PageHeader } from '../components/ui/Primitives';
@@ -58,7 +59,12 @@ export default function RoadmapPage() {
       </section>
 
       <ExamplesToggle />
-      {state.stackLens === 'azure' && <AzureGotchasCard />}
+      {state.stackLens === 'azure' && (
+        <>
+          <AzureStepRoadmapDiagram />
+          <AzureGotchasCard />
+        </>
+      )}
     </div>
   );
 }
