@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ListChecks, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, ListChecks, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useApp } from '../../context/app';
 import { TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 
+const PORTFOLIO = 'https://portfolio.upendrakumar.com/';
 const NAV_LINKS = [
   { to: '/roadmap/', label: 'Roadmap' },
   { to: '/example/', label: 'Worked example' },
@@ -41,10 +42,15 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
       }}
     >
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
-        <Link to="/" className="flex min-h-11 items-center whitespace-nowrap font-bold tracking-tight">
-          <span className="hidden min-[400px]:inline">Roadmap to FDE</span>
-          <span className="min-[400px]:hidden">FDE</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <a href={PORTFOLIO} className="muted hidden min-h-11 items-center gap-1 whitespace-nowrap text-sm hover:text-[var(--text-primary)] lg:flex">
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Portfolio
+          </a>
+          <Link to="/" className="flex min-h-11 items-center whitespace-nowrap font-bold tracking-tight">
+            <span className="hidden min-[400px]:inline">Roadmap to FDE</span>
+            <span className="min-[400px]:hidden">FDE</span>
+          </Link>
+        </div>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((l) => (
@@ -93,6 +99,9 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
               {l.label}
             </NavLink>
           ))}
+          <a href={PORTFOLIO} className={navClass({ isActive: false })}>
+            <ArrowLeft aria-hidden="true" className="mr-1 h-4 w-4" /> Portfolio
+          </a>
         </nav>
       )}
     </header>

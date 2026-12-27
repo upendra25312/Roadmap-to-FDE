@@ -37,6 +37,8 @@ export interface StageData {
   summary: string;
   /** A few words for the roadmap diagram. */
   tagline: string;
+  /** Companion essays on the portfolio site. */
+  fieldStories?: Array<{ title: string; date: string; url: string; readTime?: string; note?: string }>;
   why: string;
   actions: Array<{ title: string; detail: string }>;
   proofOfWork: ProofOfWorkItem[];
