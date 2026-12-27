@@ -55,7 +55,7 @@ export default function PresalesPage() {
               <p className="prose-width text-sm"><strong>Reviewer:</strong> {artifact.reviewer}</p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid gap-2 sm:max-w-md sm:grid-cols-2">
               <DownloadButton filename={`${basename}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} starter`)} />
               <DownloadButton filename={`${basename}-synthetic-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} example`)} />
               <CopyButton text={artifact.starter} label="Copy starter" onCopied={() => announce(`Copied ${artifact.title} starter`)} />

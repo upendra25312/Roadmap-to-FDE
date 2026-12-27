@@ -33,7 +33,7 @@ export function ArtifactViewer({ id }: { id: StageId }) {
         <h3>Inspect an artifact, then make your own</h3>
         <p className="muted text-sm">The example is synthetic. Use the criteria below to review your own work with the named stage reviewer.</p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:max-w-md sm:grid-cols-2">
         <DownloadButton filename={`${file}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" />
         <DownloadButton filename={`${file}-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" />
         <CopyButton text={model.starter} label="Copy starter" />
