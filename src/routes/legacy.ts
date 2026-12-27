@@ -26,7 +26,7 @@ export function legacyTarget(hash: string): string | null {
   const old = params.get('item');
   if (!old) return target;
   const item = MERGED_ITEMS[old] ?? old;
-  // The gotchas card moved from the home page to the roadmap page.
-  const page = item === 'azure-gotchas' ? '/roadmap/' : target;
+  // The gotchas card moved from the home page to the tools page.
+  const page = item === 'azure-gotchas' ? '/resources/tools/' : target;
   return `${page}?${new URLSearchParams({ item })}`;
 }

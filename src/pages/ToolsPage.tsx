@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CertificationStrip, PlatformDecisionStrip, StatusBadge, StatusPills } from '../components/azure/AzureLens';
+import { AzureGotchasCard, CertificationStrip, PlatformDecisionStrip, StatusBadge, StatusPills } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { ExternalLink, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
@@ -127,6 +127,7 @@ export default function ToolsPage() {
 
       {azure && <PlatformDecisionStrip />}
       {azure && <CertificationStrip />}
+      {azure && <AzureGotchasCard />}
     </div>
   );
 }

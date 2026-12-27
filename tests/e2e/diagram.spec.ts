@@ -11,10 +11,9 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
   await expect(diagramOf(page)).toBeVisible();
 }
 
-test('DG-01: the diagram follows the Examples switch and sits above the gotchas', async ({ page }) => {
+test('DG-01: the diagram follows the Examples switch, and the gotchas are on the Tools page', async ({ page }) => {
   await open(page);
-  const top = async (name: string) => (await page.getByRole('region', { name }).boundingBox())!.y;
-  expect(await top('Roadmap: Enterprise Agentic AI on Azure')).toBeLessThan(await top('Azure field gotchas'));
+  await expect(page.getByRole('region', { name: 'Azure field gotchas' })).toHaveCount(0);
   await expect(diagramOf(page)).not.toContainText(/Azure AI Studio|Semantic Kernel|AutoGen|Azure AI Agent Service/);
   await page.getByRole('button', { name: 'General', exact: true }).click();
   await expect(diagramOf(page)).toHaveCount(0);
@@ -50,6 +49,15 @@ test('DG-03: a gotcha link clicked on the page scrolls its card below the header
   await expect(card).toBeInViewport({ ratio: 1 });
   const header = (await page.locator('header').first().boundingBox())!;
   expect((await card.boundingBox())!.y).toBeGreaterThan(header.y + header.height);
+});
+
+test('DG-07: the fifth gotcha card spans both columns on the Tools page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('./resources/tools/?examples=azure');
+  const cards = page.locator('[data-item-id^="gotcha-"]');
+  await expect(cards).toHaveCount(5);
+  const width = async (i: number) => (await cards.nth(i).boundingBox())!.width;
+  expect(await width(4)).toBeGreaterThan((await width(0)) * 1.9);
 });
 
 test('DG-04: search opens the diagram', async ({ page }) => {
@@ -92,8 +100,7 @@ for (const [width, height] of [[1440, 900], [1280, 720], [375, 812]]) {
           if (box.right > card.right + 1 || box.left < card.left - 1) clipped.push(text);
         }
         const heights = [...root.querySelectorAll('[data-step-card] .card')].map((c) => Math.round(c.getBoundingClientRect().height));
-        const gotchas = [...document.querySelectorAll('[data-item-id^="gotcha-"]')].map((c) => Math.round(c.getBoundingClientRect().width));
-        return { weak, clipped, heights, gotchas, overflow: document.documentElement.scrollWidth > innerWidth };
+        return { weak, clipped, heights, overflow: document.documentElement.scrollWidth > innerWidth };
       });
       expect(report.weak).toEqual([]);
       expect(report.clipped).toEqual([]);
@@ -101,7 +108,6 @@ for (const [width, height] of [[1440, 900], [1280, 720], [375, 812]]) {
       if (width >= 1024) {
         expect(new Set(report.heights).size).toBe(1);
         await expect(diagramOf(page).locator('.chevron-strip').first()).toBeVisible();
-        expect(report.gotchas[4]).toBeGreaterThan(report.gotchas[0] * 1.9);
       }
       expect(problems).toEqual([]);
     });

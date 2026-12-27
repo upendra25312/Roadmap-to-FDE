@@ -30,6 +30,7 @@ test('AZ-01: choosing Azure examples announces it and reveals the Azure detail',
   await expect(page.locator('[aria-live="polite"]').first()).toContainText('Showing Azure examples');
   await expect(page.getByText('Updated for Dec 2026 Microsoft naming').first()).toBeVisible();
 
+  await open(page, './resources/tools/');
   const gotchas = page.getByRole('region', { name: 'Azure field gotchas' });
   for (const title of ['Global Standard', 'permission drift', 'Spotlighting', 'private-endpoint voice', 'No trace data found']) {
     await expect(gotchas).toContainText(title);

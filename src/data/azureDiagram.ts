@@ -24,7 +24,7 @@ const page = (stage: StageId, hash: string): Target => ({ path: stagePath(stage)
 const service = (stage: StageId, name: string): Target => ({ path: stagePath(stage), item: serviceItem(stage, name) });
 const book = (stage: StageId, title: string): Target => ({ path: stagePath(stage), item: bookItem(stage, title) });
 const practice = (stage: StageId): Target => ({ path: stagePath(stage), item: practiceItem(stage) });
-const gotcha = (anchor: string): Target => ({ path: '/roadmap/', item: `gotcha-${anchor}` });
+const gotcha = (anchor: string): Target => ({ path: '/resources/tools/', item: `gotcha-${anchor}` });
 
 export interface DiagramTool {
   label: string;
@@ -157,5 +157,5 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
 export const RECOMMENDATIONS: { label: string; target: Target }[] = [
   { label: 'Hands-on labs & the AI-103 / AB-100 path', target: { path: '/resources/tools/', item: 'azure-certs' } },
   { label: 'One agent first, deterministic workflows', target: { path: '/example/', hash: 'build' } },
-  { label: 'Check 5 Azure gotchas & Jan 2027 billing', target: { path: '/roadmap/', item: 'azure-gotchas' } },
+  { label: 'Check 5 Azure gotchas & Jan 2027 billing', target: { path: '/resources/tools/', item: 'azure-gotchas' } },
 ];
