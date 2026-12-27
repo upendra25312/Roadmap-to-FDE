@@ -23,7 +23,7 @@ export function Flow({ steps, headings = false, label }: { steps: FlowStep[]; he
           style={{ '--delay': `${index * 0.35}s` } as CSSProperties}
           className={`relative flex flex-1 items-center gap-3 rounded-xl border-2 bg-[var(--bg-surface)] p-2 sm:p-3 md:min-w-0 md:flex-col md:text-center ${warn ? 'border-[var(--status-warn)]' : 'border-[var(--border-subtle)]'}`}
         >
-          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] sm:h-12 sm:w-12">
+          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center tile-icon sm:h-12 sm:w-12">
             <Glyph className="h-6 w-6" />
           </span>
           <div className="min-w-0 text-sm [overflow-wrap:anywhere]">

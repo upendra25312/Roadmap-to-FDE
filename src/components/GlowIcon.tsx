@@ -1,21 +1,11 @@
-import { useId, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-/* A raised, glowing icon on a small slab. Drawn twice: a dark copy behind gives it depth. Decoration only. */
+/* A white icon on a gradient tile. Decoration only. */
 export function GlowIcon({ icon: Icon, size = 3 }: { icon: LucideIcon; size?: number }) {
-  const id = useId();
   return (
-    <span aria-hidden="true" className="glow" style={{ '--s': `${size}rem` } as CSSProperties}>
-      <svg width="0" height="0" className="absolute">
-        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24">
-          <stop offset="0" stopColor="#e58bff" />
-          <stop offset="0.55" stopColor="#f4609f" />
-          <stop offset="1" stopColor="#ffca8b" />
-        </linearGradient>
-      </svg>
-      <span className="glow-slab" />
-      <Icon className="glow-depth" strokeWidth={2.6} />
-      <Icon className="glow-face" strokeWidth={2.2} stroke={`url(#${id})`} />
+    <span aria-hidden="true" className="tile-icon grid shrink-0 place-items-center" style={{ width: `${size}rem`, height: `${size}rem` } as CSSProperties}>
+      <Icon className="h-3/5 w-3/5" strokeWidth={1.75} />
     </span>
   );
 }

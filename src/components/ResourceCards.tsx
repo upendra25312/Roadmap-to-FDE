@@ -28,7 +28,7 @@ export function ResourceCards() {
       {CARDS.map((c) => (
         <li key={c.to} className={c.wide ? 'col-span-2 lg:col-span-4' : undefined}>
           <Link to={c.to} className="block h-full">
-            <span data-theme="dark" className={`art-card lift flex h-full flex-col gap-2 rounded-2xl p-4 ${c.wide ? 'lg:flex-row lg:items-center lg:gap-8' : ''}`}>
+            <span className={`art-card lift flex h-full flex-col gap-2 rounded-2xl p-4 ${c.wide ? 'lg:flex-row lg:items-center lg:gap-8' : ''}`}>
               <span className={`block ${c.wide ? 'lg:w-72' : ''}`}><Art icons={c.icons} /></span>
               <span className="block">
                 <span className="flex items-center gap-2 font-semibold">

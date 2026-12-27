@@ -5,14 +5,14 @@ import { GlowIcon } from './GlowIcon';
 
 /* Both lists are picked from the skills the stage pages already name. */
 const SIDES = [
-  { title: 'Technical capability', icon: Boxes, tone: 'text-[#f472b6]', skills: ['Thin-slice delivery', 'Retrieval and authorisation', 'Typed tool interfaces', 'Observability'] },
-  { title: 'Consulting capability', icon: MessagesSquare, tone: 'text-[#fb9a4b]', skills: ['Discovery interviewing', 'Workflow observation', 'Observing users', 'Team enablement'] },
+  { title: 'Technical capability', icon: Boxes, tone: 'text-[var(--accent)]', skills: ['Thin-slice delivery', 'Retrieval and authorisation', 'Typed tool interfaces', 'Observability'] },
+  { title: 'Consulting capability', icon: MessagesSquare, tone: 'text-[var(--accent-2)]', skills: ['Discovery interviewing', 'Workflow observation', 'Observing users', 'Team enablement'] },
 ];
 
 export function Capabilities() {
   const [ref, seen] = useSeenOnce<HTMLElement>();
   return (
-    <section ref={ref} aria-labelledby="cap-h" data-seen={seen || undefined} data-theme="dark" className="caps rounded-2xl p-5 sm:p-8">
+    <section ref={ref} aria-labelledby="cap-h" data-seen={seen || undefined} className="caps rounded-2xl p-5 sm:p-8">
       <h2 id="cap-h" className="text-center">Two capabilities, five connected stages</h2>
       <div className="mt-6 grid gap-8 md:grid-cols-2">
         {SIDES.map((side, i) => (

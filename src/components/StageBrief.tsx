@@ -38,12 +38,12 @@ const PRODUCT_ICONS = [FileText, ListChecks, ClipboardCheck];
 
 export function ProductIcon({ index, className }: { index: number; className: string }) {
   const Glyph = PRODUCT_ICONS[index];
-  return <Glyph aria-hidden="true" className={`shrink-0 text-[var(--accent)] ${className}`} />;
+  return <Glyph aria-hidden="true" className={`tile-icon shrink-0 ${className}`} />;
 }
 
 function Icon({ icon: Glyph }: { icon: LucideIcon }) {
   return (
-    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] sm:h-12 sm:w-12">
+    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center tile-icon sm:h-12 sm:w-12">
       <Glyph className="h-6 w-6" />
     </span>
   );

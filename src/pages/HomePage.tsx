@@ -17,7 +17,7 @@ export default function HomePage() {
     <div className="space-y-12">
       <section className="hero grid items-center gap-6 lg:!-mt-6 lg:grid-cols-[2.2fr_1fr]">
         <div className="space-y-3 lg:space-y-2">
-          <h1 className="max-w-[24ch]">Take enterprise AI from <span className="text-[var(--accent)]">problem to production.</span></h1>
+          <h1 className="max-w-[24ch]">Take enterprise AI from <span className="grad-text">problem to production.</span></h1>
           <p className="muted prose-width text-lg lg:text-base">
             A practical FDE roadmap for architects and engineers. Learn the decisions, build the solution, and evaluate what works.
           </p>

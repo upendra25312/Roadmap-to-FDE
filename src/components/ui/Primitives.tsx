@@ -34,7 +34,7 @@ export function Disclosure({ title, open, children }: { title: string; open?: bo
 
 export function PageHeader({ title, lead, eyebrow }: { title: string; lead: ReactNode; eyebrow?: ReactNode }) {
   return (
-    <header className="space-y-3">
+    <header className="hero page-hero space-y-3">
       {eyebrow && <p className="text-sm font-medium text-[var(--accent)]">{eyebrow}</p>}
       <h1>{title}</h1>
       <p className="muted prose-width text-lg">{lead}</p>

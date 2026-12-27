@@ -76,12 +76,12 @@ export function StageList() {
                 <span aria-hidden="true" className="pop relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
                   {stage.number}
                 </span>
-                <span data-theme="dark" className="lift lit card art-card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[#f2a05c] lg:!pb-2 lg:!pt-1">
+                <span className="lift lit card art-card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[var(--accent)] lg:!pb-2 lg:!pt-1">
                   <span className="self-center"><GlowIcon icon={Icon} size={1.9} /></span>
                   <span className="text-lg font-semibold">{stage.name}</span>
                   <span className="muted text-sm">{stage.tagline}</span>
                   <span className="mt-auto flex gap-1.5 rounded-md bg-[var(--bg-elevated)] p-2 text-sm">
-                    <FileText aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                    <FileText aria-hidden="true" className="tile-icon mt-0.5 h-5 w-5 shrink-0" />
                     <span className="min-w-0">
                       <span className="muted text-xs lg:block">First deliverable<span className="lg:hidden">: </span></span>
                       {stage.proofOfWork[0].title}

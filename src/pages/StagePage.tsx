@@ -48,7 +48,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
 
   return (
     <article className="space-y-12">
-      <header className="space-y-3">
+      <header className="hero page-hero space-y-3">
         <p className="text-sm font-medium text-[var(--accent)]">Stage {stage.number} of {STAGES.length}</p>
         <h1>{stage.name}</h1>
         <p className="prose-width text-lg">{learning.outcome}</p>

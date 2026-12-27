@@ -46,8 +46,8 @@ for (const theme of ['light', 'dark']) {
         const clipped = await page.locator('figure *').evaluateAll((els) => els.filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).length);
         expect(clipped, `${path} ${width} clipped`).toBe(0);
       }
-      // Arrows and icons need 3:1 against the page. Icons on the dark stage cards are not on the page background, so they are left out.
-      const ratios = await page.locator('figure svg:not(.art-card svg)').evaluateAll((svgs) => svgs.map((svg) => {
+      // Arrows and icons need 3:1 against the page. Icons on cards and gradient tiles are not on the page background; VIS-12 covers the gradients.
+      const ratios = await page.locator('figure svg:not(.art-card svg):not(.tile-icon):not(.tile-icon svg)').evaluateAll((svgs) => svgs.map((svg) => {
         const lum = (css: string) => (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
         const [a, b] = [lum(getComputedStyle(svg).color), lum(getComputedStyle(document.documentElement).backgroundColor)].sort((x, y) => y - x);
         return (a + 0.05) / (b + 0.05);
@@ -173,3 +173,26 @@ test('VIS-11: the home page follows one project through all five stages, without
   }
   for (const [i, word] of [[2, 'Planned:'], [3, 'Rule:'], [4, 'Plan:']] as const) await expect(story.nth(i)).toContainText(word);
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`VIS-12: ${theme} gradient text and gradient fills stay readable`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('fde_map_state_v1', JSON.stringify({ version: 1, theme: t, stackLens: 'vendor-neutral', completedProofIds: [], completedLabIds: [], diagnosticScores: null })), theme);
+    await page.goto('./');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const worst = await page.evaluate(() => {
+      const lum = (rgb: number[]) => rgb.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+      const stops = (selector: string) => [...getComputedStyle(document.querySelector(selector)!).backgroundImage.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map((m) => m.slice(1).map(Number));
+      const hex = getComputedStyle(document.documentElement).getPropertyValue('--hero-base').trim();
+      const hero = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return {
+        headline: Math.min(...stops('.grad-text').map((c) => ratio(c, hero))),
+        button: Math.min(...stops('.btn-primary').map((c) => ratio(c, [255, 255, 255]))),
+        stops: stops('.grad-text').length + stops('.btn-primary').length,
+      };
+    });
+    expect(worst.stops).toBe(6);
+    expect(worst.headline).toBeGreaterThanOrEqual(4.5);
+    expect(worst.button).toBeGreaterThanOrEqual(4.5);
+  });
+}
