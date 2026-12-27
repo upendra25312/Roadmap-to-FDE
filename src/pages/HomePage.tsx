@@ -12,7 +12,7 @@ import { EXAMPLE_STORY } from '../data/stageExample';
 import { STAGES, stagePath } from '../data/stages';
 
 export default function HomePage() {
-  const { openSelfCheck } = useApp();
+  const { openSelfCheck, openChecklist } = useApp();
   return (
     <div className="space-y-12">
       <section className="hero grid items-center gap-6 lg:!-mt-6 lg:grid-cols-[2.2fr_1fr]">
@@ -77,14 +77,15 @@ export default function HomePage() {
       <section aria-labelledby="evidence-h" className="space-y-3">
         <h2 id="evidence-h">Build evidence of what you can do.</h2>
         <p className="muted prose-width">
-          My progress records what you tick. It does not certify production readiness.
+          <button type="button" onClick={openChecklist} className="link">My progress</button> records what you tick. It does not certify production readiness.
         </p>
         <ol aria-label="What you will have produced" className="grid gap-3 lg:grid-cols-5">
           {STAGES.map((stage, n) => (
             <li key={stage.id} className="grid grid-cols-[6.5rem_1fr] items-start gap-2 lg:block lg:space-y-2">
-              <Link to={stagePath(stage.id)} className="link-quiet flex items-center gap-2 border-b-2 border-[var(--accent)] pb-1 text-sm font-semibold">
-                <span aria-hidden="true" className="text-[var(--accent)]">{n + 1}</span>
+              <Link to={stagePath(stage.id)} className="link flex min-h-6 items-center gap-1.5 text-sm font-semibold">
+                <span aria-hidden="true">{n + 1}.</span>
                 {stage.name}
+                <ArrowRight aria-hidden="true" className="hidden h-4 w-4 lg:block" />
               </Link>
               <ul className="space-y-1 lg:grid lg:gap-2 lg:space-y-0">
                 {stage.proofOfWork.map((item, k) => (

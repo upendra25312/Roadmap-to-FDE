@@ -127,6 +127,7 @@ export function AppShell() {
   });
 
   const openSelfCheck = useCallback(() => setOverlay('selfCheck'), []);
+  const openChecklist = useCallback(() => setOverlay('checklist'), []);
   const close = () => setOverlay(null);
 
   const handleSearchSelect = (doc: SearchDocument) => {
@@ -141,7 +142,7 @@ export function AppShell() {
   };
 
   return (
-    <AppContext.Provider value={{ ...app, openSelfCheck }}>
+    <AppContext.Provider value={{ ...app, openSelfCheck, openChecklist }}>
       <div className="flex min-h-screen flex-col">
         <a href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-[var(--text-on-accent)]">
           Skip to main content

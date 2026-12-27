@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { useAppState } from '../hooks/useAppState';
 
-export type AppContextValue = ReturnType<typeof useAppState> & { openSelfCheck: () => void };
+export type AppContextValue = ReturnType<typeof useAppState> & { openSelfCheck: () => void; openChecklist: () => void };
 
 export const AppContext = createContext<AppContextValue | null>(null);
 
