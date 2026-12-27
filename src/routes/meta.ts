@@ -1,6 +1,6 @@
 import { STAGES } from '../data/stages';
 
-export const SITE_URL = 'https://upendra25312.github.io/Roadmap-to-FDE';
+export const SITE_URL = 'https://fde.upendrakumar.com';
 export const SITE_NAME = 'Roadmap to FDE';
 
 export interface PageMeta {

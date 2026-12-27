@@ -61,7 +61,7 @@ test.describe('Roadmap to FDE', () => {
   test('TC-03: old bookmarks land on the new page with progress kept', async ({ page }) => {
     await seed(page, state({ theme: 'dark', completedProofIds: ['hear-pow-1'], completedLabIds: ['run-lab-3'] }));
     const cases: [string, RegExp][] = [
-      ['./#/', /Roadmap-to-FDE\/$/],
+      ['./#/', /:4173\/$/],
       ['./#/?stage=hear', /roadmap\/discover\/$/],
       ['./#/?stage=build&tab=proof', /roadmap\/build\/#deliverables$/],
       ['./#/?stage=ship&tab=traps', /roadmap\/launch\/#mistakes$/],
@@ -296,9 +296,9 @@ test.describe('Roadmap to FDE', () => {
     for (const meta of PAGES) {
       const html = await (await request.get(`.${meta.path}`)).text();
       expect(html, meta.path).toContain(`<title>${documentTitle(meta).replaceAll('&', '&amp;')}</title>`);
-      expect(html, meta.path).toContain(`<link rel="canonical" href="https://upendra25312.github.io/Roadmap-to-FDE${meta.path}" />`);
+      expect(html, meta.path).toContain(`<link rel="canonical" href="https://fde.upendrakumar.com${meta.path}" />`);
       expect(html.match(/<h1[ >]/g), meta.path).toHaveLength(1);
-      expect(sitemap, meta.path).toContain(`Roadmap-to-FDE${meta.path}</loc>`);
+      expect(sitemap, meta.path).toContain(`fde.upendrakumar.com${meta.path}</loc>`);
       titles.add(documentTitle(meta));
     }
     expect(titles.size).toBe(PAGES.length);

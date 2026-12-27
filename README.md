@@ -2,7 +2,7 @@
 
 An open-source, practical guide to delivering enterprise AI systems as a Forward Deployed Engineer.
 
-- **Live Site:** `https://upendra25312.github.io/Roadmap-to-FDE/`
+- **Live Site:** `https://fde.upendrakumar.com/`
 - **Curated by:** Upendra Kumar (Azure Cloud & AI Transformation Architect, Microsoft Certified Trainer)
   - Portfolio: [portfolio.upendrakumar.com](https://portfolio.upendrakumar.com/)
   - Mentorship: [mypivot.work/industry-mentors/Upendra-Kumar](https://mypivot.work/industry-mentors/Upendra-Kumar)
@@ -30,7 +30,7 @@ To preview the built site, including the static pages:
 
 ```bash
 npm run build
-npm run preview   # http://localhost:4173/Roadmap-to-FDE/
+npm run preview   # http://localhost:4173/
 ```
 
 ## Verification & E2E Tests
@@ -46,7 +46,7 @@ npm run test:e2e
 ## GitHub Pages Deployment
 1. Push to `main` branch.
 2. In repository **Settings -> Pages**, set **Source** to **GitHub Actions**.
-3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build` and the browser tests, then deploys `./dist` to `/Roadmap-to-FDE/`.
+3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build` and the browser tests, then deploys `./dist` to the root of `fde.upendrakumar.com` (custom domain set in the repository Pages settings).
 
 ## Attribution
 See the **About** page for full case study, technical standard, market data caveat, and conceptual inspiration credits.

@@ -9,12 +9,12 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173/Roadmap-to-FDE/',
+    baseURL: 'http://127.0.0.1:4173/',
     trace: 'on-first-retry',
   },
   webServer: {
     command: 'npx vite preview --host 127.0.0.1 --port 4173',
-    url: 'http://127.0.0.1:4173/Roadmap-to-FDE/',
+    url: 'http://127.0.0.1:4173/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
