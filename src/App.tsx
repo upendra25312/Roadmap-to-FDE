@@ -24,6 +24,7 @@ import CalculatorPage from './pages/CalculatorPage';
 import CareerPage from './pages/CareerPage';
 import AboutPage from './pages/AboutPage';
 import PresalesPage from './pages/PresalesPage';
+import ExercisePage from './pages/ExercisePage';
 import type { SearchDocument } from './types/roadmap';
 
 /** Titles, scrolling and focus after a route change. */
@@ -166,6 +167,7 @@ export function AppShell() {
             ))}
             <Route path="/example" element={<ExamplePage />} />
             <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/resources/exercise" element={<ExercisePage />} />
             <Route path="/resources/templates" element={<TemplatesPage />} />
             <Route path="/resources/presales" element={<PresalesPage />} />
             <Route path="/resources/tools" element={<ToolsPage />} />

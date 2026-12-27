@@ -16,6 +16,7 @@ export const PAGES: PageMeta[] = [
   ...STAGES.map((s) => ({ path: `/roadmap/${s.slug}/`, title: `Stage ${s.number}: ${s.name}`, description: `${s.summary} Actions, deliverables, completion criteria and common mistakes.` })),
   { path: '/example/', title: 'Worked example: a support assistant', description: 'An illustrative enterprise support assistant followed from discovery to operation, with synthetic data and a tested thin slice.' },
   { path: '/resources/', title: 'Resources', description: 'Templates, tools, governance, deployment lessons, a cost calculator and career context.' },
+  { path: '/resources/exercise/', title: 'You are the FDE', description: 'A decision exercise on an invented support engagement: seven choices, each with a hidden fact you can pay to investigate.' },
   { path: '/resources/templates/', title: 'Templates', description: 'Eight starter templates for enterprise AI delivery. Preview, copy or download as PDF.' },
   { path: '/resources/presales/', title: 'Pre-sales Toolkit', description: 'Optional starters for discovery, qualification, proof of value, scope, estimation and handover, with synthetic examples.' },
   { path: '/resources/tools/', title: 'Tools by capability', description: 'General and Azure options for each capability, what layer each one is, and when to use it.' },
