@@ -145,7 +145,7 @@ export function AzureStepRoadmapDiagram() {
             const on = i === active;
             return (
               <button key={step.stage} type="button" role="tab" id={`az-tab-${step.stage}`} aria-selected={on} aria-controls={`az-panel-${step.stage}`} tabIndex={on ? 0 : -1} onClick={() => select(i)} className="group flex min-w-0 flex-col items-center gap-1 rounded-lg pb-1">
-                <span data-track-dot style={{ '--delay': `${i * 0.4}s`, background: step.color } as CSSProperties} className={`flex h-10 w-10 items-center justify-center rounded-full text-white motion-safe:transition-transform group-hover:scale-110 ${on ? 'scale-110 ring-4 ring-[var(--accent-soft)]' : ''}`}>
+                <span data-track-dot style={{ '--delay': `${i * 0.4}s`, background: step.color } as CSSProperties} className={`flex h-10 w-10 items-center justify-center rounded-[28%] text-white motion-safe:transition-transform group-hover:scale-110 ${on ? 'scale-110 ring-4 ring-[var(--accent-soft)]' : ''}`}>
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <span className={`text-xs sm:text-sm ${on ? 'font-bold text-[var(--accent)]' : 'muted'}`}>{step.name}</span>

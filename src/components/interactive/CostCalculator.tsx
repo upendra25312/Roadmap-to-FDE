@@ -167,7 +167,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <Calculator className="h-4 w-4 text-[var(--accent)]" />
+            <Calculator aria-hidden="true" className="tile-icon h-7 w-7" />
             <h3 className="text-base font-semibold text-[var(--text-primary)]">
               Unit Economics &amp; Cost-per-Task Calculator
             </h3>

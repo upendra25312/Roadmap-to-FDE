@@ -57,7 +57,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     name: 'Discover',
     title: 'Discovery, Policy & Landing Zone',
     level: 'Foundation',
-    color: '#0E9F8E',
+    color: '#8E1FB8',
     topics: [
       { label: 'Sponsor and limits', target: page('hear', 'deliverables') },
       { label: 'Data residency choice', target: book('hear', 'Week-1 long-lead blockers') },
@@ -77,7 +77,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     name: 'Prototype',
     title: 'Fast Slice, Cost & Model Selection',
     level: 'Beginner → Int.',
-    color: '#0284C7',
+    color: '#A8218F',
     topics: [
       { label: 'Low-code or code spike', target: page('prototype', 'visual') },
       { label: 'Locked-down VDI fallback', target: book('prototype', 'Field tip: locked-down VDI fallback') },
@@ -97,7 +97,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     name: 'Build',
     title: 'Workflows, Retrieval & MCP Tools',
     level: 'Intermediate',
-    color: '#2563EB',
+    color: '#B0246A',
     topics: [
       { label: 'One agent first', target: { path: '/example/', hash: 'build' } },
       { label: 'ACL and SharePoint drift', target: gotcha('sharepoint-drift') },
@@ -117,7 +117,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     name: 'Launch',
     title: 'Evals, Red-Teaming & Release Gates',
     level: 'Int. → Adv.',
-    color: '#4F46E5',
+    color: '#B42F3B',
     topics: [
       { label: 'Golden datasets', target: page('ship', 'deliverables') },
       { label: 'Red-teaming caveats', target: service('ship', 'AI Red Teaming Agent') },
@@ -137,7 +137,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
     name: 'Operate',
     title: 'Observability, FinOps & Fleet Control',
     level: 'Advanced',
-    color: '#334155',
+    color: '#A63D0C',
     topics: [
       { label: 'Continuous evals', target: page('run', 'visual') },
       { label: '“No trace data” checks', target: gotcha('trace-data') },

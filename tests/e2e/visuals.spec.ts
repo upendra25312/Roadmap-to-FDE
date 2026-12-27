@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { STAGES } from '../../src/data/stages';
+import { PAGES } from '../../src/routes/meta';
 import { CASES, DECISION_STEPS, EVAL_DATE, handle } from '../../src/example/thinSlice';
 
 const reasons = DECISION_STEPS.flatMap((s) => (s.exit ? [s.exit.reason] : []));
@@ -196,3 +197,27 @@ for (const theme of ['light', 'dark']) {
     expect(worst.button).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+for (const theme of ['light', 'dark']) {
+  test(`VIS-13: ${theme} no page draws anything in the old blue`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('fde_map_state_v1', JSON.stringify({ version: 1, theme: t, stackLens: 'azure', completedProofIds: [], completedLabIds: [], diagnosticScores: null })), theme);
+    for (const { path } of PAGES) {
+      await page.goto(`.${path}`);
+      const blue = await page.evaluate(() => {
+        const isBlue = (css: string) => [...css.matchAll(/rgba?\(([^)]+)\)/g)].some((m) => {
+          const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).map(Number);
+          const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+          if (!a || max < 90 || d / max < 0.4) return false;
+          const hue = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+          return hue >= 190 && hue <= 255;
+        });
+        return [...document.querySelectorAll('body *')].filter((el) => {
+          const s = getComputedStyle(el);
+          return el.getClientRects().length > 0 && [s.color, s.backgroundColor, s.backgroundImage, s.borderTopWidth === '0px' ? '' : s.borderTopColor, s.fill, s.stroke].some(isBlue);
+        }).map((el) => `${el.tagName} ${el.getAttribute('class') ?? ''}`);
+      });
+      expect(blue, path).toEqual([]);
+    }
+  });
+}
+

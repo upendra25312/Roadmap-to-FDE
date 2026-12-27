@@ -272,7 +272,7 @@ svg.tile-icon { padding: 0.2rem; }
     --text-primary: #141416; --text-secondary: #505359;
     --bg-canvas: #fff; --bg-surface: #fff; --bg-elevated: #f0f0ee;
     --border-subtle: #d5d5d5; --border-strong: #777;
-    --accent: #1f4fcc; --accent-soft: #edf2ff;
+    --accent: #b0246a; --accent-soft: #fbeaf2;
   }
   body, .hero { background: none; }
   header.sticky { position: static; }

@@ -24,7 +24,7 @@ export default function ResourcesPage() {
           return (
             <li key={p.path}>
               <Link to={p.path} className="card lift flex h-full gap-3 hover:border-[var(--accent)]">
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <span aria-hidden="true" className="tile-icon flex h-12 w-12 shrink-0 items-center justify-center">
                   <Glyph className="h-6 w-6" />
                 </span>
                 <span>

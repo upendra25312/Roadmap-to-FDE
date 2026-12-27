@@ -23,7 +23,7 @@ export function SkillPath() {
       <h2 id="path-h">Your path into the role</h2>
       <div className="grid items-center gap-4 lg:grid-cols-[9rem_1fr_10rem] lg:gap-8">
         <div className="path-end space-y-1">
-          <UserRound aria-hidden="true" className="h-7 w-7 text-[var(--accent)]" />
+          <UserRound aria-hidden="true" className="tile-icon h-9 w-9" />
           <p className="muted text-sm">Today</p>
           <p className="font-semibold leading-snug">Architect or engineer</p>
         </div>
@@ -37,7 +37,7 @@ export function SkillPath() {
               <li key={stage.id} className={i % 2 ? 'path-below' : ''}>
                 <span aria-hidden="true" className="path-dot pop" style={{ '--delay': `${0.2 + i * 0.25}s` } as CSSProperties} />
                 <Link to={stagePath(stage.id)} className="path-skill">
-                  <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--accent)]" />
+                  <Icon aria-hidden="true" className="tile-icon h-8 w-8 shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold leading-snug">{skill}</span>
                     <span className="block text-xs text-[var(--accent)]">Stage {i + 1} · {stage.name}</span>
@@ -54,7 +54,7 @@ export function SkillPath() {
           })}
         </ol>
         <div className="path-end path-goal space-y-1">
-          <Target aria-hidden="true" className="h-7 w-7 text-[var(--accent)]" />
+          <Target aria-hidden="true" className="tile-icon h-9 w-9" />
           <p className="muted text-sm">Goal</p>
           <p className="font-semibold leading-snug">Forward Deployed Engineer</p>
         </div>
