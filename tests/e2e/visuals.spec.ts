@@ -73,7 +73,8 @@ test('VIS-04: each card shows its short line and first deliverable', async ({ pa
     for (const s of STAGES) {
       const card = bridgeOf(page).locator(`[data-stage-id="${s.id}"]`);
       await expect(card).toContainText(s.tagline);
-      await expect(card).toContainText(`First deliverable${s.proofOfWork[0].title}`);
+      await expect(card).toContainText(`${s.proofOfWork[0].title}`);
+      await expect(card).toContainText('First deliverable');
     }
   }
 });
@@ -126,4 +127,14 @@ test.describe('diagram without JavaScript', () => {
       await expect(bridge.getByText(text)).toBeVisible();
     }
   });
+});
+
+test('VIS-08: the home page shows the roadmap early, the example result and the five outputs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await expect(page.locator('[data-stage-id="hear"]')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Take the 60-second self-check' })).toBeInViewport();
+  await expect(page.getByText(/synthetic cases behave as expected/)).toBeVisible();
+  await expect(page.getByText(/not a real deployment/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'What you will have produced' }).getByRole('listitem')).toHaveCount(5);
 });

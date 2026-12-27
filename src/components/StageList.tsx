@@ -62,7 +62,7 @@ export function StageList() {
           const last = i === STAGES.length - 1;
           return (
             <li key={stage.id} data-step style={step(i)} className="relative flex min-w-0 flex-col lg:flex-1">
-              {!first && <Down className="py-1 lg:hidden" />}
+              {!first && <Down className="lg:hidden" />}
               {/* The line runs from the first marker to the last, behind the markers and above the cards. */}
               <span aria-hidden="true" className={`rail rail-x absolute top-[0.9375rem] hidden h-0.5 lg:block ${first ? 'left-1/2' : 'left-0'} ${last ? 'right-1/2' : 'right-0'}`} />
               {!last && <ChevronRight aria-hidden="true" className="absolute right-0 top-2 z-10 hidden h-4 w-4 text-[var(--accent)] lg:block" />}
@@ -70,12 +70,12 @@ export function StageList() {
                 to={stagePath(stage.id)}
                 data-stage-id={stage.id}
                 data-stage-status={done === 0 ? 'planned' : done === total ? 'done' : 'in-progress'}
-                className="group relative flex flex-1 flex-col items-center gap-2 rounded-xl lg:px-1.5"
+                className="group relative flex flex-1 flex-col items-center rounded-xl lg:gap-2 lg:px-1.5"
               >
-                <span aria-hidden="true" className="lit flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
+                <span aria-hidden="true" className="lit relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
                   {stage.number}
                 </span>
-                <span className="lift lit card flex w-full flex-1 flex-col gap-2 !p-3 group-hover:border-[var(--accent)]">
+                <span className="lift lit card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[var(--accent)] lg:gap-2 lg:!pt-3">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-lg font-semibold">{stage.name}</span>
                     <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--accent)]" />
@@ -84,7 +84,7 @@ export function StageList() {
                   <span className="mt-auto flex gap-1.5 rounded-md bg-[var(--bg-elevated)] p-2 text-sm">
                     <FileText aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                     <span className="min-w-0">
-                      <span className="muted block text-xs">First deliverable</span>
+                      <span className="muted text-xs lg:block">First deliverable<span className="lg:hidden">: </span></span>
                       {stage.proofOfWork[0].title}
                     </span>
                   </span>
