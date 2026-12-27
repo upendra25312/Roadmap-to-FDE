@@ -138,3 +138,17 @@ test('VIS-08: the home page shows the roadmap early, the example result and the 
   await expect(page.getByText(/not a real deployment/)).toBeVisible();
   await expect(page.getByRole('list', { name: 'What you will have produced' }).getByRole('listitem')).toHaveCount(5);
 });
+
+test('VIS-09: a stage can be highlighted on the topic tracks, and the sweep leaves everything drawn', async ({ page }) => {
+  await page.goto('./roadmap/');
+  const tracks = page.getByRole('region', { name: 'What to watch at each stage' });
+  const build = tracks.getByRole('button', { name: '3. Build' });
+  await build.click();
+  await expect(build).toHaveAttribute('aria-pressed', 'true');
+  await expect(tracks.getByText('Enforced permissions')).toHaveClass(/font-bold/);
+  await expect(tracks.getByText('Release gate')).toHaveClass(/muted/);
+  await build.click();
+  await expect(build).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => tracks.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length)).toBe(0);
+  for (const dot of await tracks.locator('[data-track-dot]').all()) await expect(dot).toBeVisible();
+});

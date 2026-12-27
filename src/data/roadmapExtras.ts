@@ -20,8 +20,10 @@ export const STAKEHOLDERS = [
 ];
 
 /** What to watch, keyed by stage id. A stage without an entry has nothing special for that topic. */
-export const THREADS: { name: string; at: Partial<Record<StageId, string>> }[] = [
+export const THREADS: { name: string; at: Partial<Record<StageId, string>>; note?: string }[] = [
   { name: 'Evaluation', at: { hear: 'Starter cases', ship: 'Release gate', run: 'Regression cases' } },
   { name: 'Access and security', at: { hear: 'Intake', build: 'Enforced permissions', ship: 'Misuse testing' } },
   { name: 'Cost', at: { prototype: 'First estimate', build: 'Limits', run: 'Trend review' } },
+  // An empty string marks the stage without repeating the words under every dot.
+  { name: 'Visibility', at: { hear: '', prototype: '', build: '', ship: '', run: '' }, note: 'Every stage ends with something the client can inspect.' },
 ];

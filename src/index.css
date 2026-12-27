@@ -142,6 +142,13 @@ main:focus { outline: none; }
   [data-step] { --delay: calc(var(--step) * 0.3s); }
 }
 
+/* Topic tracks: one sweep from Discover to Operate. The text never moves or hides. */
+@media (prefers-reduced-motion: no-preference) {
+  .tracks-play [data-track-line] { transform-origin: left; animation: rail-x var(--dur) linear var(--delay) backwards; }
+  .tracks-play [data-track-dot] { animation: pop 0.3s ease var(--delay) backwards; }
+}
+@keyframes pop { from { transform: scale(0); } }
+
 @keyframes rail-x { from { transform: scale(0, 1); } to { transform: none; } }
 @keyframes rail-y { from { transform: scale(1, 0); } to { transform: none; } }
 @keyframes lit { 40% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); } }
