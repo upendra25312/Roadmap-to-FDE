@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="mt-12 border-t border-[var(--border-subtle)]">
       <div aria-hidden="true" className="h-1 bg-[image:var(--grad)]" />
-      <div className="muted mx-auto flex max-w-5xl flex-col gap-3 px-4 py-6 text-sm sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="muted mx-auto max-w-5xl space-y-3 px-4 py-6 text-sm sm:px-6">
         <p>
           <span className="block font-medium text-[var(--text-primary)]">Written by Upendra Kumar</span>
           Azure Cloud &amp; AI Transformation Architect · Microsoft Certified Trainer
