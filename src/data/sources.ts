@@ -65,12 +65,4 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
       { label: 'MCP blog: 2026-07-28 specification', url: 'https://blog.modelcontextprotocol.io/posts/2026-07-28/' },
     ],
   },
-  {
-    id: 'src-inspiration',
-    category: 'Conceptual Inspiration',
-    title: 'Outskill FDE Roadmap Live Session (Conceptual Inspiration)',
-    details:
-      'Acknowledges the public Outskill FDE Roadmap live session as conceptual inspiration. All copy, diagrams, Azure mappings and templates in this guide are independently authored open-source material curated by Upendra Kumar.',
-    links: [],
-  },
 ];

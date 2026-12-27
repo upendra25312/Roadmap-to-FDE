@@ -68,10 +68,10 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
             type="button"
             onClick={onOpenChecklist}
             aria-label={`Your checklist: ${done} of ${TOTAL_CHECKPOINTS} done`}
-            className="btn btn-secondary btn-sm tabular-nums"
+            className={`btn btn-secondary btn-sm tabular-nums ${done ? '' : 'icon-btn'}`}
           >
             <ListChecks aria-hidden="true" className="h-4 w-4" />
-            {done}/{TOTAL_CHECKPOINTS}
+            {done > 0 && `${done}/${TOTAL_CHECKPOINTS}`}
           </button>
           <button type="button" onClick={toggleTheme} aria-label={themeLabel} className="btn btn-secondary btn-sm icon-btn">
             <ThemeIcon aria-hidden="true" className="h-4 w-4" />

@@ -132,12 +132,12 @@ test.describe('Roadmap to FDE', () => {
     const backup = readFileSync(await download.path(), 'utf8');
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Confirm Reset' }).click();
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 0 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 0 of 30 done'); await expect(checklist(page)).toHaveText('');
     const file = page.locator('input[type="file"]');
     await file.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
     await expect(page.getByRole('alert')).toContainText('not a checklist backup');
     await file.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 1 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 1 of 30 done'); await expect(checklist(page)).toHaveText('1/30');
   });
 
   for (const width of [320, 375, 768, 1024, 1440]) {
@@ -280,8 +280,8 @@ test.describe('Roadmap to FDE', () => {
   test('TC-15: every factual source and case study has an https link', async ({ page }) => {
     await open(page, './about/');
     const cards = page.locator('[data-source-id]');
-    await expect(cards).toHaveCount(7);
-    for (const card of (await cards.all()).slice(0, 6)) {
+    await expect(cards).toHaveCount(6);
+    for (const card of await cards.all()) {
       await expect(card.locator('a[href^="https://"]').first()).toHaveAttribute('rel', 'noopener noreferrer');
     }
     for (const route of ['./resources/lessons/', './resources/career/']) {

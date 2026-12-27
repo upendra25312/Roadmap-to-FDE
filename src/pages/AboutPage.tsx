@@ -13,7 +13,6 @@ export default function AboutPage() {
         <p className="flex flex-wrap gap-x-4 text-sm">
           <ExternalLink href="https://portfolio.upendrakumar.com/">Portfolio</ExternalLink>
           <ExternalLink href="https://mypivot.work/industry-mentors/Upendra-Kumar">Mentorship on MyPivot</ExternalLink>
-          <ExternalLink href="https://github.com/upendra25312/Roadmap-to-FDE">Source code</ExternalLink>
         </p>
       </section>
 
@@ -21,10 +20,9 @@ export default function AboutPage() {
         <h2 id="policy-h">Update policy</h2>
         <ul className="prose-width list-disc space-y-1 pl-5">
           <li>Product claims carry a source link where one exists.</li>
-          <li>Anything not confirmed is marked “Verify Docs” or listed as unverified in the repository’s checklist.</li>
+          <li>Anything not confirmed is marked “Verify Docs”.</li>
           <li>Case studies separate reported facts from interpretation.</li>
           <li>Example data and numbers are labelled synthetic or illustrative.</li>
-          <li>Found an error? Open an issue on GitHub.</li>
         </ul>
       </section>
 

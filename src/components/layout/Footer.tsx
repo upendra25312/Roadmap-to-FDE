@@ -9,7 +9,6 @@ export function Footer() {
         <p>An independent, open-source guide to enterprise AI delivery.</p>
         <p className="flex flex-wrap gap-x-5 gap-y-2">
           <Link to="/about/" className="link">About and sources</Link>
-          <ExternalLink href="https://github.com/upendra25312/Roadmap-to-FDE">GitHub repository</ExternalLink>
           <ExternalLink href="https://portfolio.upendrakumar.com/">Portfolio</ExternalLink>
           <ExternalLink href="https://portfolio.upendrakumar.com/blog.html">Insights: Upendra Portfolio Pulse</ExternalLink>
           <ExternalLink href="https://mypivot.work/industry-mentors/Upendra-Kumar">Mentorship on MyPivot</ExternalLink>

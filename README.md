@@ -49,4 +49,4 @@ npm run test:e2e
 3. `.github/workflows/deploy.yml` runs `typecheck`, `lint`, `build` and the browser tests, then deploys `./dist` to the root of `fde.upendrakumar.com` (custom domain set in the repository Pages settings).
 
 ## Attribution
-See the **About** page for full case study, technical standard, market data caveat, and conceptual inspiration credits.
+See the **About** page for full case study, technical standard, and market data caveat.

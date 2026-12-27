@@ -176,7 +176,7 @@ export interface OwaspItem {
 
 export interface SourceCitation {
   id: string;
-  category: 'Case Study' | 'Market Context' | 'Technical Standard' | 'Conceptual Inspiration';
+  category: 'Case Study' | 'Market Context' | 'Technical Standard';
   title: string;
   details: string;
   links: SourceLink[];
