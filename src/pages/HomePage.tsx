@@ -41,7 +41,7 @@ export default function HomePage() {
         <HeroOrbit />
       </section>
 
-      <section aria-labelledby="roadmap-h" className="space-y-4">
+      <section aria-labelledby="roadmap-h" className="space-y-4 lg:!mt-6">
         <h2 id="roadmap-h">From customer problem to production</h2>
         <StageList />
         <RoadmapExplorer />

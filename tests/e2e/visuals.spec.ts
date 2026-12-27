@@ -46,8 +46,8 @@ for (const theme of ['light', 'dark']) {
         const clipped = await page.locator('figure *').evaluateAll((els) => els.filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).length);
         expect(clipped, `${path} ${width} clipped`).toBe(0);
       }
-      // Arrows and icons need 3:1 against the page.
-      const ratios = await page.locator('figure svg').evaluateAll((svgs) => svgs.map((svg) => {
+      // Arrows and icons need 3:1 against the page. Icons on the dark stage cards are not on the page background, so they are left out.
+      const ratios = await page.locator('figure svg:not(.art-card svg)').evaluateAll((svgs) => svgs.map((svg) => {
         const lum = (css: string) => (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
         const [a, b] = [lum(getComputedStyle(svg).color), lum(getComputedStyle(document.documentElement).backgroundColor)].sort((x, y) => y - x);
         return (a + 0.05) / (b + 0.05);

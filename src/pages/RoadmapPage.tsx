@@ -1,3 +1,4 @@
+import { Capabilities } from '../components/Capabilities';
 import { AzureStepRoadmapDiagram } from '../components/interactive/AzureStepRoadmapDiagram';
 import { StageList } from '../components/StageList';
 import { StageTracks } from '../components/StageTracks';
@@ -20,6 +21,8 @@ export default function RoadmapPage() {
         <StageList />
         <button type="button" onClick={openSelfCheck} className="btn btn-secondary">Take the 60-second self-check</button>
       </div>
+
+      <Capabilities />
 
       <section aria-labelledby="demo-h" className="space-y-3">
         <h2 id="demo-h">A demo is not a deployment</h2>

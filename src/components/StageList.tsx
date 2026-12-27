@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Activity, ArrowLeft, ChevronDown, ChevronRight, CircleAlert, CircleCheck, FileText, FlaskConical, Hammer, Rocket, RotateCcw, Search } from 'lucide-react';
 import { useApp } from '../context/app';
 import { STAGES, stagePath } from '../data/stages';
+import { GlowIcon } from './GlowIcon';
 import { useRoadmapAnimation } from '../hooks/useRoadmapAnimation';
 import type { StageId } from '../types/roadmap';
 
@@ -75,11 +76,9 @@ export function StageList() {
                 <span aria-hidden="true" className="pop relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
                   {stage.number}
                 </span>
-                <span className="lift lit card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[var(--accent)] lg:gap-2 lg:!pt-3">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="text-lg font-semibold">{stage.name}</span>
-                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--accent)]" />
-                  </span>
+                <span data-theme="dark" className="lift lit card art-card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[#f2a05c] lg:gap-2 lg:!pb-2 lg:!pt-2">
+                  <span className="self-center"><GlowIcon icon={Icon} size={2.25} /></span>
+                  <span className="text-lg font-semibold">{stage.name}</span>
                   <span className="muted text-sm">{stage.tagline}</span>
                   <span className="mt-auto flex gap-1.5 rounded-md bg-[var(--bg-elevated)] p-2 text-sm">
                     <FileText aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
