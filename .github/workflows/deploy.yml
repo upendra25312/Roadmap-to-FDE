@@ -3,6 +3,8 @@ name: Deploy Roadmap to FDE to GitHub Pages
 on:
   push:
     branches: ['main']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
@@ -11,7 +13,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: 'pages'
+  # Pull requests get their own group, so they never queue behind or replace a release.
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -46,14 +49,17 @@ jobs:
         run: npm run test:e2e
 
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: './dist'
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -63,3 +69,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      # The tests run on a local copy; this catches a blank site on the real address.
+      - name: Check the live site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          fetch() { curl -fsSL --retry 5 --retry-delay 20 --retry-all-errors "$@"; }
+          url=$(fetch -o page.html -w '%{url_effective}' "$PAGE_URL")
+          script=$(grep -o 'src="/[^"]*\.js"' page.html | head -n 1 | cut -d'"' -f2)
+          test -n "$script" || { echo "No script tag found on $url"; exit 1; }
+          fetch -o /dev/null "$(echo "$url" | cut -d/ -f1-3)$script"
+          echo "OK: $url and $script load"
