@@ -5,7 +5,7 @@ import { SOURCES_REGISTRY } from '../data/sources';
 export default function AboutPage() {
   return (
     <div className="space-y-12">
-      <PageHeader title="About this guide" lead="An independent, open-source guide to enterprise AI delivery, for engineers and architects learning the work and leaders who want to see how decisions are reasoned." />
+      <PageHeader title="About this guide" lead="An independent guide to enterprise AI delivery, for engineers and architects learning the work and leaders who want to see how decisions are reasoned." />
 
       <section aria-labelledby="author-h" className="space-y-2">
         <h2 id="author-h">Author</h2>

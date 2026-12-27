@@ -62,7 +62,7 @@ export const STAGE_LEARNING: Record<StageId, LearningModel> = {
     example: 'Illustrative design: a backend validates an agent identity, checks account permission before retrieval, sends only permitted text to a model, and requires a second check before a tool action. The repository sample implements only a simulated account filter and keyword search.',
     rubric: ['Names the identity used at each boundary', 'Checks permissions before data reaches the model and again before actions', 'Explains timeout and unavailable-source behavior', 'Labels implemented controls separately from proposed services'],
     visualTitle: 'Request and trust boundaries',
-    visualNote: 'The browser does not supply trusted identity. The repository demo simulates the filter only.',
+    visualNote: 'The browser does not supply trusted identity. The example demo simulates the filter only.',
     steps: [
       { label: 'Agent', detail: 'Signs in to the application' },
       { label: 'Backend', detail: 'Validates identity and account access' },

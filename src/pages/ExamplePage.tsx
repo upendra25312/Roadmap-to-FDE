@@ -10,7 +10,6 @@ import { EXAMPLE_BEATS, EXAMPLE_WEEK } from '../data/stageExample';
 import { BLOCKING, CASES, EVAL_DATE, evaluate } from '../example/thinSlice';
 import type { StageId } from '../types/roadmap';
 
-const CODE_URL = 'https://github.com/upendra25312/Roadmap-to-FDE/blob/main/src/example/thinSlice.ts';
 
 function List({ title, items }: { title: string; items: ReactNode[] }) {
   return (
@@ -73,8 +72,7 @@ function Prototype() {
   return (
     <>
       <p className="prose-width">
-        A small TypeScript sample in this repository, run against synthetic documents.{' '}
-        <a href={CODE_URL} target="_blank" rel="noopener noreferrer" className="link">Read the code</a>
+        A small TypeScript sample, run against synthetic documents.
       </p>
       <p className="muted prose-width text-sm">
         Limits: no model, no generated text and no real data. Keyword matching stands in for retrieval. A passing result says
@@ -195,7 +193,7 @@ export default function ExamplePage() {
         and recorded.
       </p>
       <div className="card space-y-2 text-sm">
-        <h2>What the repository demonstrates</h2>
+        <h2>What this example demonstrates</h2>
         <ul className="list-disc pl-5">
           <li><strong>Implemented and tested:</strong> simulated account filtering, document age checks, keyword routing and deterministic case evaluation.</li>
           <li><strong>Implemented but not fully evaluated:</strong> sensitive-topic regex; a paraphrase fails a blocking case.</li>

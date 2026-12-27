@@ -105,9 +105,9 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="author-h" className="space-y-3">
-        <h2 id="author-h">Who writes this, and how it stays honest</h2>
+        <h2 id="author-h">How this guide stays honest</h2>
         <p className="muted prose-width">
-          Upendra Kumar writes and maintains this guide. Claims about products and incidents link to sources. Anything not confirmed is
+          Claims about products and incidents link to sources. Anything not confirmed is
           labelled, and example data is marked as synthetic.
         </p>
         <Link to="/about/" className="link">Author, sources and update policy</Link>
