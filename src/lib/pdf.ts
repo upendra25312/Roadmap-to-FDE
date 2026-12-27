@@ -72,12 +72,14 @@ export interface PdfOptions {
    * short blanks and "^ Label: x, y" a row of tick boxes. Off by default, so templates keep "___" as text.
    */
   fill?: boolean;
+  /** Ruled lines under each field. */
+  fieldLines?: number;
   /** Second footer line on every page. */
   footerNote?: string;
 }
 
 /** Renders the markdown subset used by the templates. */
-export function buildPdf(title: string, content: string, { fill = false, footerNote }: PdfOptions = {}): jsPDF {
+export function buildPdf(title: string, content: string, { fill = false, fieldLines = 2, footerNote }: PdfOptions = {}): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   doc.setProperties({ title });
   // The built-in PDF fonts have no arrow glyph.
@@ -160,14 +162,14 @@ export function buildPdf(title: string, content: string, { fill = false, footerN
   const field = (name: string) => {
     const statusLeft = MARGIN + WIDTH - 62;
     const label = layout(doc, name, WIDTH - 66, 10.5, true);
-    room(label.length * lineHeight(10.5) + 17);
+    room(label.length * lineHeight(10.5) + fieldLines * 7 + 2);
     tickBoxes(['Verified', 'Assumed', 'Unknown'], statusLeft);
     for (const line of label) {
       draw(line, MARGIN, y, 10.5);
       y += lineHeight(10.5);
     }
-    for (let n = 0; n < 2; n++) rule(MARGIN, MARGIN + WIDTH, (y += 7));
-    y += 3;
+    for (let n = 0; n < fieldLines; n++) rule(MARGIN, MARGIN + WIDTH, (y += 7));
+    y += fieldLines > 1 ? 3 : 1;
   };
   const blanks = (labels: string[]) => {
     room(8);

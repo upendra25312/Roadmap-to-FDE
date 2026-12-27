@@ -123,8 +123,9 @@ const fieldName = (line: string) => line.replace(/:?\s*(\[ \]|___)$/, '');
 const lastLine = (value: string) => value.split('\n').at(-1) ?? '';
 
 test('every pre-sales artifact downloads as a formatted PDF', async ({ page }) => {
-  await page.goto('./resources/presales/');
   for (const artifact of PRESALES_ARTIFACTS) {
+    // Reloaded for each artifact: Chromium drops downloads past about ten a second from one page.
+    await page.goto('./resources/presales/');
     const section = page.locator(`#${artifact.id}`);
     for (const kind of ['starter', 'example'] as const) {
       const filename = `presales-${artifact.id}-${kind === 'starter' ? 'starter' : 'synthetic-example'}.pdf`;

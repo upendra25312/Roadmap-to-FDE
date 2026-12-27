@@ -21,6 +21,8 @@ const bullets = (items: string[]) => items.map((item) => `- ${item}`);
 
 function assemble(kind: ArtifactKind, intro: string[], fields: string[], checks: string[]) {
   const starter = kind === 'starter';
+  // Long forms get one writing line per field and a shorter follow-up, so each starter prints on one page.
+  const long = fields.length > 6;
   const content = [
     ...intro,
     ...(starter ? ['~ Customer | Prepared by', '~ Version | Date', ''] : [SYNTHETIC]),
@@ -28,10 +30,10 @@ function assemble(kind: ArtifactKind, intro: string[], fields: string[], checks:
     ...fields,
     ...checks,
     ...(starter
-      ? ['', '## Decision and follow-up', '^ Outcome: Proceed, Reframe, Defer, Stop', '~ Next action', '~ Owner | Due', '~ Reviewed by | Date']
+      ? ['', '## Decision and follow-up', '^ Outcome: Proceed, Reframe, Defer, Stop', ...(long ? ['~ Next action | Owner | Due'] : ['~ Next action', '~ Owner | Due']), '~ Reviewed by | Date']
       : []),
   ].join('\n');
-  const options: PdfOptions = { fill: starter, footerNote: starter ? BYLINE : `Synthetic example | ${BYLINE}` };
+  const options: PdfOptions = { fill: starter, fieldLines: long ? 1 : 2, footerNote: starter ? BYLINE : `Synthetic example | ${BYLINE}` };
   return { content, options };
 }
 
@@ -47,7 +49,8 @@ export function presalesDoc(artifact: PresalesArtifact, kind: ArtifactKind) {
       kind,
       [
         `# ${artifact.title}`,
-        `${KIND[kind]} | Stage: ${stageById(artifact.stageId).name} | Reviewer: ${artifact.reviewer}`,
+        `${KIND[kind]} | Stage: ${stageById(artifact.stageId).name}`,
+        `Reviewer: ${artifact.reviewer}`,
         `**Decision to make:** ${artifact.decision}`,
       ],
       fields,
