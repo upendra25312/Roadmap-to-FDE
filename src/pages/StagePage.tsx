@@ -170,6 +170,20 @@ export default function StagePage({ stage }: { stage: StageData }) {
         </ul>
       </Section>
 
+      {stage.fieldStories && (
+        <Section id="stories" title="Read the Field Story">
+          <ul className="space-y-2 text-sm">
+            {stage.fieldStories.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} className="link" aria-label={`${s.title} (opens on portfolio.upendrakumar.com)`}>{s.title}</a>
+                <span className="muted"> · {s.date}{s.readTime && ` · ${s.readTime}`}</span>
+                {s.note && <span className="muted block text-xs">{s.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <nav aria-label="Previous and next stage" className="flex flex-wrap justify-between gap-3 border-t border-[var(--border-subtle)] pt-6">
         {prev ? (
           <Link to={stagePath(prev.id)} className="btn btn-secondary">

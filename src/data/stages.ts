@@ -10,6 +10,10 @@ export const STAGES: StageData[] = [
     name: 'Discover',
     summary: 'Agree on the problem and how success will be measured.',
     tagline: 'Agree the goal',
+    fieldStories: [
+      { title: '“We Need AI” Is a Clue, Not a Requirement', date: 'Oct 27, 2026', readTime: '13 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-10-27-ai-presales-playbook-from-interest-to-next-step.html' },
+      { title: 'How to Prepare for Microsoft AB-730 and AB-731', date: 'May 24, 2026', readTime: '10 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-05-24-how-to-prepare-for-microsoft-ab-730-and-ab-731.html' },
+    ],
     why: 'A request for a feature rarely names the real bottleneck. If the problem, the baseline and the owner are unclear now, no later test can show whether the system helped.',
     actions: [
       { title: 'Talk to the sponsor and the operators separately', detail: 'Ask the sponsor which business result matters. Ask daily operators where the work actually slows down and what they do to get around it.' },
@@ -67,6 +71,9 @@ export const STAGES: StageData[] = [
     name: 'Prototype',
     summary: 'Test the riskiest assumption with realistic data.',
     tagline: 'Test the biggest risk',
+    fieldStories: [
+      { title: 'The Enterprise AI Model Layer: When to Use Azure AI Foundry Model Router and When Not To', date: 'May 20, 2026', readTime: '11 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-05-20-the-enterprise-ai-model-layer-azure-model-router.html', note: 'Uses the Azure names current when it was written.' },
+    ],
     why: 'A prototype is an experiment, not an early product. Its job is to show what is hard, such as poor documents or missing access, while changing course is still cheap.',
     actions: [
       { title: 'Name the riskiest assumption', detail: 'For example: the answer exists in documents the user is allowed to read.' },
@@ -124,6 +131,10 @@ export const STAGES: StageData[] = [
     name: 'Build',
     summary: 'Connect the solution to the customer’s systems.',
     tagline: 'Connect real systems',
+    fieldStories: [
+      { title: 'Who Is Your AI Agent, Really? The Zero Standing Privilege Fix for Agentic AI', date: 'Jul 14, 2026', readTime: '9 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-07-14-ai-agent-zero-standing-privilege.html' },
+      { title: 'The Universal Translator: Rewiring AI with MCP', date: 'Dec 27, 2025', readTime: '12 min read', url: 'https://portfolio.upendrakumar.com/blog/2025-12-27-model-context-protocol.html' },
+    ],
     why: 'Most of the engineering is around the model: identity, permissions, data freshness, failures and deployment. Some of these controls can be deterministic. The model’s behaviour remains probabilistic, so the whole system still needs testing and monitoring.',
     actions: [
       { title: 'Draw the boundaries', detail: 'Show the interface, backend, retrieval and tools, and which identity each call uses.' },
@@ -181,6 +192,10 @@ export const STAGES: StageData[] = [
     name: 'Launch',
     summary: 'Release with evidence and a recovery plan.',
     tagline: 'Release safely',
+    fieldStories: [
+      { title: 'The Compliance Gap in AI Platforms Is Not Security. It Is Proof.', date: 'Mar 21, 2026', readTime: '15 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-03-21-ai-compliance-gap.html' },
+      { title: '95% of AI Pilots Fail. Microsoft\'s Citadel Governance Hub Is Built for the 5% That Won\'t.', date: 'Aug 8, 2026', readTime: '12 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-08-08-citadel-governance-hub-ai-at-scale.html' },
+    ],
     why: 'Launch is a decision someone must be able to defend. That takes results on cases the team did not tune against, a list of failures that block release, and a way back.',
     actions: [
       { title: 'Evaluate on representative and held-out cases', detail: 'Keep some cases out of day-to-day tuning. Use human review where automated scoring is unreliable.' },
@@ -238,6 +253,10 @@ export const STAGES: StageData[] = [
     name: 'Operate',
     summary: 'Measure adoption, improve quality, and transfer ownership.',
     tagline: 'Keep it healthy',
+    fieldStories: [
+      { title: 'Designing DR for Azure APIM and AI Foundry: UAE North to Sweden Central', date: 'Apr 18, 2026', readTime: '12 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-04-18-azure-apim-ai-foundry-dr-uae-sweden.html', note: 'Uses the Azure names current when it was written.' },
+      { title: 'Well-Architected AI: The "Go-Live" Playbook', date: 'Jan 19, 2026', readTime: '14 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-01-19-well-architected-ai-go-live-playbook.html' },
+    ],
     why: 'A system can be available and still be wrong or unused. The goal is reliable operation by the customer, with appropriate human oversight and clear ownership.',
     actions: [
       { title: 'Review a small dashboard with the business', detail: 'Task success, adoption, latency, cost and escalation, in plain language.' },
