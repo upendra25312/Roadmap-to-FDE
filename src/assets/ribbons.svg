@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#e9b8d8" stop-opacity="0"/><stop offset=".45" stop-color="#c33aa4"/><stop offset="1" stop-color="#8a1c9c"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f6c9a0" stop-opacity="0"/><stop offset=".45" stop-color="#ee6a2c"/><stop offset=".8" stop-color="#d92d12"/><stop offset="1" stop-color="#c4203a"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f3d77a" stop-opacity="0"/><stop offset=".4" stop-color="#f2b355"/><stop offset=".75" stop-color="#e8622f"/><stop offset="1" stop-color="#f08a7e"/></linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5d97c" stop-opacity="0"/><stop offset=".5" stop-color="#f2a08c"/><stop offset="1" stop-color="#b91d4c"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M120 150C280-10 430-40 620-20H830V90C640 40 480 90 330 200Z"/>
+  <path fill="url(#b)" d="M90 130C230 280 330 250 450 150S660-20 830 10V190C660 170 580 250 450 330S200 330 90 130Z"/>
+  <path fill="url(#c)" opacity=".92" d="M60 380C200 470 340 400 480 280S700 120 830 110V300C690 320 600 400 480 460S160 500 60 380Z"/>
+  <path fill="url(#d)" opacity=".9" d="M140 510C330 430 450 470 590 370S760 240 830 230V520H140Z"/>
+  <g fill="none" stroke="#fff6e6" stroke-width="2" opacity=".85">
+    <path d="M90 130C230 280 330 250 450 150S660-20 830 10"/>
+    <path d="M60 380C200 470 340 400 480 280S700 120 830 110"/>
+    <path d="M140 510C330 430 450 470 590 370S760 240 830 230"/>
+  </g>
+  <g fill="none" stroke="#fff" opacity=".22">
+    <path d="M110 165C245 300 345 272 468 172S672 20 830 46"/>
+    <path d="M135 198C265 318 362 296 486 198S690 62 830 82"/>
+    <path d="M175 236C295 332 384 318 504 228S705 108 830 118"/>
+    <path d="M100 402C225 468 362 420 500 305S712 152 830 146"/>
+    <path d="M155 426C268 462 394 438 524 334S728 192 830 184"/>
+  </g>
+</svg>

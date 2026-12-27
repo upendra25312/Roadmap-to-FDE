@@ -136,7 +136,7 @@ test('VIS-08: the home page shows the roadmap early, the example result and the 
   await expect(page.getByRole('button', { name: 'Take the 60-second self-check' })).toBeInViewport();
   await expect(page.getByText(/synthetic control cases behave as expected/)).toBeVisible();
   await expect(page.getByText(/not a real deployment/)).toBeVisible();
-  await expect(page.getByRole('list', { name: 'What you will have produced' }).getByRole('listitem')).toHaveCount(5);
+  await expect(page.getByRole('list', { name: 'What you will have produced' }).locator('> li')).toHaveCount(5);
 });
 
 test('VIS-09: a stage can be highlighted on the topic tracks, and the sweep leaves everything drawn', async ({ page }) => {

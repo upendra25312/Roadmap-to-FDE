@@ -1,17 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import supportDesk from '../assets/support-desk.webp';
+import { HeroOrbit } from '../components/HeroOrbit';
+import { ResourceCards } from '../components/ResourceCards';
+import { ProductIcon } from '../components/StageBrief';
 import { StageList } from '../components/StageList';
+import { WhatIsFde } from '../components/WhatIsFde';
 import { RoadmapExplorer } from '../components/RoadmapExplorer';
 import { useApp } from '../context/app';
 import { EXAMPLE_BEATS } from '../data/stageExample';
 import { STAGES, stagePath } from '../data/stages';
-
-const RESOURCES = [
-  { to: '/resources/templates/', label: 'Templates', note: 'Specs, evaluation cases, runbooks' },
-  { to: '/resources/tools/', label: 'Tools by capability', note: 'General and Azure options' },
-  { to: '/resources/governance/', label: 'Governance and safety', note: 'Controls and their limits' },
-  { to: '/resources/lessons/', label: 'Lessons from deployments', note: 'Facts kept apart from interpretation' },
-];
 
 const PREVIEW = [
   ['Problem', EXAMPLE_BEATS.hear.problem],
@@ -23,21 +21,24 @@ export default function HomePage() {
   const { openSelfCheck } = useApp();
   return (
     <div className="space-y-12">
-      <section className="space-y-5">
-        <h1 className="max-w-[24ch]">Take enterprise AI from problem to production.</h1>
-        <p className="muted prose-width text-lg">
-          A practical FDE roadmap for architects and engineers. Learn the decisions, build the solution, and evaluate what works.
-        </p>
-        <p className="text-sm">
-          Written by <Link to="/about/" className="link">Upendra Kumar</Link>, Azure Cloud &amp; AI Transformation Architect.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link to={stagePath('hear')} className="btn btn-primary">
-            Start the roadmap <ArrowRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-          <Link to="/example/" className="btn btn-secondary">Follow the worked engagement</Link>
+      <section className="hero grid items-center gap-6 lg:grid-cols-[1.7fr_1fr]">
+        <div className="space-y-3">
+          <h1 className="max-w-[24ch]">Take enterprise AI from <span className="text-[var(--accent)]">problem to production.</span></h1>
+          <p className="muted prose-width text-lg">
+            A practical FDE roadmap for architects and engineers. Learn the decisions, build the solution, and evaluate what works.
+          </p>
+          <p className="text-sm">
+            Written by <Link to="/about/" className="link">Upendra Kumar</Link>, Azure Cloud &amp; AI Transformation Architect.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to={stagePath('hear')} className="btn btn-primary">
+              Start the roadmap <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+            <Link to="/example/" className="btn btn-secondary">Follow the worked engagement</Link>
+          </div>
+          <p className="text-sm">Find your starting point: <button type="button" onClick={openSelfCheck} className="link">Take the 60-second self-check</button></p>
         </div>
-        <p className="text-sm">Find your starting point: <button type="button" onClick={openSelfCheck} className="link">Take the 60-second self-check</button></p>
+        <HeroOrbit />
       </section>
 
       <section aria-labelledby="roadmap-h" className="space-y-4">
@@ -49,14 +50,24 @@ export default function HomePage() {
         </p>
       </section>
 
+      <WhatIsFde />
+
       <section aria-labelledby="example-h" className="space-y-3">
         <h2 id="example-h">Follow one project all the way through</h2>
         <p className="muted prose-width">
-          An illustrative support assistant. The company and data are invented, not a real deployment.
+          An illustrative support assistant. The company and data are invented, not a real deployment. The picture is AI-generated.
         </p>
-        <ol className="grid gap-3 lg:grid-cols-3">
+        <img
+          src={supportDesk}
+          alt="Illustration: a support agent with a headset searches two screens while an engineer watches how the work is done."
+          width={1536}
+          height={864}
+          loading="lazy"
+          className="h-auto w-full rounded-2xl"
+        />
+        <ol className="relative grid gap-3 lg:-mt-20 lg:grid-cols-3 lg:px-5">
           {PREVIEW.map(([label, text]) => (
-            <li key={label} className="card !p-4 text-sm">
+            <li key={label} className="card !p-4 text-sm shadow-lg">
               <span className="block font-semibold text-[var(--accent)]">{label}</span>
               {text}
             </li>
@@ -70,11 +81,21 @@ export default function HomePage() {
         <p className="muted prose-width">
           My progress records what you tick. It does not certify production readiness.
         </p>
-        <ol aria-label="What you will have produced" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {STAGES.map((stage) => (
-            <li key={stage.id} className="border-l-2 border-[var(--accent)] pl-3 text-sm">
-              <span className="block font-semibold">{stage.name}</span>
-              <span className="muted">{stage.proofOfWork.map((item) => item.title).join(', ')}</span>
+        <ol aria-label="What you will have produced" className="grid gap-4 lg:grid-cols-5 lg:gap-3">
+          {STAGES.map((stage, n) => (
+            <li key={stage.id} className="space-y-2">
+              <Link to={stagePath(stage.id)} className="link-quiet flex items-center gap-2 border-b-2 border-[var(--accent)] pb-1 text-sm font-semibold">
+                <span aria-hidden="true" className="text-[var(--accent)]">{n + 1}</span>
+                {stage.name}
+              </Link>
+              <ul className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+                {stage.proofOfWork.map((item, k) => (
+                  <li key={item.title} className="card flex flex-col items-center gap-2 !p-3 text-center text-xs leading-snug">
+                    <ProductIcon index={k} className="h-6 w-6" />
+                    {item.title}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ol>
@@ -82,16 +103,7 @@ export default function HomePage() {
 
       <section aria-labelledby="resources-h" className="space-y-4">
         <h2 id="resources-h">Supporting resources</h2>
-        <ul className="grid grid-cols-2 gap-3">
-          {RESOURCES.map((r) => (
-            <li key={r.to}>
-              <Link to={r.to} className="card block h-full hover:border-[var(--accent)]">
-                <span className="block font-semibold">{r.label}</span>
-                <span className="muted text-sm">{r.note}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ResourceCards />
       </section>
 
       <section aria-labelledby="author-h" className="space-y-3">

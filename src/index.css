@@ -116,6 +116,76 @@ main:focus { outline: none; }
 }
 @keyframes pulse-outline { 50% { outline-offset: 6px; } }
 
+/* Home hero: warm ribbons beside the text, with a ring of glass tiles turning over them. */
+.hero {
+  --hero-base: #f7f1ea;
+  overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 1rem; padding: 1.25rem;
+  background:
+    linear-gradient(180deg, var(--hero-base) 62%, transparent 82%),
+    url('./assets/ribbons.svg') right bottom / auto 24rem no-repeat,
+    var(--hero-base);
+}
+[data-theme="dark"] .hero { --hero-base: #17121a; }
+@media (min-width: 1024px) {
+  .hero {
+    background:
+      linear-gradient(90deg, var(--hero-base) 48%, transparent 76%),
+      url('./assets/ribbons.svg') right center / 62% 100% no-repeat,
+      var(--hero-base);
+  }
+}
+/* The same warm colors, very faint, at the top of every page. */
+body {
+  background:
+    linear-gradient(180deg, transparent, var(--bg-canvas)) top / 100% 28rem no-repeat,
+    linear-gradient(115deg, rgba(242, 179, 85, 0.16), rgba(232, 98, 47, 0.11) 45%, rgba(195, 58, 164, 0.1)) top / 100% 28rem no-repeat;
+}
+@media (min-width: 640px) { .hero { padding: 1.5rem 2rem; } }
+.hero h1 { max-width: 24ch; }
+.orbit-stage { --r: 105px; --tile: 50px; position: relative; display: grid; place-items: center; height: 17rem; perspective: 900px; }
+@media (min-width: 640px) { .orbit-stage { --r: 165px; --tile: 70px; height: 17rem; } }
+.orbit-tilt, .orbit-ring { position: absolute; top: 50%; left: 50%; transform-style: preserve-3d; }
+.orbit-tilt { transform: rotateX(-18deg); }
+.orbit-ring { top: 0; left: 0; }
+.orbit-tile, .orbit-core { position: absolute; display: grid; place-items: center; }
+.orbit-tile {
+  width: var(--tile); height: var(--tile); margin: calc(var(--tile) / -2);
+  transform: rotateY(var(--a)) translateZ(var(--r));
+  border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 22%; color: #fff;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.45), rgba(150, 30, 90, 0.42) 55%, rgba(232, 98, 47, 0.45));
+  box-shadow: 0 8px 24px rgba(110, 20, 60, 0.35), inset 0 0 14px rgba(255, 255, 255, 0.3);
+}
+.orbit-core {
+  width: calc(var(--tile) * 1.5); height: calc(var(--tile) * 1.5); margin: calc(var(--tile) * -0.75);
+  border-radius: 50%; font-weight: 700; letter-spacing: 0.08em; color: #4a0f2e;
+  background: radial-gradient(circle at 35% 30%, #fff, #ffe3c2 55%, #f2a05c) #ffe3c2;
+  box-shadow: 0 0 40px 8px rgba(255, 240, 220, 0.75);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-ring { animation: orbit 24s linear infinite; }
+  [data-paused="true"] .orbit-ring { animation-play-state: paused; }
+}
+@keyframes orbit { to { transform: rotateY(360deg); } }
+
+/* "What is an FDE" diagram. Only the shapes move; the labels are there from the start. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-seen] .venn-circle { animation: venn-in 0.9s ease backwards; }
+  [data-seen] .venn-core { animation: venn-in 0.5s ease 0.8s backwards; }
+}
+@keyframes venn-in { from { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)); } }
+
+/* Resource cards: dark in both themes, with glowing tiles joined by a warm line. */
+.art-card { background-color: #15101a; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.12); }
+a:hover > .art-card { border-color: #f2a05c; }
+.art { position: relative; display: flex; height: 6rem; align-items: center; justify-content: space-between; max-width: 15rem; margin: 0 auto; }
+.art::before { content: ''; position: absolute; left: 1rem; right: 1rem; top: 50%; height: 2px; background: linear-gradient(90deg, #c33aa4, #e8622f, #f2b355); box-shadow: 0 0 10px #e8622f; }
+.art-tile {
+  position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 28%; color: #fff;
+  border: 1px solid rgba(242, 160, 92, 0.8); background: linear-gradient(145deg, #4a1f52, #2a1220);
+  box-shadow: 0 0 14px rgba(232, 98, 47, 0.45), inset 0 0 10px rgba(195, 58, 164, 0.5);
+}
+.art-main { width: 4.25rem; height: 4.25rem; }
+
 /* Azure step diagram. */
 .link-quiet:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Each part of a picture lights up once, in order, when its panel opens. */
@@ -162,6 +232,7 @@ main:focus { outline: none; }
     --border-subtle: #d5d5d5; --border-strong: #777;
     --accent: #1f4fcc; --accent-soft: #edf2ff;
   }
+  body, .hero { background: none; }
   header.sticky { position: static; }
   header.sticky nav, header.sticky button, header.sticky a[href^="https"], main nav { display: none !important; }
   .card, figure { break-inside: avoid; }
