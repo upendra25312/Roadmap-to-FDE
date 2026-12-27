@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { STAGES } from '../../src/data/stages';
 import { CASES, DECISION_STEPS, EVAL_DATE, handle } from '../../src/example/thinSlice';
 
@@ -63,3 +63,67 @@ for (const theme of ['light', 'dark']) {
     await expect(page).toHaveURL(/\/roadmap\/prototype\/$/);
   });
 }
+
+const bridgeOf = (page: Page) => page.getByRole('figure', { name: /five stages/ });
+const animations = (page: Page) => bridgeOf(page).evaluate((f) => f.getAnimations({ subtree: true }).map((a) => a.effect!.getComputedTiming().iterations));
+
+test('VIS-04: each card shows its short line and first deliverable', async ({ page }) => {
+  for (const path of ['./', './roadmap/']) {
+    await page.goto(path);
+    for (const s of STAGES) {
+      const card = bridgeOf(page).locator(`[data-stage-id="${s.id}"]`);
+      await expect(card).toContainText(s.tagline);
+      await expect(card).toContainText(`First deliverable${s.proofOfWork[0].title}`);
+    }
+  }
+});
+
+test('VIS-05: reduced motion gets the diagram with no animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./roadmap/');
+  await bridgeOf(page).locator('ol').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  expect(await animations(page)).toEqual([]);
+  await expect(bridgeOf(page)).toHaveAttribute('data-anim', 'idle');
+});
+
+for (const width of [1440, 375]) {
+  test(`VIS-06: at ${width}px the animation runs once, finishes and never hides text`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./roadmap/');
+    const bridge = bridgeOf(page);
+    // The sideways line belongs to the side-by-side layout only.
+    await expect(bridge.locator('.rail-x').first()).toBeVisible({ visible: width >= 1024 });
+    await bridge.locator('ol').scrollIntoViewIfNeeded();
+    await expect(bridge).toHaveAttribute('data-anim', 'running');
+    const iterations = await animations(page);
+    expect(iterations.length).toBeGreaterThan(0);
+    expect(iterations.filter((n) => n !== 1)).toEqual([]);
+    // While it runs: every piece of text is visible and fully opaque.
+    const faded = await bridge.evaluate((figure) =>
+      [...figure.querySelectorAll('*')].filter((el) => {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) return false;
+        if (getComputedStyle(el).visibility !== 'visible') return true;
+        for (let node: Element | null = el; node; node = node.parentElement) if (getComputedStyle(node).opacity !== '1') return true;
+        return false;
+      }).map((el) => el.textContent)
+    );
+    expect(faded).toEqual([]);
+    // Stacked cards play as they are reached, so walk down the diagram.
+    for (const part of await bridge.locator('[data-step]').all()) await part.scrollIntoViewIfNeeded();
+    await expect(bridge).toHaveAttribute('data-anim', 'done');
+  });
+}
+
+test.describe('diagram without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('VIS-07: every box and the caption are visible', async ({ page }) => {
+    await page.goto('./roadmap/');
+    const bridge = bridgeOf(page);
+    for (const s of STAGES) await expect(bridge.locator(`[data-stage-id="${s.id}"]`)).toBeVisible();
+    for (const text of ['Customer problem', 'System in daily use', 'go back to the product team']) {
+      await expect(bridge.getByText(text)).toBeVisible();
+    }
+  });
+});

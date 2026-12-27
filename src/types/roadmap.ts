@@ -35,6 +35,8 @@ export interface StageData {
   number: string;
   name: string;
   summary: string;
+  /** A few words for the roadmap diagram. */
+  tagline: string;
   why: string;
   actions: Array<{ title: string; detail: string }>;
   proofOfWork: ProofOfWorkItem[];

@@ -9,6 +9,7 @@ export const STAGES: StageData[] = [
     number: '1',
     name: 'Discover',
     summary: 'Agree on the problem and how success will be measured.',
+    tagline: 'Agree the goal',
     why: 'A request for a feature rarely names the real bottleneck. If the problem, the baseline and the owner are unclear now, no later test can show whether the system helped.',
     actions: [
       { title: 'Talk to the sponsor and the operators separately', detail: 'Ask the sponsor which business result matters. Ask daily operators where the work actually slows down and what they do to get around it.' },
@@ -65,6 +66,7 @@ export const STAGES: StageData[] = [
     number: '2',
     name: 'Prototype',
     summary: 'Test the riskiest assumption with realistic data.',
+    tagline: 'Test the biggest risk',
     why: 'A prototype is an experiment, not an early product. Its job is to show what is hard, such as poor documents or missing access, while changing course is still cheap.',
     actions: [
       { title: 'Name the riskiest assumption', detail: 'For example: the answer exists in documents the user is allowed to read.' },
@@ -121,6 +123,7 @@ export const STAGES: StageData[] = [
     number: '3',
     name: 'Build',
     summary: 'Connect the solution to the customer’s systems.',
+    tagline: 'Connect real systems',
     why: 'Most of the engineering is around the model: identity, permissions, data freshness, failures and deployment. Some of these controls can be deterministic. The model’s behaviour remains probabilistic, so the whole system still needs testing and monitoring.',
     actions: [
       { title: 'Draw the boundaries', detail: 'Show the interface, backend, retrieval and tools, and which identity each call uses.' },
@@ -177,6 +180,7 @@ export const STAGES: StageData[] = [
     number: '4',
     name: 'Launch',
     summary: 'Release with evidence and a recovery plan.',
+    tagline: 'Release safely',
     why: 'Launch is a decision someone must be able to defend. That takes results on cases the team did not tune against, a list of failures that block release, and a way back.',
     actions: [
       { title: 'Evaluate on representative and held-out cases', detail: 'Keep some cases out of day-to-day tuning. Use human review where automated scoring is unreliable.' },
@@ -233,6 +237,7 @@ export const STAGES: StageData[] = [
     number: '5',
     name: 'Operate',
     summary: 'Measure adoption, improve quality, and transfer ownership.',
+    tagline: 'Keep it healthy',
     why: 'A system can be available and still be wrong or unused. The goal is reliable operation by the customer, with appropriate human oversight and clear ownership.',
     actions: [
       { title: 'Review a small dashboard with the business', detail: 'Task success, adoption, latency, cost and escalation, in plain language.' },
