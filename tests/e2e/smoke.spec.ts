@@ -179,7 +179,7 @@ test.describe('Roadmap to FDE', () => {
     await expect(page.locator('[data-item-id="owasp-LLM09"]')).toBeFocused();
     await search('handover runbook', /08-day2/);
     await expect(page.locator('[data-item-id="tpl-tpl-08"]')).toBeFocused();
-    await expect(page.locator('pre')).toContainText('Day-2 Operations');
+    await expect(page.locator('#template-preview')).toContainText('Weekly Business');
     await search('Klarna', /Klarna Automation/);
     await expect(page.locator('[data-item-id="cs-klarna"]')).toBeFocused();
     await search('cherry-picked', /cherry-picked/);
@@ -240,11 +240,12 @@ test.describe('Roadmap to FDE', () => {
 
   test('TC-12: eval matrix holds 20 unique cases in a 10/6/4 mix', async ({ page }) => {
     await page.goto('./resources/templates/');
-    await page.getByRole('button', { name: /02-twenty-case-eval-matrix\.json/i }).click();
-    await expect(page.locator('pre')).toContainText('CASE-20');
-    const { cases } = JSON.parse(await page.locator('pre').innerText()) as {
+    await page.getByRole('button', { name: /20-Case/ }).click();
+    const { cases } = JSON.parse(TEMPLATES.find((t) => t.format === 'json')!.content) as {
       cases: { id: string; group: string }[];
     };
+    // Every case is shown on the page, not only held in the data.
+    for (const c of cases) await expect(page.locator('#template-preview')).toContainText(c.id);
     expect(new Set(cases.map((c) => c.id)).size).toBe(20);
     const count = (group: string) => cases.filter((c) => c.group === group).length;
     expect([count('normal'), count('edge'), count('escalation')]).toEqual([10, 6, 4]);

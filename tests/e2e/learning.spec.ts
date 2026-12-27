@@ -20,7 +20,7 @@ test('each stage exposes a task, example, rubric, and readable visual', async ({
     await expect(page.locator('article header')).toContainText('Start here:');
     await expect(page.locator('#visual figure')).toBeVisible();
     await expect(page.locator('#visual li')).toHaveCount(stage.id === 'build' || stage.id === 'ship' ? 5 : 4);
-    await expect(page.locator('#artifact')).toContainText('Blank starter');
+    await expect(page.locator('#artifact')).toContainText('Download starter');
     await expect(page.locator('#artifact')).toContainText('Quality criteria');
     await expect(page.locator('#artifact')).toContainText('Download starter');
   }
@@ -31,7 +31,7 @@ test.describe('core learning without JavaScript', () => {
   test('the task, diagram, example, starter, and rubric are in prerendered HTML', async ({ page }) => {
     await page.goto('./roadmap/build/');
     await expect(page.locator('#visual')).toContainText('Request and trust boundaries');
-    for (const text of ['Start here:', 'Completed synthetic example', 'Blank starter', 'Quality criteria']) await expect(page.locator('main')).toContainText(text);
+    for (const text of ['Start here:', 'Completed synthetic example', 'Download starter', 'Quality criteria']) await expect(page.locator('main')).toContainText(text);
   });
 });
 
@@ -40,7 +40,7 @@ test('optional toolkit is deep linked, searchable, and has eight complete artifa
   await expect(page.locator('#proof-of-value-charter')).toBeInViewport();
   for (const artifact of PRESALES_ARTIFACTS) {
     const section = page.locator(`#${artifact.id}`);
-    for (const text of ['Blank starter', 'Completed synthetic example', 'What good looks like', 'Common mistake']) await expect(section).toContainText(text);
+    for (const text of ['Download starter', 'Completed synthetic example', 'What good looks like', 'Common mistake']) await expect(section).toContainText(text);
     await expect(section.getByRole('link', { name: /Apply this in/ })).toHaveAttribute('href', new RegExp(`/roadmap/`));
   }
   await page.goto('./');

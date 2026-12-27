@@ -1,4 +1,4 @@
-import { CopyButton, DownloadButton } from './ui/Primitives';
+import { CopyButton, Disclosure, DownloadButton } from './ui/Primitives';
 import { STAGE_LEARNING } from '../data/stageLearning';
 import { stageById } from '../data/stages';
 import { stageDoc } from '../lib/artifactDoc';
@@ -33,29 +33,19 @@ export function ArtifactViewer({ id }: { id: StageId }) {
         <h3>Inspect an artifact, then make your own</h3>
         <p className="muted text-sm">The example is synthetic. Use the criteria below to review your own work with the named stage reviewer.</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-[var(--border-subtle)] p-4">
-          <h4 className="font-semibold">Completed synthetic example</h4>
-          <p className="mt-2 whitespace-pre-wrap text-sm">{model.example}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <CopyButton text={model.example} label="Copy example" />
-            <DownloadButton filename={`${file}-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" />
-          </div>
-        </div>
-        <div className="rounded-lg border border-[var(--border-subtle)] p-4">
-          <h4 className="font-semibold">Blank starter</h4>
-          <p className="mt-2 whitespace-pre-wrap text-sm">{model.starter}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <CopyButton text={model.starter} label="Copy starter" />
-            <DownloadButton filename={`${file}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" />
-          </div>
-        </div>
+      <div className="flex flex-wrap gap-2">
+        <DownloadButton filename={`${file}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" />
+        <DownloadButton filename={`${file}-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" />
+        <CopyButton text={model.starter} label="Copy starter" />
+        <CopyButton text={model.example} label="Copy example" />
       </div>
-      <div className="rounded-lg border border-[var(--border-subtle)] p-4">
-        <h4 className="font-semibold">Quality criteria</h4>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{model.rubric.map((item) => <li key={item}>{item}</li>)}</ul>
-        <p className="muted mt-3 text-sm">Common mistakes are listed below. A checklist tick records your own progress; it is not a skill assessment.</p>
-      </div>
+      <Disclosure title="Completed synthetic example" open>
+        <p>{model.example}</p>
+      </Disclosure>
+      <Disclosure title="Quality criteria">
+        <ul className="list-disc space-y-1 pl-5">{model.rubric.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p className="muted mt-3">Common mistakes are listed below. A checklist tick records your own progress; it is not a skill assessment.</p>
+      </Disclosure>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CopyButton, DownloadButton, PageHeader } from '../components/ui/Primitives';
+import { CopyButton, Disclosure, DownloadButton, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { stageById, stagePath } from '../data/stages';
@@ -55,34 +55,34 @@ export default function PresalesPage() {
               <p className="prose-width text-sm"><strong>Reviewer:</strong> {artifact.reviewer}</p>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="card min-w-0 space-y-3">
-                <h3>Blank starter</h3>
-                <p className="muted text-sm">Replace every bracketed field with evidence from your own work.</p>
-                <div className="flex flex-wrap gap-2">
-                  <CopyButton text={artifact.starter} label="Copy starter" onCopied={() => announce(`Copied ${artifact.title} starter`)} />
-                  <DownloadButton filename={`${basename}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} starter`)} />
-                </div>
-                <pre tabIndex={0} aria-label={`${artifact.title} blank starter`} className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--bg-elevated)] p-4 text-sm leading-relaxed print:max-h-none print:overflow-visible"><code>{artifact.starter}</code></pre>
-              </div>
-              <div className="card min-w-0 space-y-3">
-                <h3>Completed synthetic example</h3>
-                <p className="muted text-sm">Invented support-assistant engagement. Unverified fields stay labelled.</p>
-                <div className="flex flex-wrap gap-2">
-                  <CopyButton text={artifact.example} label="Copy example" onCopied={() => announce(`Copied ${artifact.title} example`)} />
-                  <DownloadButton filename={`${basename}-synthetic-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} example`)} />
-                </div>
-                <pre tabIndex={0} aria-label={`${artifact.title} completed synthetic example`} className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--bg-elevated)] p-4 text-sm leading-relaxed print:max-h-none print:overflow-visible"><code>{artifact.example}</code></pre>
-              </div>
+            <div className="flex flex-wrap gap-2">
+              <DownloadButton filename={`${basename}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} starter`)} />
+              <DownloadButton filename={`${basename}-synthetic-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} example`)} />
+              <CopyButton text={artifact.starter} label="Copy starter" onCopied={() => announce(`Copied ${artifact.title} starter`)} />
+              <CopyButton text={artifact.example} label="Copy example" onCopied={() => announce(`Copied ${artifact.title} example`)} />
             </div>
 
-            <div className="card space-y-2">
-              <h3>What good looks like</h3>
-              <ul className="list-disc space-y-1 pl-5 text-sm">
+            <Disclosure title="Completed synthetic example" open={index === 0}>
+              <p className="muted">Invented support-assistant engagement. Unverified fields stay labelled.</p>
+              <dl className="mt-3 grid gap-x-4 sm:grid-cols-[12rem_1fr]">
+                {artifact.example.split('\n').filter((line) => !line.startsWith('# ')).map((line, i) => {
+                  const [label, ...answer] = line.split(': ');
+                  return (
+                    <div key={i} className="contents">
+                      <dt className="font-semibold sm:py-1">{label}</dt>
+                      <dd className="muted pb-2 sm:py-1">{answer.join(': ')}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </Disclosure>
+
+            <Disclosure title="What good looks like">
+              <ul className="list-disc space-y-1 pl-5">
                 {artifact.good.map((criterion) => <li key={criterion}>{criterion}</li>)}
               </ul>
-              <p className="text-sm"><strong>Common mistake:</strong> {artifact.mistake}</p>
-            </div>
+              <p className="mt-2"><strong>Common mistake:</strong> {artifact.mistake}</p>
+            </Disclosure>
 
             <p className="text-sm">
               <Link to={stagePath(artifact.stageId)} className="link">Apply this in {stage.name}</Link>

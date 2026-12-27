@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { DocumentPreview } from '../components/DocumentPreview';
 import { CopyButton, DownloadButton, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
 import { STAGES } from '../data/stages';
 import { TEMPLATES } from '../data/templates';
 import { useItemFocus } from '../hooks/useItemFocus';
+import { jsonToMarkdown } from '../lib/jsonToMarkdown';
 
 export default function TemplatesPage() {
   const { announce } = useApp();
@@ -35,7 +37,6 @@ export default function TemplatesPage() {
               className={`w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left ${tpl.id === selected.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'}`}
             >
               <span className="block text-sm font-semibold">{tpl.title}</span>
-              <span className="muted block break-all font-mono text-xs">{tpl.filename}</span>
               <span className="muted block text-xs">{tpl.stageIds.map((id) => STAGES.find((s) => s.id === id)!.name).join(', ')}</span>
             </button>
           ))}
@@ -47,9 +48,9 @@ export default function TemplatesPage() {
             <CopyButton key={`copy-${selected.id}`} text={selected.content} onCopied={() => announce(`Copied ${selected.filename}`)} />
             <DownloadButton key={`pdf-${selected.id}`} filename={selected.filename} pdfTitle={selected.title} label="Download PDF" content={selected.content} onDownloaded={() => announce(`Downloaded ${selected.title} as PDF`)} />
           </div>
-          <pre tabIndex={0} aria-label={`Preview of ${selected.filename}`} className="max-h-[480px] overflow-auto rounded-lg bg-[var(--bg-elevated)] p-4 text-xs leading-relaxed">
-            <code>{selected.content}</code>
-          </pre>
+          <div id="template-preview" className="border-t border-[var(--border-subtle)] pt-3">
+            <DocumentPreview content={selected.format === 'json' ? jsonToMarkdown(selected.title, selected.content) : selected.content} />
+          </div>
         </div>
       </div>
     </div>
