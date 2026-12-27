@@ -12,7 +12,7 @@ export interface PageMeta {
 /** Every prerendered page. Drives the router titles, the static HTML and the sitemap. */
 export const PAGES: PageMeta[] = [
   { path: '/', title: 'Roadmap to Forward Deployed Engineering', description: 'A practical five-stage guide for engineers and architects learning to deliver enterprise AI systems as Forward Deployed Engineers.' },
-  { path: '/roadmap/', title: 'Delivery roadmap', description: 'Five stages from customer problem to production: Discover, Prototype, Build, Launch and Operate.' },
+  { path: '/roadmap/', title: 'The FDE roadmap', description: 'Five stages from customer problem to production: Discover, Prototype, Build, Launch and Operate.' },
   ...STAGES.map((s) => ({ path: `/roadmap/${s.slug}/`, title: `Stage ${s.number}: ${s.name}`, description: `${s.summary} Actions, deliverables, completion criteria and common mistakes.` })),
   { path: '/example/', title: 'Worked example: a support assistant', description: 'An illustrative enterprise support assistant followed from discovery to operation, with synthetic data and a tested thin slice.' },
   { path: '/resources/', title: 'Resources', description: 'Templates, tools, governance, deployment lessons, a cost calculator and career context.' },

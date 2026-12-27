@@ -19,7 +19,7 @@ const open = async (page: Page, route: string) => {
   await expect(page.locator('h1')).toBeVisible();
 };
 
-const checklist = (page: Page) => page.getByRole('button', { name: /Your checklist:/ });
+const checklist = (page: Page) => page.getByRole('button', { name: /My progress:/ });
 
 async function answerSelfCheck(page: Page, answer: 'Yes' | 'No') {
   const buttons = page.getByRole('dialog').getByRole('button', { name: answer, exact: true });
@@ -37,7 +37,7 @@ test.describe('Roadmap to FDE', () => {
     await expect(page).toHaveURL(/\/roadmap\/discover\/$/);
     await expect(page.locator('#main-content')).toBeFocused();
     await page.getByRole('checkbox', { name: 'Done: One-page outcome spec' }).check();
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 1 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 1 of 30 done');
     await page.getByRole('link', { name: 'Next: Prototype' }).click();
     await expect(page.locator('h1')).toHaveText('Prototype');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
@@ -76,7 +76,7 @@ test.describe('Roadmap to FDE', () => {
       await page.goto(from);
       await expect(page, from).toHaveURL(to);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(checklist(page), from).toHaveAccessibleName('Your checklist: 2 of 30 done');
+      await expect(checklist(page), from).toHaveAccessibleName('My progress: 2 of 30 done');
     }
     // Typed into an already open tab.
     await page.evaluate(() => (window.location.hash = '#/tools'));
@@ -132,12 +132,12 @@ test.describe('Roadmap to FDE', () => {
     const backup = readFileSync(await download.path(), 'utf8');
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Confirm Reset' }).click();
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 0 of 30 done'); await expect(checklist(page)).toHaveText('');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 0 of 30 done'); await expect(checklist(page)).toHaveText('My progress');
     const file = page.locator('input[type="file"]');
     await file.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
     await expect(page.getByRole('alert')).toContainText('not a checklist backup');
     await file.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 1 of 30 done'); await expect(checklist(page)).toHaveText('1/30');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 1 of 30 done'); await expect(checklist(page)).toHaveText('My progress1/30');
   });
 
   for (const width of [320, 375, 768, 1024, 1440]) {
@@ -203,9 +203,19 @@ test.describe('Roadmap to FDE', () => {
     await checklist(page).click();
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Confirm Reset' }).click();
-    await page.getByRole('button', { name: 'Close checklist' }).click();
+    await page.getByRole('button', { name: 'Close my progress' }).click();
     await openCheck();
     await expect(status).toHaveCount(0);
+  });
+
+  test('TC-10b: a stage row in My progress opens that stage’s tick boxes', async ({ page }) => {
+    await open(page, './');
+    await checklist(page).click();
+    await page.getByRole('dialog').getByRole('link', { name: /Build/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/roadmap\/build\/#deliverables$/);
+    await expect(page.locator('#deliverables')).toBeFocused();
+    await expect(page.locator('#deliverables-h')).toBeInViewport();
   });
 
   test('TC-11: the mobile menu opens, closes with Escape and after navigation', async ({ page }) => {
@@ -361,8 +371,8 @@ test.describe('Roadmap to FDE', () => {
     for (const tab of [page, other]) await open(tab, './roadmap/discover/');
     await page.getByRole('checkbox', { name: 'Done: One-page outcome spec' }).check();
     await other.getByRole('checkbox', { name: 'Done: Stakeholder and blocker map' }).check();
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 2 of 30 done');
-    await expect(checklist(other)).toHaveAccessibleName('Your checklist: 2 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 2 of 30 done');
+    await expect(checklist(other)).toHaveAccessibleName('My progress: 2 of 30 done');
     await other.close();
     await page.evaluate((k) => {
       const saved = JSON.parse(localStorage.getItem(k)!);
@@ -370,7 +380,7 @@ test.describe('Roadmap to FDE', () => {
       localStorage.setItem(k, JSON.stringify(saved));
     }, KEY);
     await page.reload();
-    await expect(checklist(page)).toHaveAccessibleName('Your checklist: 2 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 2 of 30 done');
   });
 
   test('TC-23: saved progress the site cannot read is copied before it is replaced', async ({ page }) => {
@@ -398,10 +408,12 @@ test.describe('Roadmap to FDE', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page).not.toHaveURL(/roadmap|item=/);
 
-    await page.getByRole('button', { name: /Your checklist:/ }).click();
+    await page.goto('./roadmap/discover/');
+    await page.getByRole('checkbox', { name: /^Done:/ }).first().check();
+    await page.getByRole('button', { name: /My progress:/ }).click();
     await page.getByRole('button', { name: 'Reset' }).click();
-    await page.getByRole('button', { name: 'Close checklist' }).click();
-    await page.getByRole('button', { name: /Your checklist:/ }).click();
+    await page.getByRole('button', { name: 'Close my progress' }).click();
+    await page.getByRole('button', { name: /My progress:/ }).click();
     await expect(page.getByRole('button', { name: 'Confirm Reset' })).toHaveCount(0);
   });
 

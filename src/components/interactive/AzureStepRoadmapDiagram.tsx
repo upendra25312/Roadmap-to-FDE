@@ -128,10 +128,7 @@ export function AzureStepRoadmapDiagram() {
   return (
     <section data-item-id="azure-diagram" tabIndex={-1} aria-labelledby="azure-diagram-h" className="scroll-mt-24 space-y-4">
       <header className="space-y-2">
-        <p className="w-fit rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-          Azure Enterprise · Dec 2026
-        </p>
-        <h2 id="azure-diagram-h">Roadmap: Enterprise Agentic AI on Azure</h2>
+        <h2 id="azure-diagram-h">The same five stages on Azure</h2>
         <p className="muted">Pick a step. Every item opens its deep dive.</p>
       </header>
 

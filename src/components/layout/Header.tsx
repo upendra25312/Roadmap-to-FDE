@@ -42,10 +42,7 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
       }}
     >
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
-        <div className="flex items-center gap-3">
-          <a href={PORTFOLIO} className="muted hidden min-h-11 items-center gap-1 whitespace-nowrap text-sm hover:text-[var(--text-primary)] lg:flex">
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Portfolio
-          </a>
+        <div className="flex items-center">
           <Link to="/" className="flex min-h-11 items-center whitespace-nowrap font-bold tracking-tight">
             <span className="hidden min-[400px]:inline">Roadmap to FDE</span>
             <span className="min-[400px]:hidden">FDE</span>
@@ -61,21 +58,25 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
         </nav>
 
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={onOpenSearch} aria-label="Search (Ctrl+K)" className="btn btn-secondary btn-sm icon-btn">
+          <button type="button" onClick={onOpenSearch} aria-label="Search (Ctrl+K)" className="btn btn-sm icon-btn hover:bg-[var(--accent-soft)]">
             <Search aria-hidden="true" className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={onOpenChecklist}
-            aria-label={`Your checklist: ${done} of ${TOTAL_CHECKPOINTS} done`}
-            className={`btn btn-secondary btn-sm tabular-nums ${done ? '' : 'icon-btn'}`}
+            aria-label={`My progress: ${done} of ${TOTAL_CHECKPOINTS} done`}
+            className="btn btn-secondary btn-sm min-w-11 whitespace-nowrap tabular-nums sm:min-w-9"
           >
             <ListChecks aria-hidden="true" className="h-4 w-4" />
-            {done > 0 && `${done}/${TOTAL_CHECKPOINTS}`}
+            <span className="hidden lg:inline">My progress</span>
+            {done > 0 && <span>{done}/{TOTAL_CHECKPOINTS}</span>}
           </button>
-          <button type="button" onClick={toggleTheme} aria-label={themeLabel} className="btn btn-secondary btn-sm icon-btn">
+          <button type="button" onClick={toggleTheme} aria-label={themeLabel} className="btn btn-sm icon-btn hover:bg-[var(--accent-soft)]">
             <ThemeIcon aria-hidden="true" className="h-4 w-4" />
           </button>
+          <a href={PORTFOLIO} className="muted ml-2 hidden min-h-11 items-center whitespace-nowrap text-sm hover:text-[var(--text-primary)] lg:flex">
+            Portfolio
+          </a>
           <button
             id="menu-button"
             type="button"

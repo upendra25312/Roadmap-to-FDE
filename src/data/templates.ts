@@ -346,10 +346,10 @@ Thresholds are illustrative. Set yours from the risk of a wrong answer.
 |---|---|---|---|---|
 | **Executive Sponsor** | [Name] | ROI, cycle-time reduction, reputational risk | "Which single metric makes this a clear win in 90 days?" | Weekly scorecard |
 | **Daily Operators** | [Names] | Fewer clicks, reliable context, easy override | "Show me the last 3 tickets that made you copy-paste between 4 tabs." | Twice weekly + reverse demo |
-| **InfoSec & Privacy** | [Name] | No unauthorised disclosure, access enforcement, audit trail | "What PII or restricted docs must never leave your tenant boundary?" | Week 1 intake + Ship gate |
+| **InfoSec & Privacy** | [Name] | No unauthorised disclosure, access enforcement, audit trail | "What PII or restricted docs must never leave your tenant boundary?" | Week 1 intake + Launch gate |
 | **Legal / Compliance** | [Name] | Forbidden promises, liability, retention | "What commitments is the system strictly forbidden from making?" | Week 1 + Pilot review |
 | **Client Platform / IT** | [Name] | Auth, uptime, API quotas, IaC standards | "How do your teams deploy, monitor, and page on-call today?" | Build design review + Run |
-| **Day-2 Ops Owner** | [Name] | Runbooks, alerts, predictable escalation | "When this pages at 2 AM, who owns the rollback button?" | Ship + Run handover |
+| **Day-2 Ops Owner** | [Name] | Runbooks, alerts, predictable escalation | "When this pages at 2 AM, who owns the rollback button?" | Launch + Operate handover |
 `,
   },
   {

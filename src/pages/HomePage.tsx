@@ -74,7 +74,7 @@ export default function HomePage() {
       <section aria-labelledby="evidence-h" className="space-y-3">
         <h2 id="evidence-h">Build evidence of what you can do.</h2>
         <p className="muted prose-width">
-          Your checklist records progress. It does not certify production readiness.
+          My progress records what you tick. It does not certify production readiness.
         </p>
         <ol aria-label="What you will have produced" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {STAGES.map((stage, i) => (

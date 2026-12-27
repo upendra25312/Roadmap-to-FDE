@@ -139,7 +139,7 @@ export function AppShell() {
           <DiagnosticModal savedScores={state.diagnosticScores} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
         )}
         {overlay === 'checklist' && (
-          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
+          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
         )}
       </div>
     </AppContext.Provider>

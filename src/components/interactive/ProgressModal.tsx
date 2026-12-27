@@ -1,12 +1,15 @@
 import { useRef, useState } from 'react';
-import { RotateCcw, Upload, X } from 'lucide-react';
-import { STAGES, TOTAL_CHECKPOINTS, TOTAL_DELIVERABLES, TOTAL_EXERCISES } from '../../data/stages';
+import { Link } from 'react-router-dom';
+import { ChevronRight, RotateCcw, Upload, X } from 'lucide-react';
+import { STAGES, TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { DownloadButton } from '../ui/Primitives';
 
 interface ProgressModalProps {
   completedProofIds: string[];
   completedLabIds: string[];
+  /** Saved self-check answers can also be backed up and reset. */
+  hasSelfCheck: boolean;
   exportJson: string;
   onClose: () => void;
   onImportJson: (raw: string) => { ok: true } | { ok: false; error: string };
@@ -16,6 +19,7 @@ interface ProgressModalProps {
 export function ProgressModal({
   completedProofIds,
   completedLabIds,
+  hasSelfCheck,
   exportJson,
   onClose,
   onImportJson,
@@ -58,17 +62,17 @@ export function ProgressModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="progress-modal-title" className="mt-2 text-xl font-bold text-[var(--text-primary)]">
-              Your checklist
+              My progress
             </h2>
-            <p className="mt-1 text-sm font-medium">{totalCompleted} of {TOTAL_CHECKPOINTS} done: {TOTAL_DELIVERABLES} deliverables and {TOTAL_EXERCISES} practice exercises in total.</p>
+            <p className="mt-1 text-sm font-medium">Track what you’ve practised. Open a stage and tick items as you finish them.</p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Self-reported. Saved in this browser. Save a backup to use it elsewhere.
+              {totalCompleted} of {TOTAL_CHECKPOINTS} done: things to produce and practice exercises. Saved in this browser only.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close checklist"
+            aria-label="Close my progress"
             className="btn btn-secondary btn-sm icon-btn"
           >
             <X className="h-4 w-4" />
@@ -77,23 +81,22 @@ export function ProgressModal({
 
         <div className="mt-4 space-y-2.5">
           {STAGES.map((stage) => {
-            const powDone = stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length;
-            const labDone = stage.starterLabs.filter((l) => completedLabIds.includes(l.id)).length;
-            const done = powDone + labDone;
+            const done =
+              stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length +
+              stage.starterLabs.filter((l) => completedLabIds.includes(l.id)).length;
             return (
-              <div
+              <Link
                 key={stage.id}
-                className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-xs"
+                to={{ pathname: stagePath(stage.id), hash: 'deliverables' }}
+                onClick={onClose}
+                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
               >
-                <div>
-                  <span className="text-[var(--accent)]">{stage.number}.</span>{' '}
-                  <span className="font-semibold text-[var(--text-primary)]">{stage.name}</span>
-                  <span className="ml-2 text-[var(--text-secondary)]">
-                    ({powDone}/{stage.proofOfWork.length} deliverables · {labDone}/{stage.starterLabs.length} exercises)
-                  </span>
-                </div>
-                <span className="font-semibold">{done} / {stage.proofOfWork.length + stage.starterLabs.length}</span>
-              </div>
+                <span className="font-semibold">{stage.number}. {stage.name}</span>
+                <span className="muted flex items-center gap-2 tabular-nums">
+                  {done} of {stage.proofOfWork.length + stage.starterLabs.length}
+                  <ChevronRight aria-hidden="true" className="h-4 w-4" />
+                </span>
+              </Link>
             );
           })}
         </div>
@@ -109,62 +112,64 @@ export function ProgressModal({
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <DownloadButton
-              filename="roadmap-checklist-backup.json"
-              content={exportJson}
-              mimeType="application/json"
-              label="Save backup"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="btn btn-secondary btn-sm"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Restore backup
+        <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileChange} className="hidden" />
+        {totalCompleted === 0 && !hasSelfCheck ? (
+          <p className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-sm">
+            <button type="button" onClick={() => fileInputRef.current?.click()} className="link min-h-11 cursor-pointer">
+              Restore a backup from another device
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json,.json"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </div>
-
-          {!confirmReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="btn btn-secondary btn-sm !text-[var(--status-risk)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </button>
-          ) : (
-            <div className="flex items-center gap-1.5">
+          </p>
+        ) : (
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <DownloadButton
+                filename="roadmap-checklist-backup.json"
+                content={exportJson}
+                mimeType="application/json"
+                label="Save backup"
+              />
               <button
                 type="button"
-                onClick={() => {
-                  onReset();
-                  setConfirmReset(false);
-                }}
-                className="btn btn-sm bg-[var(--status-risk)] text-[var(--bg-surface)]"
-              >
-                Confirm Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
+                onClick={() => fileInputRef.current?.click()}
                 className="btn btn-secondary btn-sm"
               >
-                Cancel
+                <Upload className="h-3.5 w-3.5" />
+                Restore backup
               </button>
             </div>
-          )}
-        </div>
+
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="btn btn-secondary btn-sm !text-[var(--status-risk)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onReset();
+                    setConfirmReset(false);
+                  }}
+                  className="btn btn-sm bg-[var(--status-risk)] text-[var(--bg-surface)]"
+                >
+                  Confirm Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="btn btn-secondary btn-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

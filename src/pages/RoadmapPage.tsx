@@ -12,8 +12,8 @@ export default function RoadmapPage() {
   return (
     <div className="space-y-12">
       <PageHeader
-        title="Delivery roadmap"
-        lead="Five stages from customer problem to production. Forward deployed engineering means working close to the customer: finding the real problem, building inside their environment and staying accountable until their team can run it."
+        title="The FDE roadmap"
+        lead="Five stages from a customer’s problem to a system their team can run. Forward deployed engineering (FDE) means building close to the customer."
       />
       <div className="space-y-4">
         <StageList />

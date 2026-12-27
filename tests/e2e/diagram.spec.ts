@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const diagramOf = (page: Page) => page.getByRole('region', { name: 'Roadmap: Enterprise Agentic AI on Azure' });
+const diagramOf = (page: Page) => page.getByRole('region', { name: 'The same five stages on Azure' });
 
 async function open(page: Page, theme: 'light' | 'dark' = 'light') {
   await page.addInitScript((t) => {
@@ -43,7 +43,7 @@ test('DG-02: every diagram link lands on an element that exists and takes focus'
 
 test('DG-03: a gotcha link clicked on the page scrolls its card below the header', async ({ page }) => {
   await open(page);
-  await diagramOf(page).getByRole('tab', { name: 'Ship' }).click();
+  await diagramOf(page).getByRole('tab', { name: 'Launch' }).click();
   await diagramOf(page).getByRole('link', { name: /Spotlighting/ }).click();
   const card = page.locator('#gotcha-spotlighting');
   await expect(card).toBeFocused();
@@ -132,9 +132,9 @@ test('DG-08: one step shows at a time, arrow keys change it, and Back returns to
   const shown = d.locator('[data-step-panel]:visible');
   await expect(shown).toHaveCount(1);
   await expect(shown).toContainText('Discovery');
-  await d.getByRole('tab', { name: 'Hear' }).focus();
+  await d.getByRole('tab', { name: 'Discover' }).focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(d.getByRole('tab', { name: 'Run' })).toBeFocused();
+  await expect(d.getByRole('tab', { name: 'Operate' })).toBeFocused();
   await expect(shown).toContainText('Observability');
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
@@ -147,7 +147,7 @@ test('DG-08: one step shows at a time, arrow keys change it, and Back returns to
 
 test('DG-09: the diagram shows at least 45% fewer words than the 382 it had', async ({ page }) => {
   await open(page);
-  for (const tab of ['Hear', 'Prototype', 'Build', 'Ship', 'Run']) {
+  for (const tab of ['Discover', 'Prototype', 'Build', 'Launch', 'Operate']) {
     await diagramOf(page).getByRole('tab', { name: tab }).click();
     const words = (await diagramOf(page).innerText()).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
     expect(words, `${tab}: ${words} words`).toBeLessThanOrEqual(210);

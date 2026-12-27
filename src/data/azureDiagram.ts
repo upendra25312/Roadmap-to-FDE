@@ -54,7 +54,7 @@ const tool = (stage: StageId, label: string, name: string, noStatus?: boolean): 
 export const DIAGRAM_STEPS: DiagramStep[] = [
   {
     stage: 'hear',
-    name: 'Hear',
+    name: 'Discover',
     title: 'Discovery, Policy & Landing Zone',
     level: 'Foundation',
     color: '#0E9F8E',
@@ -114,7 +114,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'ship',
-    name: 'Ship',
+    name: 'Launch',
     title: 'Evals, Red-Teaming & Release Gates',
     level: 'Int. → Adv.',
     color: '#4F46E5',
@@ -134,7 +134,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'run',
-    name: 'Run',
+    name: 'Operate',
     title: 'Observability, FinOps & Fleet Control',
     level: 'Advanced',
     color: '#334155',

@@ -109,7 +109,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
             ))}
           </ul>
         </Disclosure>
-        <p className="muted text-sm">Your checklist is self-reported and saved in this browser. Save a backup to use it elsewhere.</p>
+        <p className="muted text-sm">Your ticks are saved in this browser only. Open My progress to see them all or save a backup.</p>
       </Section>
 
       <Section id="completion" title="Ready to move on?">
