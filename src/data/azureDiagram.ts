@@ -36,7 +36,7 @@ export interface DiagramTool {
 
 export interface DiagramStep {
   stage: StageId;
-  cap: string;
+  name: string;
   title: string;
   level: string;
   color: string;
@@ -54,16 +54,16 @@ const tool = (stage: StageId, label: string, name: string, noStatus?: boolean): 
 export const DIAGRAM_STEPS: DiagramStep[] = [
   {
     stage: 'hear',
-    cap: 'Step 1 · Hear',
+    name: 'Hear',
     title: 'Discovery, Policy & Landing Zone',
     level: 'Foundation',
     color: '#0E9F8E',
     topics: [
-      { label: 'Sponsor, ownership & forbidden promises', target: page('hear', 'deliverables') },
-      { label: 'Residency: Global vs. Data Zone vs. Regional', target: book('hear', 'Week-1 long-lead blockers') },
-      { label: '5 Foundry RBAC roles (use GUIDs in IaC)', target: service('hear', 'Microsoft Foundry (ai.azure.com)') },
-      { label: 'Week-1 security, RAI & abuse-monitoring intake', target: book('hear', 'Week-1 long-lead blockers') },
-      { label: 'Business-leader track (AB-731, update Jan 11, 2027)', target: practice('hear') },
+      { label: 'Sponsor and limits', target: page('hear', 'deliverables') },
+      { label: 'Data residency choice', target: book('hear', 'Week-1 long-lead blockers') },
+      { label: '5 Foundry RBAC roles', target: service('hear', 'Microsoft Foundry (ai.azure.com)') },
+      { label: 'Week-1 security intake', target: book('hear', 'Week-1 long-lead blockers') },
+      { label: 'Leader track: AB-731', target: practice('hear') },
     ],
     tools: [
       tool('hear', 'Microsoft Foundry', 'Microsoft Foundry (ai.azure.com)'),
@@ -74,16 +74,16 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'prototype',
-    cap: 'Step 2 · Prototype',
+    name: 'Prototype',
     title: 'Fast Slice, Cost & Model Selection',
     level: 'Beginner → Int.',
     color: '#0284C7',
     topics: [
-      { label: 'Low-code slice vs. messy-data code spike', target: page('prototype', 'why') },
-      { label: 'Locked-down VDI / sandbox fallback', target: book('prototype', 'Field tip: locked-down VDI fallback') },
-      { label: 'Early cost-per-task & PTU vs. pay-as-you-go', target: { path: '/resources/calculator/' } },
+      { label: 'Low-code or code spike', target: page('prototype', 'why') },
+      { label: 'Locked-down VDI fallback', target: book('prototype', 'Field tip: locked-down VDI fallback') },
+      { label: 'Cost per task and PTU', target: { path: '/resources/calculator/' } },
       { label: 'Model Router Auto (Preview): Global Standard only', target: gotcha('model-router') },
-      { label: '45-min Foundry Agents lab (72-hr cooldown)', target: practice('prototype') },
+      { label: '45-min Agents lab', target: practice('prototype') },
     ],
     tools: [
       { label: 'Copilot Studio', target: { path: '/resources/tools/', item: 'azure-platforms' } },
@@ -94,16 +94,16 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'build',
-    cap: 'Step 3 · Build',
+    name: 'Build',
     title: 'Workflows, Retrieval & MCP Tools',
     level: 'Intermediate',
     color: '#2563EB',
     topics: [
-      { label: 'Single agent first, then graph multi-agent workflows', target: { path: '/example/', hash: 'build' } },
-      { label: 'Index-time ACL trimming & SharePoint drift', target: gotcha('sharepoint-drift') },
-      { label: '3-plane identity: MI / Agent ID / OBO', target: book('build', '3-plane identity') },
-      { label: 'Idempotency, durable approval & tool tiering', target: book('build', 'Transactional tool safety') },
-      { label: '45-min MCP tools lab (72-hr cooldown)', target: practice('build') },
+      { label: 'One agent first', target: { path: '/example/', hash: 'build' } },
+      { label: 'ACL and SharePoint drift', target: gotcha('sharepoint-drift') },
+      { label: '3-plane identity', target: book('build', '3-plane identity') },
+      { label: 'Safe tool calls', target: book('build', 'Transactional tool safety') },
+      { label: '45-min MCP lab', target: practice('build') },
     ],
     tools: [
       tool('build', 'Agent Framework 1.0', 'Microsoft Agent Framework 1.0'),
@@ -114,16 +114,16 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'ship',
-    cap: 'Step 4 · Ship',
+    name: 'Ship',
     title: 'Evals, Red-Teaming & Release Gates',
     level: 'Int. → Adv.',
     color: '#4F46E5',
     topics: [
-      { label: 'Golden datasets & multi-turn evals', target: page('ship', 'deliverables') },
-      { label: 'Synthetic red-teaming & success-rate caveats', target: service('ship', 'AI Red Teaming Agent') },
-      { label: 'Spotlighting base64 trade-offs (Preview)', target: gotcha('spotlighting') },
-      { label: 'Dev → UAT → Prod & the SOW Preview rule', target: book('ship', 'Environment promotion and release hygiene') },
-      { label: 'AI-103 path (AI-102 retired Jun 2026)', target: practice('ship') },
+      { label: 'Golden datasets', target: page('ship', 'deliverables') },
+      { label: 'Red-teaming caveats', target: service('ship', 'AI Red Teaming Agent') },
+      { label: 'Spotlighting trade-offs (Preview)', target: gotcha('spotlighting') },
+      { label: 'Release rules and SOW', target: book('ship', 'Environment promotion and release hygiene') },
+      { label: 'AI-103 path', target: practice('ship') },
     ],
     tools: [
       tool('ship', 'Foundry Evaluations', 'Microsoft Foundry Evaluations'),
@@ -134,16 +134,16 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
   },
   {
     stage: 'run',
-    cap: 'Step 5 · Run',
+    name: 'Run',
     title: 'Observability, FinOps & Fleet Control',
     level: 'Advanced',
     color: '#334155',
     topics: [
-      { label: 'Trace-based continuous evals & drift', target: page('run', 'why') },
-      { label: '“No trace data found”: 5 root checks', target: gotcha('trace-data') },
-      { label: 'Idle memory & BYO voice storage limits', target: gotcha('hosted-memory') },
-      { label: 'Chargeback tags, Tokenomics & BCDR', target: { path: '/resources/calculator/', item: 'azure-finops' } },
-      { label: '4 handover exit drills & AB-100 (Jan 11, 2027)', target: book('run', '4 handover exit drills (the client team does each one alone)') },
+      { label: 'Continuous evals', target: page('run', 'why') },
+      { label: '“No trace data” checks', target: gotcha('trace-data') },
+      { label: 'Memory and voice limits', target: gotcha('hosted-memory') },
+      { label: 'FinOps and BCDR', target: { path: '/resources/calculator/', item: 'azure-finops' } },
+      { label: '4 exit drills', target: book('run', '4 handover exit drills (the client team does each one alone)') },
     ],
     tools: [
       tool('run', 'App Insights / OTel', 'OpenTelemetry to Azure Monitor and Application Insights'),
@@ -155,7 +155,7 @@ export const DIAGRAM_STEPS: DiagramStep[] = [
 ];
 
 export const RECOMMENDATIONS: { label: string; target: Target }[] = [
-  { label: 'Hands-on labs & the AI-103 / AB-100 path', target: { path: '/resources/tools/', item: 'azure-certs' } },
-  { label: 'One agent first, deterministic workflows', target: { path: '/example/', hash: 'build' } },
-  { label: 'Check 5 Azure gotchas & Jan 2027 billing', target: { path: '/resources/tools/', item: 'azure-gotchas' } },
+  { label: 'Labs and certifications', target: { path: '/resources/tools/', item: 'azure-certs' } },
+  { label: 'One agent first', target: { path: '/example/', hash: 'build' } },
+  { label: '5 gotchas and 2027 billing', target: { path: '/resources/tools/', item: 'azure-gotchas' } },
 ];

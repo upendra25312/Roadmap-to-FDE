@@ -43,7 +43,8 @@ test('DG-02: every diagram link lands on an element that exists and takes focus'
 
 test('DG-03: a gotcha link clicked on the page scrolls its card below the header', async ({ page }) => {
   await open(page);
-  await diagramOf(page).getByRole('link', { name: /Spotlighting base64/ }).click();
+  await diagramOf(page).getByRole('tab', { name: 'Ship' }).click();
+  await diagramOf(page).getByRole('link', { name: /Spotlighting/ }).click();
   const card = page.locator('#gotcha-spotlighting');
   await expect(card).toBeFocused();
   await expect(card).toBeInViewport({ ratio: 1 });
@@ -78,6 +79,9 @@ for (const [width, height] of [[1440, 900], [1280, 720], [375, 812]]) {
       await page.setViewportSize({ width, height });
       await open(page, theme);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await diagramOf(page).getByRole('button', { name: 'Show all steps' }).click();
+      await expect(diagramOf(page).locator('[data-step-panel]:visible')).toHaveCount(5);
+      await page.waitForTimeout(2500); // let the pictures finish lighting up
       const report = await diagramOf(page).evaluate((root) => {
         const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
         const rgba = (c: string) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
@@ -99,29 +103,53 @@ for (const [width, height] of [[1440, 900], [1280, 720], [375, 812]]) {
           const card = (e.closest('.card') ?? root).getBoundingClientRect();
           if (box.right > card.right + 1 || box.left < card.left - 1) clipped.push(text);
         }
-        const heights = [...root.querySelectorAll('[data-step-card] .card')].map((c) => Math.round(c.getBoundingClientRect().height));
-        return { weak, clipped, heights, overflow: document.documentElement.scrollWidth > innerWidth };
+        return { weak, clipped, overflow: document.documentElement.scrollWidth > innerWidth };
       });
       expect(report.weak).toEqual([]);
       expect(report.clipped).toEqual([]);
       expect(report.overflow).toBe(false);
-      if (width >= 1024) {
-        expect(new Set(report.heights).size).toBe(1);
-        await expect(diagramOf(page).locator('.chevron-strip').first()).toBeVisible();
-      }
       expect(problems).toEqual([]);
     });
   }
 }
 
-test('DG-06: Tab walks the diagram in reading order with a visible focus ring', async ({ page }) => {
+test('DG-06: Tab walks the visible controls in reading order with a visible focus ring', async ({ page }) => {
   await open(page);
-  const expected = await diagramOf(page).locator('a').evaluateAll((links) => links.map((a) => a.textContent));
+  const expected = await diagramOf(page).evaluate((root) =>
+    [...root.querySelectorAll<HTMLElement>('a, button')].filter((e) => e.getClientRects().length && e.tabIndex >= 0).map((e) => e.textContent));
   await diagramOf(page).focus();
   for (const text of expected) {
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => ({ text: document.activeElement!.textContent, outline: getComputedStyle(document.activeElement!).outlineStyle }));
     expect(focused.text).toBe(text);
     expect(focused.outline, text!).not.toBe('none');
+  }
+});
+
+test('DG-08: one step shows at a time, arrow keys change it, and Back returns to it', async ({ page }) => {
+  await open(page);
+  const d = diagramOf(page);
+  const shown = d.locator('[data-step-panel]:visible');
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toContainText('Discovery');
+  await d.getByRole('tab', { name: 'Hear' }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(d.getByRole('tab', { name: 'Run' })).toBeFocused();
+  await expect(shown).toContainText('Observability');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await expect(shown).toContainText('Fast Slice');
+  await shown.getByRole('link', { name: 'Locked-down VDI fallback' }).click();
+  await expect(page).toHaveURL(/roadmap\/prototype/);
+  await page.goBack();
+  await expect(shown).toContainText('Fast Slice');
+});
+
+test('DG-09: the diagram shows at least 45% fewer words than the 382 it had', async ({ page }) => {
+  await open(page);
+  for (const tab of ['Hear', 'Prototype', 'Build', 'Ship', 'Run']) {
+    await diagramOf(page).getByRole('tab', { name: tab }).click();
+    const words = (await diagramOf(page).innerText()).split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+    expect(words, `${tab}: ${words} words`).toBeLessThanOrEqual(210);
   }
 });

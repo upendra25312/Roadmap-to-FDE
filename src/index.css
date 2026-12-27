@@ -117,10 +117,11 @@ main:focus { outline: none; }
 @keyframes pulse-outline { 50% { outline-offset: 6px; } }
 
 /* Azure step diagram. */
-.step-cap { background: #101b2d; }
-[data-theme='dark'] .step-cap { background: #16243a; }
-.chevron-strip { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%); }
 .link-quiet:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Each part of a picture lights up once, in order, when its panel opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .seq [data-seq] { animation: lit 0.6s ease var(--delay, 0s); }
+}
 
 /* Roadmap diagram. The base line is always there; motion only adds accent on top of it. */
 .rail { background: var(--border-strong); }
