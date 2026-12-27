@@ -153,3 +153,14 @@ test('DG-09: the diagram shows at least 45% fewer words than the 382 it had', as
     expect(words, `${tab}: ${words} words`).toBeLessThanOrEqual(210);
   }
 });
+
+test('DG-09: the step row draws once when reached and ends fully visible', async ({ page }) => {
+  await page.goto('./roadmap/?examples=azure');
+  const d = diagramOf(page);
+  await d.getByRole('tablist').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 400);
+  await expect(d.locator('.tracks-play')).toHaveCount(1);
+  await expect.poll(() => d.getByRole('tablist').evaluate((el) => el.parentElement!.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length)).toBe(0);
+  for (const dot of await d.locator('[data-track-dot]').all()) await expect(dot).toBeVisible();
+  await expect(d.locator('[data-track-dot]')).toHaveCount(5);
+});

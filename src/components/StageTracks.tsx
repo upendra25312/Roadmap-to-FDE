@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { THREADS } from '../data/roadmapExtras';
 import { STAGES } from '../data/stages';
+import { useSeenOnce } from '../hooks/useSeenOnce';
 import type { StageId } from '../types/roadmap';
 
 /** Seconds the sweep takes from one stage to the next. */
@@ -9,22 +10,11 @@ const timing = (delay: number, duration = STEP) => ({ '--delay': `${delay}s`, '-
 
 /** One line per topic across the five stages. A side-by-side row from md up, a vertical list below it. */
 export function StageTracks() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [play, setPlay] = useState(false);
+  // The lines are drawn once, when they come into view. Without this they are simply already drawn.
+  const [ref, play] = useSeenOnce<HTMLDivElement>();
   const [picked, setPicked] = useState<StageId | null>(null);
   const [hovered, setHovered] = useState<StageId | null>(null);
   const focus = hovered ?? picked;
-
-  // Draw the lines once, when they come into view. Without this they are simply already drawn.
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setPlay(true);
-      observer.disconnect();
-    }, { rootMargin: '0px 0px -20% 0px' });
-    observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <div ref={ref} className={`space-y-5 ${play ? 'tracks-play' : ''}`}>

@@ -72,7 +72,7 @@ export function StageList() {
                 data-stage-status={done === 0 ? 'planned' : done === total ? 'done' : 'in-progress'}
                 className="group relative flex flex-1 flex-col items-center rounded-xl lg:gap-2 lg:px-1.5"
               >
-                <span aria-hidden="true" className="lit relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
+                <span aria-hidden="true" className="pop relative z-10 -mb-4 flex h-8 w-8 shrink-0 lg:mb-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--accent)]">
                   {stage.number}
                 </span>
                 <span className="lift lit card flex w-full flex-1 flex-col gap-1 !p-3 !pt-5 group-hover:border-[var(--accent)] lg:gap-2 lg:!pt-3">

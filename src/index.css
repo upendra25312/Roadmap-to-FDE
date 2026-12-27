@@ -133,13 +133,14 @@ main:focus { outline: none; }
   [data-seen] .rail::after { animation: rail-y 0.4s linear var(--delay, 0s) both; }
   [data-seen] .rail-x::after { animation-name: rail-x; }
   [data-seen] .lit { animation: lit 0.5s ease var(--delay, 0s); }
+  [data-seen] .pop { animation: pop 0.3s ease var(--delay, 0s) backwards; }
   .lift { transition: transform 0.15s ease; }
   a:hover > .lift, a:focus-visible > .lift { transform: translateY(-3px); }
 }
 
 /* Side by side, the steps play one after another. Stacked, each plays as it is reached. */
 @media (min-width: 1024px) {
-  [data-step] { --delay: calc(var(--step) * 0.3s); }
+  [data-step] { --delay: calc(var(--step) * 0.4s); }
 }
 
 /* Topic tracks: one sweep from Discover to Operate. The text never moves or hides. */

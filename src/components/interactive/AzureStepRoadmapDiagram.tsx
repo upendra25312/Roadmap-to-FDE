@@ -4,6 +4,7 @@ import { Activity, ArrowRight, ChevronRight, FlaskConical, Hammer, RotateCcw, Ro
 import { STAGE_AZURE } from '../../data/azure';
 import { DIAGRAM_STEPS, RECOMMENDATIONS, toAzure, type DiagramTool } from '../../data/azureDiagram';
 import { stagePath } from '../../data/stages';
+import { useSeenOnce } from '../../hooks/useSeenOnce';
 import type { StageId } from '../../types/roadmap';
 
 const ICONS: Record<StageId, typeof Search> = { hear: Search, prototype: FlaskConical, build: Hammer, ship: Rocket, run: Activity };
@@ -110,6 +111,7 @@ let lastStep = 0;
 export function AzureStepRoadmapDiagram() {
   const [active, setActive] = useState(lastStep);
   const [all, setAll] = useState(false);
+  const [stepsRef, play] = useSeenOnce<HTMLDivElement>();
 
   const select = (i: number) => {
     lastStep = i;
@@ -132,9 +134,9 @@ export function AzureStepRoadmapDiagram() {
         <p className="muted">Pick a step. Every item opens its deep dive.</p>
       </header>
 
-      <div className="relative">
+      <div ref={stepsRef} className={`relative ${play ? 'tracks-play' : ''}`}>
         {/* The line runs between the first and last circle and fills up to the chosen step. */}
-        <span aria-hidden="true" className="absolute left-[10%] right-[10%] top-5 h-0.5 bg-[var(--border-strong)]">
+        <span aria-hidden="true" data-track-line style={{ '--delay': '0s', '--dur': '1.6s' } as CSSProperties} className="absolute left-[10%] right-[10%] top-5 h-0.5 bg-[var(--border-strong)]">
           <span className="block h-full bg-[var(--accent)] motion-safe:transition-[width] motion-safe:duration-500" style={{ width: `${(active / (DIAGRAM_STEPS.length - 1)) * 100}%` }} />
         </span>
         <div role="tablist" aria-label="Steps" onKeyDown={onKey} className="relative grid grid-cols-5">
@@ -143,7 +145,7 @@ export function AzureStepRoadmapDiagram() {
             const on = i === active;
             return (
               <button key={step.stage} type="button" role="tab" id={`az-tab-${step.stage}`} aria-selected={on} aria-controls={`az-panel-${step.stage}`} tabIndex={on ? 0 : -1} onClick={() => select(i)} className="group flex min-w-0 flex-col items-center gap-1 rounded-lg pb-1">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-full text-white motion-safe:transition-transform group-hover:scale-110 ${on ? 'scale-110 ring-4 ring-[var(--accent-soft)]' : ''}`} style={{ background: step.color }}>
+                <span data-track-dot style={{ '--delay': `${i * 0.4}s`, background: step.color } as CSSProperties} className={`flex h-10 w-10 items-center justify-center rounded-full text-white motion-safe:transition-transform group-hover:scale-110 ${on ? 'scale-110 ring-4 ring-[var(--accent-soft)]' : ''}`}>
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <span className={`text-xs sm:text-sm ${on ? 'font-bold text-[var(--accent)]' : 'muted'}`}>{step.name}</span>
