@@ -98,7 +98,11 @@ const squash = (value: string) => value.replace(/\s/g, '');
 const drawnText = (pdf: string) => squash([...pdf.matchAll(/\(((?:\\.|[^\\)])*)\) Tj/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join(''));
 
 async function downloadText(page: Page, button: Locator, filename: string) {
-  const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  // Separate steps and short limits, so a stall names the file and whether the click or the download hung.
+  const started = page.waitForEvent('download', { timeout: 10_000 }).catch(() => null);
+  await button.click({ timeout: 10_000 }).catch((error: Error) => { throw new Error(`${filename}: click failed. ${error.message}`); });
+  const download = await started;
+  if (!download) throw new Error(`${filename}: no download. Button says "${await button.textContent().catch(() => 'not found')}".`);
   expect(download.suggestedFilename()).toBe(filename);
   const pdf = readFileSync(await download.path(), 'latin1');
   expect(pdf.startsWith('%PDF-'), filename).toBe(true);
