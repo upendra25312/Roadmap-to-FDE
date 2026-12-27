@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import type { PdfOptions } from '../../lib/pdf';
 
 export function Badge({
   children,
@@ -102,6 +103,7 @@ export function DownloadButton({
   mimeType = 'text/plain;charset=utf-8',
   label = 'Download',
   pdfTitle,
+  pdfOptions,
   onDownloaded,
 }: {
   filename: string;
@@ -110,6 +112,7 @@ export function DownloadButton({
   label?: string;
   /** Set to download a formatted PDF with this title instead of the raw text. */
   pdfTitle?: string;
+  pdfOptions?: PdfOptions;
   onDownloaded?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
@@ -118,7 +121,7 @@ export function DownloadButton({
       try {
         // Loaded on first click so the PDF library does not slow the page down.
         const { downloadPdf } = await import('../../lib/pdf');
-        downloadPdf(filename, pdfTitle, content);
+        downloadPdf(filename, pdfTitle, content, pdfOptions);
         setFailed(false);
         onDownloaded?.();
       } catch {

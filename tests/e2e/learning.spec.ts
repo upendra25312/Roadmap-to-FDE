@@ -1,6 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { STAGES } from '../../src/data/stages';
 import { PRESALES_ARTIFACTS } from '../../src/data/presales';
+import { STAGE_LEARNING } from '../../src/data/stageLearning';
 
 test('roadmap explorer keeps a selected stage in the URL without completing a checkpoint', async ({ page }) => {
   await page.goto('./?stage=build');
@@ -90,3 +92,66 @@ test('Back restores the reading position of a long stage', async ({ page }) => {
   await expect(page).toHaveURL(/roadmap\/build/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 80);
 });
+
+/** The text drawn in an uncompressed jsPDF file, without spaces (line wraps drop them). */
+const squash = (value: string) => value.replace(/\s/g, '');
+const drawnText = (pdf: string) => squash([...pdf.matchAll(/\(((?:\\.|[^\\)])*)\) Tj/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join(''));
+
+async function downloadText(page: Page, button: Locator, filename: string) {
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  expect(download.suggestedFilename()).toBe(filename);
+  const pdf = readFileSync(await download.path(), 'latin1');
+  expect(pdf.startsWith('%PDF-'), filename).toBe(true);
+  if (process.env.PDF_DIR) await download.saveAs(`${process.env.PDF_DIR}/${filename}`);
+  return drawnText(pdf);
+}
+
+function expectDocument(text: string, filename: string, kind: 'starter' | 'example', expected: string[]) {
+  for (const value of [...expected, 'fde.upendrakumar.com']) expect(text, `${filename}: ${value}`).toContain(squash(value));
+  for (const mark of ['**', '[]', '___', '~', '^']) expect(text, `${filename}: ${mark}`).not.toContain(mark);
+  const starterOnly = ['Preparedby', 'Verified', 'Unknown', 'Reviewedby', 'Proceed'];
+  for (const value of starterOnly) expect(text.includes(value), `${filename}: ${value}`).toBe(kind === 'starter');
+  expect(text.includes('Syntheticexample'), filename).toBe(kind === 'example');
+}
+
+/** Field name of a starter line, or the answer of an example line. */
+const fieldName = (line: string) => line.replace(/:?\s*(\[ \]|___)$/, '');
+const lastLine = (value: string) => value.split('\n').at(-1) ?? '';
+
+test('every pre-sales artifact downloads as a formatted PDF', async ({ page }) => {
+  await page.goto('./resources/presales/');
+  for (const artifact of PRESALES_ARTIFACTS) {
+    const section = page.locator(`#${artifact.id}`);
+    for (const kind of ['starter', 'example'] as const) {
+      const filename = `presales-${artifact.id}-${kind === 'starter' ? 'starter' : 'synthetic-example'}.pdf`;
+      const text = await downloadText(page, section.getByRole('button', { name: `Download ${kind} (PDF)` }), filename);
+      const last = lastLine(artifact[kind]);
+      expectDocument(text, filename, kind, [
+        artifact.title,
+        artifact.reviewer,
+        artifact.decision,
+        kind === 'starter' ? fieldName(last) : last.slice(last.indexOf(': ') + 2),
+        artifact.good.at(-1) ?? '',
+        artifact.mistake,
+      ]);
+    }
+  }
+});
+
+test('every stage artifact downloads as a formatted PDF', async ({ page }) => {
+  for (const stage of STAGES) {
+    await page.goto(`./roadmap/${stage.slug}/`);
+    const model = STAGE_LEARNING[stage.id];
+    for (const kind of ['starter', 'example'] as const) {
+      const filename = `${stage.name.toLowerCase()}-${kind}.pdf`;
+      const text = await downloadText(page, page.getByRole('button', { name: `Download ${kind} (PDF)` }), filename);
+      expectDocument(text, filename, kind, [
+        stage.name,
+        model.decision,
+        kind === 'starter' ? fieldName(lastLine(model.starter)) : model.example,
+        model.rubric.at(-1) ?? '',
+      ]);
+    }
+  }
+});
+

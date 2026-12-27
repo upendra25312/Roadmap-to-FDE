@@ -1,5 +1,7 @@
 import { CopyButton, DownloadButton } from './ui/Primitives';
 import { STAGE_LEARNING } from '../data/stageLearning';
+import { stageById } from '../data/stages';
+import { stageDoc } from '../lib/artifactDoc';
 import type { StageId } from '../types/roadmap';
 
 export function StageVisual({ id }: { id: StageId }) {
@@ -22,6 +24,9 @@ export function StageVisual({ id }: { id: StageId }) {
 
 export function ArtifactViewer({ id }: { id: StageId }) {
   const model = STAGE_LEARNING[id];
+  const file = stageById(id).name.toLowerCase();
+  const starter = stageDoc(id, 'starter');
+  const example = stageDoc(id, 'example');
   return (
     <div className="card space-y-4">
       <div>
@@ -34,7 +39,7 @@ export function ArtifactViewer({ id }: { id: StageId }) {
           <p className="mt-2 whitespace-pre-wrap text-sm">{model.example}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <CopyButton text={model.example} label="Copy example" />
-            <DownloadButton filename={`${id}-example.txt`} content={model.example} label="Download example" />
+            <DownloadButton filename={`${file}-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" />
           </div>
         </div>
         <div className="rounded-lg border border-[var(--border-subtle)] p-4">
@@ -42,7 +47,7 @@ export function ArtifactViewer({ id }: { id: StageId }) {
           <p className="mt-2 whitespace-pre-wrap text-sm">{model.starter}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <CopyButton text={model.starter} label="Copy starter" />
-            <DownloadButton filename={`${id}-starter.txt`} content={model.starter} label="Download starter" />
+            <DownloadButton filename={`${file}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" />
           </div>
         </div>
       </div>

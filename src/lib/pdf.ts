@@ -66,8 +66,18 @@ function layout(doc: jsPDF, text: string, width: number, size: number, bold = fa
   return lines;
 }
 
+export interface PdfOptions {
+  /**
+   * Form mode: a line ending in "[ ]" or "___" is a field with ruled lines, "~ A | B" a row of
+   * short blanks and "^ Label: x, y" a row of tick boxes. Off by default, so templates keep "___" as text.
+   */
+  fill?: boolean;
+  /** Second footer line on every page. */
+  footerNote?: string;
+}
+
 /** Renders the markdown subset used by the templates. */
-export function buildPdf(title: string, content: string): jsPDF {
+export function buildPdf(title: string, content: string, { fill = false, footerNote }: PdfOptions = {}): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   doc.setProperties({ title });
   // The built-in PDF fonts have no arrow glyph.
@@ -133,10 +143,56 @@ export function buildPdf(title: string, content: string): jsPDF {
     y += 2;
   };
 
+  const text = (value: string, left: number, size: number, bold = false) => {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size);
+    doc.text(value, left, y, { baseline: 'top' });
+    return doc.getTextWidth(value);
+  };
+  const rule = (from: number, to: number, at: number) => doc.setDrawColor(160).line(from, at, to, at);
+  const tickBoxes = (labels: string[], left: number) => {
+    for (const value of labels) {
+      doc.setDrawColor(90).rect(left, y + 0.3, 3, 3);
+      left += 4.5 + text(value, left + 4.5, 9) + 5;
+    }
+  };
+
+  /** A field to write in: label, "what is this based on" boxes, two ruled lines. Never split. */
+  const field = (name: string) => {
+    const statusLeft = MARGIN + WIDTH - 62;
+    const label = layout(doc, name, WIDTH - 66, 10.5, true);
+    room(label.length * lineHeight(10.5) + 17);
+    tickBoxes(['Verified', 'Assumed', 'Unknown'], statusLeft);
+    for (const line of label) {
+      draw(line, MARGIN, y, 10.5);
+      y += lineHeight(10.5);
+    }
+    for (let n = 0; n < 2; n++) rule(MARGIN, MARGIN + WIDTH, (y += 7));
+    y += 3;
+  };
+  const blanks = (labels: string[]) => {
+    room(8);
+    y += 2;
+    const column = WIDTH / labels.length;
+    labels.forEach((value, c) => {
+      const left = MARGIN + c * column;
+      rule(left + text(value, left, 9.5, true) + 2, left + column - 4, y + 4);
+    });
+    y += 6;
+  };
+
   for (let i = 0; i < rows.length; i++) {
     const line = rows[i];
     let m: RegExpMatchArray | null;
-    if (line.startsWith('|')) {
+    if (fill && (m = line.match(/^(?![-|#~^])(.+?):?\s*(?:\[ \]|___)$/))) {
+      field(m[1]);
+    } else if (fill && line.startsWith('~ ')) {
+      blanks(line.slice(2).split(' | '));
+    } else if (fill && (m = line.match(/^\^ (.+?): (.+)$/))) {
+      room(8);
+      y += 2;
+      tickBoxes(m[2].split(', '), MARGIN + text(m[1], MARGIN, 9.5, true) + 4);
+      y += 6;
+    } else if (line.startsWith('|')) {
       const block: string[] = [];
       while (rows[i]?.startsWith('|')) block.push(rows[i++]);
       i--;
@@ -147,7 +203,13 @@ export function buildPdf(title: string, content: string): jsPDF {
       // Keep a heading with what follows it, and a short "###" block in one piece.
       let items = 0;
       while (m[1].length === 3 && rows[i + 1 + items]?.startsWith('- ')) items++;
-      room(lineHeight(size) + Math.max(12, 2 + items * (lineHeight(10.5) + 1)));
+      let height = Math.max(12, 2 + items * (lineHeight(10.5) + 1));
+      // In a form, a "##" section (checks, follow-up) stays whole up to the next blank line.
+      if (fill && m[1].length === 2) {
+        height = 2;
+        for (let n = i + 1; rows[n]?.trim(); n++) height += /^[~^]/.test(rows[n]) ? 8 : lineHeight(10.5) + 1;
+      }
+      room(lineHeight(size) + height);
       write(m[2], size, 0, true);
       y += 2;
     } else if ((m = line.match(/^- \[ \] (.*)/))) {
@@ -173,10 +235,11 @@ export function buildPdf(title: string, content: string): jsPDF {
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110);
     doc.text(`${SITE_NAME} - ${title}`, MARGIN, 287);
     doc.text(`Page ${p} of ${pages}`, 210 - MARGIN, 287, { align: 'right' });
+    if (footerNote) doc.text(footerNote, MARGIN, 291);
   }
   return doc;
 }
 
-export function downloadPdf(filename: string, title: string, content: string) {
-  buildPdf(title, content).save(filename.replace(/\.\w+$/, '.pdf'));
+export function downloadPdf(filename: string, title: string, content: string, options?: PdfOptions) {
+  buildPdf(title, content, options).save(filename.replace(/\.\w+$/, '.pdf'));
 }

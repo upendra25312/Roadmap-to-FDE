@@ -4,6 +4,7 @@ import { useApp } from '../context/app';
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { stageById, stagePath } from '../data/stages';
 import { useItemFocus } from '../hooks/useItemFocus';
+import { presalesDoc } from '../lib/artifactDoc';
 
 export default function PresalesPage() {
   const { announce } = useApp();
@@ -36,6 +37,8 @@ export default function PresalesPage() {
       {PRESALES_ARTIFACTS.map((artifact, index) => {
         const stage = stageById(artifact.stageId);
         const basename = `presales-${artifact.id}`;
+        const starter = presalesDoc(artifact, 'starter');
+        const example = presalesDoc(artifact, 'example');
         return (
           <section
             key={artifact.id}
@@ -58,7 +61,7 @@ export default function PresalesPage() {
                 <p className="muted text-sm">Replace every bracketed field with evidence from your own work.</p>
                 <div className="flex flex-wrap gap-2">
                   <CopyButton text={artifact.starter} label="Copy starter" onCopied={() => announce(`Copied ${artifact.title} starter`)} />
-                  <DownloadButton filename={`${basename}-starter.md`} content={artifact.starter} label="Download starter" onDownloaded={() => announce(`Downloaded ${artifact.title} starter`)} />
+                  <DownloadButton filename={`${basename}-starter.pdf`} pdfTitle={starter.title} content={starter.content} pdfOptions={starter.options} label="Download starter (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} starter`)} />
                 </div>
                 <pre tabIndex={0} aria-label={`${artifact.title} blank starter`} className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--bg-elevated)] p-4 text-sm leading-relaxed print:max-h-none print:overflow-visible"><code>{artifact.starter}</code></pre>
               </div>
@@ -67,7 +70,7 @@ export default function PresalesPage() {
                 <p className="muted text-sm">Invented support-assistant engagement. Unverified fields stay labelled.</p>
                 <div className="flex flex-wrap gap-2">
                   <CopyButton text={artifact.example} label="Copy example" onCopied={() => announce(`Copied ${artifact.title} example`)} />
-                  <DownloadButton filename={`${basename}-synthetic-example.md`} content={artifact.example} label="Download example" onDownloaded={() => announce(`Downloaded ${artifact.title} example`)} />
+                  <DownloadButton filename={`${basename}-synthetic-example.pdf`} pdfTitle={example.title} content={example.content} pdfOptions={example.options} label="Download example (PDF)" onDownloaded={() => announce(`Downloaded ${artifact.title} example`)} />
                 </div>
                 <pre tabIndex={0} aria-label={`${artifact.title} completed synthetic example`} className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--bg-elevated)] p-4 text-sm leading-relaxed print:max-h-none print:overflow-visible"><code>{artifact.example}</code></pre>
               </div>
