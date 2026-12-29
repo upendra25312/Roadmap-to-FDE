@@ -195,7 +195,17 @@ test.describe('Roadmap to FDE', () => {
     await expect(status).toContainText('No clear bottleneck');
     await expect(status).toBeInViewport({ ratio: 1 });
     await answerSelfCheck(page, 'No');
-    await expect(status).toContainText('Stage 1: Discover, Stage 2: Prototype');
+    // A tie still gives one place to start; the rest are links.
+    await expect(status).toContainText('Start with Stage 1: Discover. 5 stages share your lowest score, 1/5');
+    await expect(status.locator('.btn-primary')).toHaveText('Open Discover');
+    await expect(status.getByRole('button', { name: 'Operate' })).toBeVisible();
+    // A changed answer removes the old result instead of leaving a wrong one.
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Yes', exact: true }).first().click();
+    await expect(status).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'No', exact: true }).first().click();
+    await dialog.getByRole('button', { name: 'Show suggested focus' }).click();
+    await expect(status).toBeInViewport({ ratio: 1 });
     // Ctrl+K must not replace the self-check and throw away the answers.
     await page.keyboard.press('Control+k');
     await expect(page.getByRole('dialog', { name: /suggested focus/i })).toBeVisible();

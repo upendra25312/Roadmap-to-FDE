@@ -203,7 +203,7 @@ export function AppShell() {
         <CommandPalette isOpen={overlay === 'search'} onClose={close} onSelect={handleSearchSelect} />
         {/* Mounted only while open, so it always starts from the saved scores. */}
         {overlay === 'selfCheck' && (
-          <DiagnosticModal savedScores={state.diagnosticScores} answers={state.selfCheckAnswers ?? {}} onAnswer={app.saveSelfCheckAnswer} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
+          <DiagnosticModal result={state.diagnosticScores} answers={state.selfCheckAnswers ?? {}} onAnswer={app.saveSelfCheckAnswer} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
         )}
         {overlay === 'checklist' && (
           <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null || state.selfCheckAnswers !== undefined} scores={state.diagnosticScores} onOpenSelfCheck={openSelfCheck} qualityCount={state.qualityChecks?.length ?? 0} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />

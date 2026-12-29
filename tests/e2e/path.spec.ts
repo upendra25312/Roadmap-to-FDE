@@ -21,10 +21,12 @@ const errorsOf = (page: Page) => {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   return errors;
 };
+/** One level choice; '' is Not assessed. */
+const level = (page: Page, name: string, value: string) => page.getByRole('group', { name: `${name}: your level`, includeHidden: true }).locator(`input[value="${value}"]`);
 const rate = async (page: Page, name: string, value: string) => {
-  const select = page.getByLabel(`${name}: your level`);
-  if (!(await select.isVisible())) await page.locator('summary', { hasText: name }).first().click();
-  await select.selectOption(value);
+  const choice = level(page, name, value);
+  if (!(await choice.isVisible())) await page.locator('summary', { hasText: name }).first().click();
+  await choice.check();
 };
 
 test.describe('Your path: rules', () => {
@@ -220,7 +222,7 @@ test.describe('Your path: in the browser', () => {
     await expect(page.getByLabel('Current role')).toHaveValue('pm');
     await page.getByLabel('Target pathway').selectOption('strategist');
     await page.locator('summary', { hasText: 'Programming' }).click();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('0');
+    await expect(level(page, 'Programming', '0')).toBeChecked();
   });
 
   for (const [device, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]] as const) {
@@ -244,23 +246,27 @@ test.describe('Your path: in the browser', () => {
       // Opening an entry rates nothing; level 0 is an answer, Not assessed is not.
       await next.getByRole('link', { name: 'Rate Programming' }).click();
       await expect(page.locator('[data-item-id="comp-programming"]')).toHaveAttribute('open', '');
-      await expect(page.getByLabel('Programming: your level')).toHaveValue('');
+      await expect(level(page, 'Programming', '')).toBeChecked();
       expect((await saved()).ratings).toEqual({});
-      await page.getByLabel('Programming: your level').selectOption('0');
+      await level(page, 'Programming', '0').check();
       await expect(next).toContainText('Work on Programming.');
       await expect(page.locator('section[aria-labelledby="result-h"]')).toContainText('This is a partial result.');
-      await page.getByLabel('Programming: your level').selectOption('');
+      await level(page, 'Programming', '').check();
       expect((await saved()).ratings).toEqual({});
-      await page.getByLabel('Programming: your level').selectOption('0');
+      await level(page, 'Programming', '0').check();
 
       await next.getByRole('link', { name: 'Open P01 API integration' }).click();
       const project = page.locator('[data-item-id="P01"]');
       await expect(project).toHaveAttribute('open', '');
       await project.getByRole('link', { name: 'Programming', exact: true }).click();
+      // Evidence is asked for once the level is reached, and saved evidence stays visible after that.
+      await expect(page.getByLabel('Programming: your evidence')).toHaveCount(0);
+      await level(page, 'Programming', '3').check();
       await page.getByLabel('Programming: your evidence').selectOption({ label: EVIDENCE_LEVELS[2] });
+      await level(page, 'Programming', '0').check();
       await page.reload();
       await expect(page.getByLabel('Programming: your evidence')).toHaveValue('2');
-      await expect(page.getByLabel('Programming: your level')).toHaveValue('0');
+      await expect(level(page, 'Programming', '0')).toBeChecked();
       await page.goBack();
       await expect(page.locator('h1')).toHaveText('Projects and evidence');
 
@@ -275,6 +281,29 @@ test.describe('Your path: in the browser', () => {
       expect(failed).toEqual([]);
     });
   }
+
+  test('rating walks through the essentials, then the recommended skills, and says how far you are', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, './path/assess/');
+    const entry = (id: string) => page.locator(`[data-item-id="comp-${id}"]`);
+    const essentials = COMPETENCIES.filter((c) => PATHWAYS[0].essential.some(([id]) => id === c.id));
+    const recommended = COMPETENCIES.filter((c) => PATHWAYS[0].recommended.some(([id]) => id === c.id));
+    // Starting from the second skill, the first one is still offered before any recommended skill.
+    const route = [...essentials.slice(1), essentials[0], recommended[0]];
+    await entry(route[0].id).locator('summary').click();
+    for (const [i, c] of route.slice(0, -1).entries()) {
+      await level(page, c.name, '2').check();
+      await expect(entry(c.id)).toContainText(`${i + 1} of ${essentials.length} essentials rated`);
+      if (i === 0) await expect(page.locator('section[aria-labelledby="result-h"]').getByRole('status')).toContainText(`So far, from 1 of ${essentials.length} essentials`);
+      await entry(c.id).getByRole('link', { name: `Next skill: ${route[i + 1].name}` }).click();
+      await expect(entry(route[i + 1].id)).toBeFocused();
+      await expect(entry(route[i + 1].id)).toHaveAttribute('open', '');
+      await expect(entry(c.id)).not.toHaveAttribute('open', '');
+    }
+    await expect(page.getByText('So far, from')).toHaveCount(0);
+    await entry(recommended[0].id).getByRole('link', { name: 'See my result' }).click();
+    await expect(page.locator('#result-h')).toBeInViewport();
+  });
 
   test('journey tiles reach their section, clear of the header', async ({ page }) => {
     for (const [label, id] of [['Your goal', 'matrix-h'], ['Assess', 'rate-h'], ['Plan', 'plan-h'], ['Evidence', 'evidence-h'], ['Readiness', 'result-h']]) {
@@ -326,7 +355,7 @@ test.describe('Your path: in the browser', () => {
     await expect(page.getByLabel('Study hours a week')).toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('Restore a backup').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
     await expect(page.getByText('Nothing changed.')).toBeVisible();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('1');
+    await expect(level(page, 'Programming', '1')).toBeChecked();
   });
 
   test('F30/F31: backup, confirmed reset and restore leave roadmap progress alone', async ({ page }) => {
@@ -339,12 +368,12 @@ test.describe('Your path: in the browser', () => {
     expect(JSON.parse(file).ratings.programming).toBe(2);
     await page.getByRole('button', { name: 'Reset answers' }).click();
     await page.getByRole('button', { name: 'Keep them' }).click();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(level(page, 'Programming', '2')).toBeChecked();
     await page.getByRole('button', { name: 'Reset answers' }).click();
     await page.getByRole('button', { name: 'Yes, delete my answers' }).click();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('');
+    await expect(level(page, 'Programming', '')).toBeChecked();
     await page.getByLabel('Restore a backup').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(file) });
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(level(page, 'Programming', '2')).toBeChecked();
     expect(await page.evaluate(() => localStorage.getItem('fde_map_state_v1'))).toBe(progress);
   });
 
@@ -367,17 +396,17 @@ test.describe('Your path: in the browser', () => {
     await dialog.locator('input[type="file"]').setInputFiles(file);
     await expect(dialog).toContainText('Backup restored.');
     await page.getByRole('button', { name: 'Close my progress' }).click();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(level(page, 'Programming', '2')).toBeChecked();
     await expect(page.getByLabel('Study hours a week')).toHaveValue('7');
     expect(await page.evaluate(() => localStorage.getItem('fde_map_state_v1'))).not.toContain('"path"');
 
     await page.getByLabel('Restore a backup').setInputFiles(file);
     await expect(page.getByText('Answers restored.')).toBeVisible();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(level(page, 'Programming', '2')).toBeChecked();
     const bare = { ...file, buffer: Buffer.from(JSON.stringify({ version: 1, completedProofIds: [] })) };
     await page.getByLabel('Restore a backup').setInputFiles(bare);
     await expect(page.getByText('Nothing changed.')).toBeVisible();
-    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(level(page, 'Programming', '2')).toBeChecked();
   });
 
   test('Resources links to the Your path pages', async ({ page }) => {

@@ -178,7 +178,8 @@ export function useAppState() {
   }, []);
 
   const saveSelfCheckAnswer = useCallback((id: string, yes: boolean) => {
-    setState((prev) => ({ ...prev, selfCheckAnswers: { ...prev.selfCheckAnswers, [id]: yes } }));
+    // A changed answer makes the old result wrong, so it goes until the reader asks for a new one.
+    setState((prev) => (prev.selfCheckAnswers?.[id] === yes ? prev : { ...prev, selfCheckAnswers: { ...prev.selfCheckAnswers, [id]: yes }, diagnosticScores: null }));
   }, []);
 
   const saveDiagnosticScores = useCallback(

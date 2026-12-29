@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
@@ -10,7 +10,7 @@ import { STAGE_PRACTICE } from '../../data/stagePath';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 
 interface DiagnosticModalProps {
-  savedScores: Record<StageId, number> | null;
+  result: Record<StageId, number> | null;
   answers: Record<string, boolean>;
   onAnswer: (id: string, yes: boolean) => void;
   onClose: () => void;
@@ -60,23 +60,21 @@ function toScores(answers: Record<string, boolean>): Record<StageId, number> {
   ) as Record<StageId, number>;
 }
 
-export function DiagnosticModal({ savedScores, answers, onAnswer, onClose, onSave, onOpenStage, stackLens }: DiagnosticModalProps) {
+export function DiagnosticModal({ result, answers, onAnswer, onClose, onSave, onOpenStage, stackLens }: DiagnosticModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const [result, setResult] = useState(savedScores);
 
   useFocusTrap(true, containerRef, onClose);
 
   const answered = ANSWER_IDS.filter((id) => id in answers).length;
   const lowest = result ? Math.min(...STAGE_IDS.map((id) => result[id])) : 0;
   const focus = result ? focusStages(result) : [];
-  const clear = focus.length === 0;
+  const first = focus[0] ?? STAGES[0];
+  const tied = focus.slice(1);
 
   const handleSubmit = () => {
-    const scores = toScores(answers);
-    onSave(scores);
     // The result must be on the page before it can be scrolled to.
-    flushSync(() => setResult(scores));
+    flushSync(() => onSave(toScores(answers)));
     resultRef.current?.scrollIntoView({ block: 'center' });
   };
 
@@ -166,27 +164,24 @@ export function DiagnosticModal({ savedScores, answers, onAnswer, onClose, onSav
               Suggested focus
             </div>
             <p className="mt-1 text-sm text-[var(--text-primary)]">
-              {clear
+              {focus.length === 0
                 ? 'No clear bottleneck. Next: run the loop on a new workflow, starting with discovery.'
-                : `Lowest score ${lowest}/5: ${focus
-                    .map((s) => `Stage ${s.number}: ${s.name}`)
-                    .join(', ')}.`}
+                : `Start with Stage ${first.number}: ${first.name}. ${tied.length ? `${focus.length} stages share your lowest score, ${lowest}/5, and this one comes first.` : `It has your lowest score, ${lowest}/5.`}`}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {(clear ? STAGES.slice(0, 1) : focus).map((stage) => (
-                <button
-                  key={stage.id}
-                  type="button"
-                  onClick={() => open(stage.id)}
-                  className="btn btn-primary btn-sm"
-                >
-                  Open {stage.name}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              ))}
-            </div>
+            <button type="button" onClick={() => open(first.id)} className="btn btn-primary btn-sm mt-3">
+              Open {first.name}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+            {tied.length > 0 && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm">
+                After that:
+                {tied.map((stage) => (
+                  <button key={stage.id} type="button" onClick={() => open(stage.id)} className="link min-h-11 cursor-pointer">{stage.name}</button>
+                ))}
+              </p>
+            )}
             <p className="mt-3 text-sm">
-              Then <Link to={`/path/assess/?item=comp-${STAGE_PRACTICE[(focus[0] ?? STAGES[0]).id].competencies[0]}`} onClick={onClose} className="link">rate the skills behind {(focus[0] ?? STAGES[0]).name}</Link>.
+              Then <Link to={`/path/assess/?item=comp-${STAGE_PRACTICE[first.id].competencies[0]}`} onClick={onClose} className="link">rate the skills behind {first.name}</Link>.
             </p>
           </div>
         )}
