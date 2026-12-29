@@ -193,6 +193,7 @@ test.describe('Roadmap to FDE', () => {
     await openCheck();
     await answerSelfCheck(page, 'Yes');
     await expect(status).toContainText('No clear bottleneck');
+    await expect(status).toBeInViewport({ ratio: 1 });
     await answerSelfCheck(page, 'No');
     await expect(status).toContainText('Stage 1: Discover, Stage 2: Prototype');
     // Ctrl+K must not replace the self-check and throw away the answers.
@@ -200,6 +201,18 @@ test.describe('Roadmap to FDE', () => {
     await expect(page.getByRole('dialog', { name: /suggested focus/i })).toBeVisible();
     await expect(page.getByText('12/12 answered')).toBeVisible();
     await page.getByRole('button', { name: 'Close self-check modal' }).click();
+    // Answers and result survive a reload, and My progress carries on from them.
+    await page.reload();
+    await checklist(page).click();
+    await expect(page.getByTestId('progress-next').getByRole('link')).toHaveText('Discover: One-page outcome spec');
+    await page.getByRole('button', { name: /^60-second self-check.*Focus: Discover and 4 more/ }).click();
+    await expect(page.getByText('12/12 answered')).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'No', exact: true, pressed: true })).toHaveCount(12);
+    await status.getByRole('link', { name: 'rate the skills behind Discover' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('[data-item-id="comp-discovery"]')).toHaveAttribute('open', '');
+    await expect(page.getByText('Your 60-second self-check suggests starting with Discover.')).toBeVisible();
+    await open(page, './');
     await checklist(page).click();
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Confirm Reset' }).click();
@@ -216,6 +229,61 @@ test.describe('Roadmap to FDE', () => {
     await expect(page).toHaveURL(/roadmap\/build\/#deliverables$/);
     await expect(page.locator('#deliverables')).toBeFocused();
     await expect(page.locator('#deliverables-h')).toBeInViewport();
+    // All 6 counted items can be ticked without opening anything.
+    await expect(page.locator('#deliverables input[type="checkbox"]:visible')).toHaveCount(6);
+  });
+
+  test('TC-10d: My progress names one next step in every situation', async ({ page }) => {
+    await open(page, './');
+    const next = page.getByTestId('progress-next');
+    const show = async (over: object | null, path?: object) => {
+      await page.evaluate(([v, p]) => { localStorage.clear(); if (v) localStorage.setItem('fde_map_state_v1', v); if (p) localStorage.setItem('fde_path_state_v1', p); }, [over && state(over), path && JSON.stringify({ version: 1, role: '', pathway: 'application', hours: null, ecosystem: 'Any', evidence: {}, done: [], ...path })]);
+      await page.reload();
+      await checklist(page).click();
+    };
+    const proof = STAGES.flatMap((s) => s.proofOfWork.map((p) => p.id));
+    const labs = STAGES.flatMap((s) => s.starterLabs.map((l) => l.id));
+    const scores = { hear: 5, prototype: 5, build: 1, ship: 3, run: 5 };
+    const build = STAGES.find((s) => s.id === 'build')!;
+
+    await show({ completedProofIds: [proof[0]] });
+    await expect(next.getByRole('link')).toHaveText(`Discover: ${STAGES[0].proofOfWork[1].title}`);
+    await show({ diagnosticScores: scores });
+    await expect(next.getByRole('link')).toHaveText(`Build: ${build.proofOfWork[0].title}`);
+    await show({ diagnosticScores: scores, completedProofIds: proof, completedLabIds: labs });
+    await expect(next.getByRole('link')).toHaveText(/^Rate yourself on /);
+    await show(null, { ratings: { programming: 0 } });
+    await expect(next.getByRole('link')).toHaveText('Work on Programming');
+    await next.getByRole('link').click();
+    await expect(page.locator('#result-h')).toBeInViewport();
+    // A half-finished check is kept, and a damaged one is refused rather than guessed at.
+    await show({ selfCheckAnswers: { 'hear-1': true } });
+    await page.getByRole('button', { name: /^60-second self-check.*Not finished/ }).click();
+    await expect(page.getByText('1/12 answered')).toBeVisible();
+    await show(null);
+    await next.getByRole('button', { name: 'Take the 60-second self-check' }).click();
+    await expect(page.getByText('0/12 answered')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(checklist(page)).toBeFocused();
+    await show({ selfCheckAnswers: { 'hear-1': 'yes' } });
+    expect(await page.evaluate(() => localStorage.getItem('fde_map_state_v1_unreadable'))).toContain('hear-1');
+  });
+
+  test('TC-10c: the menu stays on one line with every item ticked', async ({ page }) => {
+    await seed(page, state({ completedProofIds: STAGES.flatMap((s) => s.proofOfWork.map((p) => p.id)), completedLabIds: STAGES.flatMap((s) => s.starterLabs.map((l) => l.id)) }));
+    for (const width of [768, 859, 860, 1023, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, './');
+      await expect(checklist(page)).toHaveAccessibleName('My progress: 30 of 30 done');
+      const nav = page.getByRole('navigation', { name: 'Main navigation' });
+      await expect(nav).toBeVisible({ visible: width >= 860 });
+      await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible({ visible: width < 860 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width);
+      if (width < 860) continue;
+      const [links, button] = [(await nav.boundingBox())!, (await page.getByRole('button', { name: /^Search/ }).boundingBox())!];
+      expect(links.height, `${width}`).toBeLessThanOrEqual(45);
+      expect(links.x + links.width, `${width}`).toBeLessThanOrEqual(button.x);
+    }
   });
 
   test('TC-11: the mobile menu opens, closes with Escape and after navigation', async ({ page }) => {

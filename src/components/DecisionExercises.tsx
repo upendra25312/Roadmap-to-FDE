@@ -50,8 +50,8 @@ export function ArchitectureExplorer() {
       <h3>Request path and trust boundaries</h3>
       <ol className="grid gap-2 md:grid-cols-5 text-sm">{PARTS.map((item, index) => <li key={item.name} className="rounded-lg border border-[var(--border-strong)] p-3"><strong>{index + 1}. {item.name}</strong><span className="muted block">{item.responsibility}</span></li>)}</ol>
       <p className="muted text-sm">Direction: interface to backend to retrieval to model, then back to an agent. Tools require a new permission check. The account boundary is enforced before retrieval.</p>
-      <label className="block text-sm">Inspect a component
-        <select className="field mt-1 block w-full max-w-sm" value={part} onChange={(event) => setPart(event.target.value)}>{PARTS.map((item) => <option key={item.name}>{item.name}</option>)}</select>
+      <label className="grid grid-cols-1 gap-1 text-sm">Inspect a component
+        <select className="field w-full max-w-sm" value={part} onChange={(event) => setPart(event.target.value)}>{PARTS.map((item) => <option key={item.name}>{item.name}</option>)}</select>
       </label>
       <dl aria-live="polite" className="grid gap-2 text-sm sm:grid-cols-[9rem_1fr]">
         <dt className="font-semibold">Responsibility</dt><dd>{selected.responsibility}</dd>
@@ -81,11 +81,11 @@ export function ControlPlayground() {
         ))}
       </fieldset>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm">Simulated account
-          <select className="field mt-1 block w-full" value={account} onChange={(event) => setAccount(event.target.value)}><option value="globex">globex</option><option value="acme">acme</option></select>
+        <label className="grid grid-cols-1 gap-1 text-sm">Simulated account
+          <select className="field w-full" value={account} onChange={(event) => setAccount(event.target.value)}><option value="globex">globex</option><option value="acme">acme</option></select>
         </label>
-        <label className="text-sm">Seeded question
-          <select className="field mt-1 block w-full" onChange={(event) => setQuestion(event.target.value)} value={SEEDED.includes(question) ? question : ''}>
+        <label className="grid grid-cols-1 gap-1 text-sm">Seeded question
+          <select className="field w-full" onChange={(event) => setQuestion(event.target.value)} value={SEEDED.includes(question) ? question : ''}>
             <option value="">Custom question</option>
             {SEEDED.map((item) => <option key={item}>{item}</option>)}
           </select>
@@ -118,7 +118,7 @@ export function ControlPlayground() {
         </ul>
         <p className="muted text-sm">Ten seeded cases: keyword {evaluate('keyword').passed} of {CASES.length}, simulated {evaluate('simulated').passed} of {CASES.length}. The simulated version was written knowing EX-09 and EX-10, so its score is not evidence that it works. The held-out wording shows it still fails. Synthetic checks do not measure the quality of a real model’s answers.</p>
       </section>
-      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setAccount('globex'); setQuestion('How do I reset my password?'); }}>Reset demo</button>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setStrategy('keyword'); setAccount('globex'); setQuestion('How do I reset my password?'); }}>Reset demo</button>
     </div>
   );
 }

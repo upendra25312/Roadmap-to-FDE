@@ -324,3 +324,9 @@ export const AZURE_STAGE_TIPS: Record<StageId, string> = {
   ship: 'Gate the release on agreed evaluation and security cases, then rehearse rollback. Add specialist controls for risks the threat review identifies.',
   run: 'Review quality, eligible-user adoption, cost and incidents with the operational owner. Automate regression checks before expanding usage.',
 };
+
+/** The self-check's weakest stages, in roadmap order. Empty when every answer was yes. */
+export function focusStages(scores: Record<StageId, number>): StageData[] {
+  const lowest = Math.min(...STAGES.map((s) => scores[s.id]));
+  return lowest >= 5 ? [] : STAGES.filter((s) => scores[s.id] === lowest);
+}

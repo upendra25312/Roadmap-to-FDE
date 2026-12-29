@@ -95,7 +95,7 @@ test.describe('Upgrades: in the browser', () => {
     await page.reload();
     expect((await stored(page)).qualityChecks).toEqual(['hear:Names the user, sponsor and operational owner']);
     await page.getByRole('button', { name: /My progress/ }).first().click();
-    await expect(page.getByRole('dialog')).toContainText('self-checks ticked');
+    await expect(page.getByRole('dialog')).toContainText('quality checks ticked');
     await page.getByRole('dialog').locator('input[type="file"]').setInputFiles(backup(BASE));
     await expect(page.getByRole('dialog')).toContainText('Backup restored.');
     expect((await stored(page)).qualityChecks).toBeUndefined();

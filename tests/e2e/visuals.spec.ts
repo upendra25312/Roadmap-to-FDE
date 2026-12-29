@@ -221,3 +221,20 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('VIS-14: select.field controls stay single-line without wrapping the caret', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['./example/', './resources/governance/', './resources/tools/', './path/assess/']) {
+      await page.goto(path);
+      const selects = await page.locator('select.field').all();
+      expect(selects.length, `${path} ${width}`).toBeGreaterThan(0);
+      for (const select of selects) {
+        if (!(await select.isVisible())) continue;
+        const box = await select.boundingBox();
+        expect(box, `${path} ${width}`).not.toBeNull();
+        expect(box!.height, `${path} ${width}`).toBeLessThanOrEqual(48);
+      }
+    }
+  }
+});
+

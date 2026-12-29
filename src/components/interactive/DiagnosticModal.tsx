@@ -1,13 +1,18 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, X } from 'lucide-react';
 import type { StackLens, StageId } from '../../types/roadmap';
 import { PRO_BADGE } from '../../data/azure';
 import { PracticeCard } from '../azure/AzureLens';
-import { STAGES } from '../../data/stages';
+import { STAGES, focusStages } from '../../data/stages';
+import { STAGE_PRACTICE } from '../../data/stagePath';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 
 interface DiagnosticModalProps {
   savedScores: Record<StageId, number> | null;
+  answers: Record<string, boolean>;
+  onAnswer: (id: string, yes: boolean) => void;
   onClose: () => void;
   onSave: (scores: Record<StageId, number>) => void;
   onOpenStage: (stageId: StageId) => void;
@@ -40,34 +45,39 @@ const QUESTIONS: Record<StageId, string[]> = {
 };
 
 const STAGE_IDS = Object.keys(QUESTIONS) as StageId[];
-const TOTAL_QUESTIONS = STAGE_IDS.reduce((n, id) => n + QUESTIONS[id].length, 0);
+/** Answers are saved by position, so rewording a question keeps them. */
+const answerId = (stage: StageId, index: number) => `${stage}-${index + 1}`;
+const ANSWER_IDS = STAGE_IDS.flatMap((id) => QUESTIONS[id].map((_, i) => answerId(id, i)));
+const TOTAL_QUESTIONS = ANSWER_IDS.length;
 
 /** Scores stay on the 1-5 scale of fde_map_state_v1: 1 = no "yes", 5 = all "yes". */
 function toScores(answers: Record<string, boolean>): Record<StageId, number> {
   return Object.fromEntries(
     STAGE_IDS.map((id) => {
-      const yes = QUESTIONS[id].filter((q) => answers[q]).length;
+      const yes = QUESTIONS[id].filter((_, i) => answers[answerId(id, i)]).length;
       return [id, 1 + Math.round((4 * yes) / QUESTIONS[id].length)];
     })
   ) as Record<StageId, number>;
 }
 
-export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, stackLens }: DiagnosticModalProps) {
+export function DiagnosticModal({ savedScores, answers, onAnswer, onClose, onSave, onOpenStage, stackLens }: DiagnosticModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+  const resultRef = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState(savedScores);
 
   useFocusTrap(true, containerRef, onClose);
 
-  const answered = Object.keys(answers).length;
+  const answered = ANSWER_IDS.filter((id) => id in answers).length;
   const lowest = result ? Math.min(...STAGE_IDS.map((id) => result[id])) : 0;
-  const clear = lowest >= 5;
-  const focusStages = result ? STAGES.filter((s) => result[s.id] === lowest) : [];
+  const focus = result ? focusStages(result) : [];
+  const clear = focus.length === 0;
 
   const handleSubmit = () => {
     const scores = toScores(answers);
     onSave(scores);
-    setResult(scores);
+    // The result must be on the page before it can be scrolled to.
+    flushSync(() => setResult(scores));
+    resultRef.current?.scrollIntoView({ block: 'center' });
   };
 
   const open = (stageId: StageId) => {
@@ -119,7 +129,7 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
               <h3 className="text-[var(--accent)]">
                 {stage.number}. {stage.name}
               </h3>
-              {QUESTIONS[stage.id].map((question) => (
+              {QUESTIONS[stage.id].map((question, i) => (
                 <div
                   key={question}
                   role="group"
@@ -132,9 +142,9 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
                       <button
                         key={String(value)}
                         type="button"
-                        aria-pressed={answers[question] === value}
-                        onClick={() => setAnswers((prev) => ({ ...prev, [question]: value }))}
-                        className={`btn btn-sm ${answers[question] === value ? 'btn-primary' : 'btn-secondary'}`}
+                        aria-pressed={answers[answerId(stage.id, i)] === value}
+                        onClick={() => onAnswer(answerId(stage.id, i), value)}
+                        className={`btn btn-sm ${answers[answerId(stage.id, i)] === value ? 'btn-primary' : 'btn-secondary'}`}
                       >
                         {value ? 'Yes' : 'No'}
                       </button>
@@ -148,6 +158,7 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
 
         {result && (
           <div
+            ref={resultRef}
             role="status"
             className="mt-4 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-4"
           >
@@ -157,12 +168,12 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
             <p className="mt-1 text-sm text-[var(--text-primary)]">
               {clear
                 ? 'No clear bottleneck. Next: run the loop on a new workflow, starting with discovery.'
-                : `Lowest score ${lowest}/5: ${focusStages
+                : `Lowest score ${lowest}/5: ${focus
                     .map((s) => `Stage ${s.number}: ${s.name}`)
                     .join(', ')}.`}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {(clear ? STAGES.slice(0, 1) : focusStages).map((stage) => (
+              {(clear ? STAGES.slice(0, 1) : focus).map((stage) => (
                 <button
                   key={stage.id}
                   type="button"
@@ -174,6 +185,9 @@ export function DiagnosticModal({ savedScores, onClose, onSave, onOpenStage, sta
                 </button>
               ))}
             </div>
+            <p className="mt-3 text-sm">
+              Then <Link to={`/path/assess/?item=comp-${STAGE_PRACTICE[(focus[0] ?? STAGES[0]).id].competencies[0]}`} onClick={onClose} className="link">rate the skills behind {(focus[0] ?? STAGES[0]).name}</Link>.
+            </p>
           </div>
         )}
 

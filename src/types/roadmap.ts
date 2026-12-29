@@ -196,6 +196,8 @@ export interface AppStateV1 {
   diagnosticScores: Record<StageId, number> | null;
   /** Self-review ticks as "<stage>:<criterion>". Absent in older saves and backups. */
   qualityChecks?: string[];
+  /** 60-second self-check answers as "<stage>-<question number>". Absent in older saves and backups. */
+  selfCheckAnswers?: Record<string, boolean>;
 }
 
 export interface SearchDocument {

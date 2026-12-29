@@ -77,6 +77,10 @@ export function isValidAppState(value: unknown): value is AppStateV1 {
   if (obj.qualityChecks !== undefined && (!Array.isArray(obj.qualityChecks) || !obj.qualityChecks.every((x) => typeof x === 'string'))) {
     return false;
   }
+  if (obj.selfCheckAnswers !== undefined) {
+    const answers = obj.selfCheckAnswers;
+    if (!answers || typeof answers !== 'object' || !Object.values(answers).every((x) => typeof x === 'boolean')) return false;
+  }
   if (obj.diagnosticScores !== null) {
     if (typeof obj.diagnosticScores !== 'object') return false;
     const scores = obj.diagnosticScores as Record<string, unknown>;
@@ -173,6 +177,10 @@ export function useAppState() {
     });
   }, []);
 
+  const saveSelfCheckAnswer = useCallback((id: string, yes: boolean) => {
+    setState((prev) => ({ ...prev, selfCheckAnswers: { ...prev.selfCheckAnswers, [id]: yes } }));
+  }, []);
+
   const saveDiagnosticScores = useCallback(
     (scores: Record<StageId, number>) => {
       setState((prev) => ({ ...prev, diagnosticScores: scores }));
@@ -225,6 +233,7 @@ export function useAppState() {
     toggleProofId,
     toggleLabId,
     toggleQualityCheck,
+    saveSelfCheckAnswer,
     saveDiagnosticScores,
     exportStateJson,
     importStateJson,

@@ -57,7 +57,10 @@ test('control demo exposes identity, source, decision, limitation, and reset', a
   await expect(page.getByText('no permitted source').first()).toBeVisible();
   await page.getByLabel('Seeded question').selectOption('Can you reverse this charge and export a report?');
   await expect(page.getByText('Known limitation:')).toBeVisible();
+  const strategies = page.locator('input[name="strategy"]');
+  await strategies.last().check();
   await page.getByRole('button', { name: 'Reset demo' }).click();
+  await expect(strategies.first()).toBeChecked();
   await expect(page.getByLabel('Question', { exact: true })).toHaveValue('How do I reset my password?');
 });
 

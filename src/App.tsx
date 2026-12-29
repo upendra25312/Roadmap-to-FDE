@@ -131,7 +131,7 @@ export function AppShell() {
   }, [navigate]);
 
   useCommandPaletteShortcut(() => {
-    // Opening search would unmount the self-check and lose the answers.
+    // Opening search would close the self-check halfway through.
     if (overlay !== 'selfCheck') setOverlay('search');
   });
 
@@ -203,10 +203,10 @@ export function AppShell() {
         <CommandPalette isOpen={overlay === 'search'} onClose={close} onSelect={handleSearchSelect} />
         {/* Mounted only while open, so it always starts from the saved scores. */}
         {overlay === 'selfCheck' && (
-          <DiagnosticModal savedScores={state.diagnosticScores} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
+          <DiagnosticModal savedScores={state.diagnosticScores} answers={state.selfCheckAnswers ?? {}} onAnswer={app.saveSelfCheckAnswer} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
         )}
         {overlay === 'checklist' && (
-          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null} qualityCount={state.qualityChecks?.length ?? 0} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
+          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null || state.selfCheckAnswers !== undefined} scores={state.diagnosticScores} onOpenSelfCheck={openSelfCheck} qualityCount={state.qualityChecks?.length ?? 0} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
         )}
       </div>
     </AppContext.Provider>

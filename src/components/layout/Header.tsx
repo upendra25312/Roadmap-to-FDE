@@ -14,7 +14,7 @@ const NAV_LINKS = [
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center rounded-md px-3 text-[0.9375rem] font-medium ${
+  `flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 text-[0.9375rem] font-medium ${
     isActive ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'muted hover:text-[var(--text-primary)]'
   }`;
 
@@ -50,7 +50,7 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
           </Link>
         </div>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center min-[860px]:flex">
           {NAV_LINKS.map((l) => (
             <NavLink key={l.to} to={l.to} className={navClass}>
               {l.label}
@@ -84,7 +84,7 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
-            className="btn btn-secondary icon-btn btn-sm md:!hidden"
+            className="btn btn-secondary icon-btn btn-sm min-[860px]:!hidden"
           >
             {open ? <X aria-hidden="true" className="h-4 w-4" /> : <Menu aria-hidden="true" className="h-4 w-4" />}
           </button>
@@ -92,7 +92,7 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
       </div>
 
       {open && (
-        <nav aria-label="Menu" className="flex flex-col gap-1 border-t border-[var(--border-subtle)] px-4 py-3 md:hidden">
+        <nav aria-label="Menu" className="flex flex-col gap-1 border-t border-[var(--border-subtle)] px-4 py-3 min-[860px]:hidden">
           <Link to={stagePath('hear')} className="btn btn-primary">
             Start the roadmap
           </Link>

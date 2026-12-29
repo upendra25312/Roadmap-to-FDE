@@ -79,7 +79,9 @@ export function Entry({
     <details ref={ref} data-item-id={id} tabIndex={-1} className="card scroll-mt-20 !p-0">
       <summary className="px-4 py-3">
         <span className="font-semibold">{title}</span>
-        {note && <span className="muted ml-2 text-sm">{note}</span>}
+        {/* The space keeps a screen reader from running the two together. */}
+        {note && ' '}
+        {note && <span className="muted ml-1 text-sm">{note}</span>}
       </summary>
       <div className="space-y-3 border-t border-[var(--border-subtle)] px-4 py-3 text-sm">{children}</div>
     </details>

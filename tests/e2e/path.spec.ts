@@ -216,6 +216,7 @@ test.describe('Your path: in the browser', () => {
     await expect(page.locator('section[aria-labelledby="plan-h"]')).toContainText('80 hours');
     await expect(page.locator('section[aria-labelledby="plan-h"]')).toContainText('8 weeks');
     await page.reload();
+    await expect(page.locator('[data-item-id="comp-programming"] summary')).toContainText('Programming You: level 0');
     await expect(page.getByLabel('Current role')).toHaveValue('pm');
     await page.getByLabel('Target pathway').selectOption('strategist');
     await page.locator('summary', { hasText: 'Programming' }).click();
@@ -268,8 +269,8 @@ test.describe('Your path: in the browser', () => {
       await page.locator('[data-item-id="path-domain"]').getByRole('link', { name: 'Assess yourself for this pathway' }).click();
       await expect(page.getByLabel('Target pathway')).toHaveValue('domain');
       expect(await saved()).toMatchObject({ role: 'ba', pathway: 'domain', ratings: { programming: 0 }, evidence: { programming: 2 } });
-      await expect(page.locator('[data-item-id="comp-security"] summary')).toContainText('Essential · level 3');
-      await expect(page.locator('[data-item-id="comp-software"] summary')).toContainText('Baseline · level 2');
+      await expect(page.locator('[data-item-id="comp-security"] summary')).toContainText('You: not assessed · Essential · needs level 3');
+      await expect(page.locator('[data-item-id="comp-software"] summary')).toContainText('Baseline · needs level 2');
       expect(errors).toEqual([]);
       expect(failed).toEqual([]);
     });

@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
 import { usePathState } from '../../hooks/usePathState';
+import { useApp } from '../../context/app';
+import { STAGES, focusStages } from '../../data/stages';
+import { STAGE_PRACTICE } from '../../data/stagePath';
 import { PROJECTS } from '../../data/path/evidence';
 import { COMPETENCIES, EVIDENCE_LEVELS, LEVELS, PATHWAYS, ROLES, STAGE_ORDER, competency, need, type CompetencyId, type Target } from '../../data/path/model';
 import { ECOSYSTEMS, READINESS, assess, emptyPath, fromBackup, nextStep, validHours, type PathState, type Readiness } from '../../lib/path';
@@ -71,6 +74,8 @@ function NextStepCard({ state }: { state: PathState }) {
 
 export default function AssessPage() {
   const { state, update, saveFailed } = usePathState();
+  const { state: { diagnosticScores }, openSelfCheck } = useApp();
+  const startStage = diagnosticScores && (focusStages(diagnosticScores)[0] ?? STAGES[0]);
   const [hoursText, setHoursText] = useState(state.hours?.toString() ?? '');
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState('');
@@ -94,7 +99,7 @@ export default function AssessPage() {
   const hoursInvalid = hoursText !== '' && !validHours(Number(hoursText));
   const needText = (id: CompetencyId) => {
     const { label, level } = need(chosen, id);
-    return level ? `${label} · level ${level}` : 'Optional for this pathway';
+    return level ? `${label} · needs level ${level}` : 'Optional for this pathway';
   };
   const openEssentials = result.mandatoryOpen.length - result.essentialGaps.length;
   const plan: Target[] = [...result.essentialGaps, ...result.recommendedGaps];
@@ -157,12 +162,15 @@ export default function AssessPage() {
       <section aria-labelledby="rate-h" className="space-y-3">
         <h2 id="rate-h">Rate yourself</h2>
         <p className="muted prose-width text-sm">Open a competency to rate it. Opening it changes nothing.</p>
+        {startStage
+          ? <p className="text-sm"><strong>Your 60-second self-check suggests starting with {startStage.name}.</strong> Rate these first:{' '}{STAGE_PRACTICE[startStage.id].competencies.map((id) => <Link key={id} to={`/path/assess/?item=comp-${id}`} className="link mr-3 inline-block py-1">{competency(id).name}</Link>)}</p>
+          : <p className="text-sm">Not sure where to start? <button type="button" onClick={openSelfCheck} className="link min-h-11 cursor-pointer">Take the 60-second self-check</button></p>}
         <p id="evidence-h" className="muted prose-width scroll-mt-20 text-sm"><strong>Your level and your evidence are separate.</strong> This site checks neither. Choose “External review reported by user” only if someone else really reviewed the work.</p>
         {STAGE_ORDER.map((stage) => (
           <div key={stage} className="space-y-2">
             <h3 className="!text-base">{stage}</h3>
             {COMPETENCIES.filter((c) => c.stage === stage).map((c) => (
-              <Entry key={c.id} id={`comp-${c.id}`} title={c.name} note={needText(c.id)}>
+              <Entry key={c.id} id={`comp-${c.id}`} title={c.name} note={<><span className={state.ratings[c.id] === undefined ? '' : 'font-semibold text-[var(--text-primary)]'}>You: {state.ratings[c.id] === undefined ? 'not assessed' : `level ${state.ratings[c.id]}`}</span> · {needText(c.id)}</>}>
                 <p>{c.description}</p>
                 <p><strong>Objective:</strong> {c.objective} <strong>Exercise:</strong> {c.exercise} <strong>Evidence:</strong> {c.evidence}</p>
                 <p className="muted">Practice budget: about {c.hours} hours from no exposure to working independently. It is our estimate for planning, and your pace will differ.{c.prerequisites.length > 0 && ` Builds on ${c.prerequisites.map((id) => competency(id).name.toLowerCase()).join(' and ')}.`}</p>

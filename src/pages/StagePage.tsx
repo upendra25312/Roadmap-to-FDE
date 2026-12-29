@@ -148,7 +148,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
           );
         })}
         </div>
-        <Disclosure title="Practice exercises">
+        <Disclosure title="Practice exercises" open>
           <ul className="space-y-4">
             {stage.starterLabs.map((lab) => (
               <li key={lab.id}>

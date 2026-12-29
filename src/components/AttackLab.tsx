@@ -18,8 +18,8 @@ export function AttackLab() {
       <h2 id="attack-h">Try an attack</h2>
       <p className="muted prose-width text-sm">Pick an attack, switch controls on and off, and see which ones stop it in code. This is a teaching model with invented data: no model runs, and a real system needs its own tests.</p>
       <div className="card space-y-4 text-sm">
-        <label className="block">Attack
-          <select className="field mt-1 block w-full" value={attackId} onChange={(e) => setAttackId(e.target.value)}>
+        <label className="grid grid-cols-1 gap-1">Attack
+          <select className="field w-full" value={attackId} onChange={(e) => setAttackId(e.target.value)}>
             {ATTACKS.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
           </select>
         </label>

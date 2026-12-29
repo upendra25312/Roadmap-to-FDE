@@ -1,19 +1,24 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, RotateCcw, Upload, X } from 'lucide-react';
-import { STAGES, TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
+import { ArrowRight, ChevronRight, RotateCcw, Upload, X } from 'lucide-react';
+import type { StageId } from '../../types/roadmap';
+import { STAGES, TOTAL_CHECKPOINTS, focusStages, stagePath } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { DownloadButton } from '../ui/Primitives';
-import { COMPETENCIES } from '../../data/path/model';
+import { COMPETENCIES, competency } from '../../data/path/model';
 import { QUALITY_IDS } from '../../data/stageLearning';
 import { restorePath, usePathState } from '../../hooks/usePathState';
-import { CRITERION_IDS, emptyPath, fromBackup, type PathState } from '../../lib/path';
+import { CRITERION_IDS, emptyPath, fromBackup, nextStep, type PathState } from '../../lib/path';
+
+const ROW = 'flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]';
 
 interface ProgressModalProps {
   completedProofIds: string[];
   completedLabIds: string[];
   /** Saved self-check answers can also be backed up and reset. */
   hasSelfCheck: boolean;
+  scores: Record<StageId, number> | null;
+  onOpenSelfCheck: () => void;
   /** Quality criteria ticked in self-review, across all stages. */
   qualityCount: number;
   exportJson: string;
@@ -26,6 +31,8 @@ export function ProgressModal({
   completedProofIds,
   completedLabIds,
   hasSelfCheck,
+  scores,
+  onOpenSelfCheck,
   qualityCount,
   exportJson,
   onClose,
@@ -45,6 +52,21 @@ export function ProgressModal({
   const rated = Object.keys(path.ratings).length;
   const hasPath = JSON.stringify(path) !== JSON.stringify(emptyPath());
   const hasRoadmap = totalCompleted > 0 || hasSelfCheck || qualityCount > 0;
+
+  // One next step across all three: self-check first, then its weakest stage, then the skill ratings.
+  const focus = scores ? focusStages(scores) : [];
+  const isOpen = ({ id }: { id: string }) => !completedProofIds.includes(id) && !completedLabIds.includes(id);
+  const nextStage = [...focus, ...STAGES].find((s) => [...s.proofOfWork, ...s.starterLabs].some(isOpen));
+  const nextItem = nextStage && [...nextStage.proofOfWork, ...nextStage.starterLabs].find(isOpen);
+  const pathStep = nextStep(path);
+  const pathVerb = { assess: 'Rate yourself on', gap: 'Work on', evidence: 'Record evidence for' };
+  const next = !hasRoadmap && !hasPath
+    ? null
+    : nextStage && nextItem && hasRoadmap
+      ? { to: `${stagePath(nextStage.id)}#deliverables`, label: `${nextStage.name}: ${nextItem.title}`, why: focus.includes(nextStage) ? 'From the weakest stage in your self-check.' : 'The first item you have not ticked.' }
+      : pathStep.kind === 'compare'
+        ? { to: '/path/jobs/', label: 'Compare yourself with a job posting', why: 'Your essential skills are rated, with evidence recorded.' }
+        : { to: '/path/assess/#result-h', label: `${pathVerb[pathStep.kind]} ${competency(pathStep.id!).name}`, why: 'From your answers in Your path.' };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -97,7 +119,7 @@ export function ProgressModal({
             </h2>
             <p className="mt-1 text-sm font-medium">Track what you’ve practised. Open a stage and tick items as you finish them.</p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {totalCompleted} of {TOTAL_CHECKPOINTS} done: things to produce and practice exercises.{qualityCount > 0 && ` ${qualityCount} of ${QUALITY_IDS.size} self-checks ticked.`} Saved in this browser only.
+              {totalCompleted} of {TOTAL_CHECKPOINTS} done: things to produce and practice exercises.{qualityCount > 0 && ` ${qualityCount} of ${QUALITY_IDS.size} quality checks ticked.`} Saved in this browser only.
             </p>
           </div>
           <button
@@ -110,7 +132,28 @@ export function ProgressModal({
           </button>
         </div>
 
+        <div data-testid="progress-next" className="mt-4 rounded-xl bg-[var(--accent-soft)] p-3.5 text-sm">
+          <h3 className="!text-sm">Next step</h3>
+          {next ? (
+            <Link to={next.to} onClick={onClose} className="btn btn-primary btn-sm mt-2">
+              {next.label} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+            </Link>
+          ) : (
+            <button type="button" onClick={onOpenSelfCheck} className="btn btn-primary btn-sm mt-2">
+              Take the 60-second self-check
+            </button>
+          )}
+          <p className="mt-2">{next ? next.why : 'It suggests which stage to start with.'}</p>
+        </div>
+
         <div className="mt-4 space-y-2.5">
+          <button type="button" onClick={onOpenSelfCheck} className={`${ROW} w-full cursor-pointer text-left`}>
+            <span className="font-semibold">60-second self-check</span>
+            <span className="muted flex items-center gap-2 text-right">
+              {!scores ? (hasSelfCheck ? 'Not finished' : 'Not taken') : focus.length === 0 ? 'No clear bottleneck' : `Focus: ${focus[0].name}${focus.length > 1 ? ` and ${focus.length - 1} more` : ''}`}
+              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </span>
+          </button>
           {STAGES.map((stage) => {
             const done =
               stage.proofOfWork.filter((p) => completedProofIds.includes(p.id)).length +
@@ -120,7 +163,7 @@ export function ProgressModal({
                 key={stage.id}
                 to={{ pathname: stagePath(stage.id), hash: 'deliverables' }}
                 onClick={onClose}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                className={ROW}
               >
                 <span className="font-semibold">{stage.number}. {stage.name}</span>
                 <span className="muted flex items-center gap-2 tabular-nums">
@@ -133,7 +176,7 @@ export function ProgressModal({
           <Link
             to="/path/assess/"
             onClick={onClose}
-            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+            className={ROW}
           >
             <span className="font-semibold">Your path</span>
             <span className="muted flex items-center gap-2 text-right tabular-nums">
