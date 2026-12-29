@@ -8,12 +8,12 @@ export function TrackChooser() {
         <li className="card space-y-1 !p-4 text-sm">
           <h3 className="!text-base">Delivering an AI system</h3>
           <p className="muted">You have a customer problem to take to production.</p>
-          <p className="flex flex-wrap gap-x-4"><Link to="/roadmap/" className="link">Five-stage roadmap</Link><Link to="/example/" className="link">Worked example</Link></p>
+          <p className="flex flex-wrap gap-x-4"><Link to="/roadmap/" className="link inline-block py-1">Five-stage roadmap</Link><Link to="/example/" className="link inline-block py-1">Worked example</Link></p>
         </li>
         <li className="card space-y-1 !p-4 text-sm">
           <h3 className="!text-base">Moving into an FDE role</h3>
           <p className="muted">You want to know your gaps and build evidence.</p>
-          <p className="flex flex-wrap gap-x-4"><Link to="/path/roles/" className="link">1. Start from your role</Link><Link to="/path/assess/" className="link">2. Assess</Link><Link to="/path/projects/" className="link">3. Build a project</Link></p>
+          <p className="flex flex-wrap gap-x-4"><Link to="/path/roles/" className="link inline-block py-1">1. Start from your role</Link><Link to="/path/assess/" className="link inline-block py-1">2. Assess</Link><Link to="/path/projects/" className="link inline-block py-1">3. Build a project</Link></p>
         </li>
       </ul>
     </section>
