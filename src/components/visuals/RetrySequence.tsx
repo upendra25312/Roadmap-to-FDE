@@ -31,8 +31,8 @@ export function RetrySequence() {
         ))}
       </div>
       <div className="flex gap-2">
-        <button type="button" className="btn btn-secondary btn-sm" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous</button>
-        <button type="button" className="btn btn-secondary btn-sm" disabled={step === DELIVERIES.length - 1} onClick={() => setStep(step + 1)}>Next step</button>
+        <button type="button" className="btn btn-secondary btn-sm" aria-disabled={step === 0} onClick={() => setStep(Math.max(step - 1, 0))}>Previous</button>
+        <button type="button" className="btn btn-secondary btn-sm" aria-disabled={step === DELIVERIES.length - 1} onClick={() => setStep(Math.min(step + 1, DELIVERIES.length - 1))}>Next step</button>
       </div>
     </Visual>
   );

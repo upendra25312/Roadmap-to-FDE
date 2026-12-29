@@ -1,11 +1,5 @@
 export { MARKET_LAST_CHECKED } from './verification';
 
-export const INDIA_PUBLISHED_COMPARISON = {
-  summary:
-    'One published article (September 2026) lists 0–2 yrs ₹18–28 LPA, 3–6 yrs ₹28–55 LPA, 6+ yrs ₹55–90+ LPA, and quotes a Glassdoor India all-level average of ₹13–17 LPA.',
-  link: { label: 'Simpliaxis salary article', url: 'https://www.simpliaxis.com/resources/forward-deployed-engineer-salary-in-india' },
-};
-
 export const MAY_2026_CAPITAL_EVENTS = [
   {
     title: 'OpenAI — "The Deployment Company" (DeployCo)',

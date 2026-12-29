@@ -46,16 +46,6 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
     ],
   },
   {
-    id: 'src-india-comp',
-    category: 'Market Context',
-    title: 'India FDE Pay: One Published Article',
-    details:
-      "Not checked by us. The linked article reports these figures; we show no estimates of our own.",
-    links: [
-      { label: 'Simpliaxis salary article', url: 'https://www.simpliaxis.com/resources/forward-deployed-engineer-salary-in-india' },
-    ],
-  },
-  {
     id: 'src-owasp-2026',
     category: 'Technical Standard',
     title: 'OWASP GenAI LLM Top 10 (2026 Edition)',

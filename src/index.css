@@ -80,11 +80,11 @@ code, pre, .font-mono { font-family: var(--font-mono); }
     border-radius: 0.5rem; border: 1px solid transparent; padding: 0.5rem 1rem;
     font-size: 0.9375rem; font-weight: 600; cursor: pointer;
   }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background-color: #b0246a; background-image: var(--grad); color: #fff; }
-  .btn-primary:not(:disabled):hover { filter: brightness(1.12); }
+  .btn-primary:not(:disabled, [aria-disabled='true']):hover { filter: brightness(1.12); }
   .btn-secondary { border-color: var(--border-strong); background: var(--bg-surface); color: var(--text-primary); }
-  .btn-secondary:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+  .btn-secondary:not(:disabled, [aria-disabled='true']):hover { border-color: var(--accent); background: var(--accent-soft); }
   .btn-sm { min-height: 2.75rem; padding: 0.35rem 0.75rem; font-size: 0.875rem; }
   @media (min-width: 640px) { .btn-sm { min-height: 2.25rem; } }
   .icon-btn { width: 2.75rem; padding: 0; }

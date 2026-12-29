@@ -281,6 +281,7 @@ test.describe('Roadmap to FDE', () => {
     const tasks = page.getByLabel('Monthly Tasks');
     await tasks.fill('');
     await expect(tasks).toHaveValue('');
+    await expect(body).not.toContainText(/(Above|Below) Manual Baseline/);
     await tasks.pressSequentially('3');
     await expect(tasks).toHaveValue('3');
     const escalated = page.getByLabel('% Escalated to Human');
@@ -291,7 +292,7 @@ test.describe('Roadmap to FDE', () => {
   test('TC-15: every factual source and case study has an https link', async ({ page }) => {
     await open(page, './about/');
     const cards = page.locator('[data-source-id]');
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(6);
     for (const card of await cards.all()) {
       await expect(card.locator('a[href^="https://"]').first()).toHaveAttribute('rel', 'noopener noreferrer');
     }

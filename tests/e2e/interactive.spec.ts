@@ -56,13 +56,15 @@ test.describe('interactive visuals: in the browser', () => {
       await page.getByRole('button', { name: 'Next step' }).click();
       await expect(page.getByTestId('receipt')).toContainText(expected);
     }
+    await expect(page.getByRole('button', { name: 'Next step' })).toBeFocused();
 
     await page.goto('./roadmap/prototype/');
     await expect(page.getByTestId('gauge-Failure risk')).toContainText('High');
     await page.getByRole('checkbox', { name: /Read a free-text request/ }).check();
     await page.getByRole('checkbox', { name: /Draft the reply/ }).check();
     await expect(page.getByTestId('gauge-Failure risk')).toContainText('Low');
-    await page.getByRole('button', { name: /^Approve: Refund/ }).click();
+    await page.getByRole('button', { name: /^Approve: Refund/ }).press('Enter');
+    await expect(page.getByRole('button', { name: /^Approve: Refund/ })).toBeFocused();
     await expect(page.getByRole('log')).toContainText('Approved: Refund');
     await expect(page.getByRole('button', { name: /^Reject: Refund/ })).toBeDisabled();
 

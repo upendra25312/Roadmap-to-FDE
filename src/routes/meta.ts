@@ -24,7 +24,7 @@ export const PAGES: PageMeta[] = [
   { path: '/resources/governance/', title: 'Governance and safety', description: 'Controls around a model call, what each can and cannot guarantee, and an OWASP GenAI LLM Top 10 (2026) map.' },
   { path: '/resources/lessons/', title: 'Lessons from deployments', description: 'Air Canada and Klarna: reported facts, our interpretation and recommended controls, kept separate.' },
   { path: '/resources/calculator/', title: 'Cost-per-task calculator', description: 'Estimate token, escalation and fixed costs per task, payback and break-even.' },
-  { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements and one article on India pay.' },
+  { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements.' },
   { path: '/path/', title: 'Your path to FDE', description: 'Move into an AI-focused Forward Deployed Engineer (FDE) role: compare pathways, role transitions, essential coding skills, and what evidence to show.' },
   { path: '/path/assess/', title: 'Assess and plan your FDE path', description: 'Rate your competencies, see mandatory and evidence gaps and get a study plan. Answers stay in your browser.' },
   { path: '/path/roles/', title: 'Move to FDE from your role', description: 'Fifteen starting points, from project manager to AI engineer: what transfers and what is missing.' },

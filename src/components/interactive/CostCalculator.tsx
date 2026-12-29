@@ -197,7 +197,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
             </a>
           )}
         </div>
-        <Badge tone={metrics.monthlyCapacityDelta >= 0 ? 'accent' : 'risk'}>{metrics.monthlyCapacityDelta >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}</Badge>
+        {invalidFields.length === 0 && <Badge tone={metrics.monthlyCapacityDelta >= 0 ? 'accent' : 'risk'}>{metrics.monthlyCapacityDelta >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}</Badge>}
       </div>
 
       <div role="group" aria-label="Example scenarios" className="flex flex-wrap items-center gap-2">

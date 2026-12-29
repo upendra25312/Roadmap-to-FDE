@@ -44,7 +44,7 @@ export function AgentVsScript() {
                 {write.blocked ? <span className="font-semibold text-[var(--status-risk)]">Blocked</span> : (
                   <span className="flex gap-2">
                     {(['Approve', 'Reject'] as const).map((action) => (
-                      <button key={action} type="button" disabled={decided} aria-label={`${action}: ${write.title}`} className="btn btn-secondary btn-sm" onClick={() => setLog((prev) => [...prev, { id: write.id, line: `${action === 'Approve' ? 'Approved' : 'Rejected'}: ${write.title}` }])}>{action}</button>
+                      <button key={action} type="button" aria-disabled={decided} aria-label={`${action}: ${write.title}`} className="btn btn-secondary btn-sm" onClick={() => !decided && setLog((prev) => [...prev, { id: write.id, line: `${action === 'Approve' ? 'Approved' : 'Rejected'}: ${write.title}` }])}>{action}</button>
                     ))}
                   </span>
                 )}
