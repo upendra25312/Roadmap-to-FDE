@@ -308,6 +308,16 @@ test.describe('Your path: in the browser', () => {
     await expect(page.getByRole('region', { name: 'Competencies by pathway' }).getByText('Yours')).toHaveCount(0);
   });
 
+  test('study hours changed in another tab show in this one', async ({ page, context }) => {
+    await page.goto('./path/assess/');
+    const other = await context.newPage();
+    await other.goto('./path/assess/');
+    await page.getByLabel('Study hours a week').fill('5');
+    await expect(other.getByLabel('Study hours a week')).toHaveValue('5');
+    await other.getByLabel('Study hours a week').fill('20');
+    await expect(page.getByLabel('Study hours a week')).toHaveValue('20');
+  });
+
   test('F17/F33: bad hours and a bad backup file are refused', async ({ page }) => {
     await open(page, './path/assess/');
     await rate(page, 'Programming', '1');

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
-import { PATH_RESTORED, usePathState } from '../../hooks/usePathState';
+import { usePathState } from '../../hooks/usePathState';
 import { PROJECTS } from '../../data/path/evidence';
 import { COMPETENCIES, EVIDENCE_LEVELS, LEVELS, PATHWAYS, ROLES, STAGE_ORDER, competency, need, type CompetencyId, type Target } from '../../data/path/model';
 import { ECOSYSTEMS, READINESS, assess, emptyPath, fromBackup, nextStep, validHours, type PathState, type Readiness } from '../../lib/path';
@@ -76,12 +76,9 @@ export default function AssessPage() {
   const [message, setMessage] = useState('');
   useItemFocus();
 
-  // The hours box keeps its own text, so a restore from My progress has to refill it.
-  useEffect(() => {
-    const refill = (event: Event) => setHoursText((event as CustomEvent<PathState>).detail.hours?.toString() ?? '');
-    window.addEventListener(PATH_RESTORED, refill);
-    return () => window.removeEventListener(PATH_RESTORED, refill);
-  }, []);
+  // The box keeps its own text while you type. A change from another tab or a restore refills it.
+  const typed = validHours(Number(hoursText)) ? Number(hoursText) : null;
+  if (typed !== state.hours) setHoursText(state.hours?.toString() ?? '');
 
   const result = assess(state);
   const { chosen } = result;
