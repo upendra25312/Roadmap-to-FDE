@@ -19,7 +19,20 @@ import { STAGE_LEARNING } from '../data/stageLearning';
 import { ArtifactViewer } from '../components/StageLearning';
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { BriefActions, BriefDone, BriefExample, BriefFlow, BriefMistakes, More, ProductIcon } from '../components/StageBrief';
-import type { StageData } from '../types/roadmap';
+import { AgentVsScript } from '../components/visuals/AgentVsScript';
+import { DeploymentBoundary } from '../components/visuals/DeploymentBoundary';
+import { PermissionShelves } from '../components/visuals/PermissionShelves';
+import { RetrySequence } from '../components/visuals/RetrySequence';
+import { WalkAwayCheck } from '../components/visuals/WalkAwayCheck';
+import type { StageData, StageId } from '../types/roadmap';
+
+/** The interactive visuals each stage carries, with the id its "On this page" link jumps to. */
+const STAGE_VISUALS: Partial<Record<StageId, { anchor: string; content: ReactNode }>> = {
+  hear: { anchor: 'walk-away', content: <WalkAwayCheck /> },
+  prototype: { anchor: 'agent-or-script', content: <AgentVsScript /> },
+  build: { anchor: 'shelves', content: <><PermissionShelves /><RetrySequence /></> },
+  ship: { anchor: 'boundary', content: <DeploymentBoundary /> },
+};
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -50,6 +63,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
   const learning = STAGE_LEARNING[stage.id];
   const gate = STAGE_GATES[stage.id];
   const depth = STAGE_DEPTH[stage.id];
+  const visual = STAGE_VISUALS[stage.id];
   const ticked = new Set(state.qualityChecks ?? []);
   const tools = TOOLS.filter((t) => t.stageIds.includes(stage.id));
   const templates = TEMPLATES.filter((t) => t.stageIds.includes(stage.id));
@@ -81,7 +95,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
           </div>
         </div>
         <nav aria-label="On this page" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {[['visual', 'Visual'], ['actions', 'Actions'], ['artifact', 'Example and rubric'], ['deliverables', 'Deliverables'], ['completion', 'Ready to move on?'], ['mistakes', 'Mistakes'], ['tools', 'Tools'], ['templates', 'Templates']].map(([id, label]) => (
+          {[['visual', 'Visual'], ...(visual ? [[visual.anchor, 'Try it']] : []), ['actions', 'Actions'], ['artifact', 'Example and rubric'], ['deliverables', 'Deliverables'], ['completion', 'Ready to move on?'], ['mistakes', 'Mistakes'], ['tools', 'Tools'], ['templates', 'Templates']].map(([id, label]) => (
             <Link key={id} to={{ hash: id }} className="link">{label}</Link>
           ))}
         </nav>
@@ -90,6 +104,9 @@ export default function StagePage({ stage }: { stage: StageData }) {
       <Section id="visual" title="How the decision works">
         <BriefFlow id={stage.id} />
       </Section>
+
+      {/* Keyed so a visual starts fresh when the stage changes. */}
+      {visual && <div key={stage.id} className="space-y-12">{visual.content}</div>}
 
       <Section id="actions" title="What to do">
         <BriefActions id={stage.id} actions={stage.actions} />
@@ -161,6 +178,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
           <Check label={`Built: ${gate.build}`} checked={ticked.has(buildId(stage.id))} onChange={() => toggleQualityCheck(buildId(stage.id))} />
           <Check label={`Checkpoint: ${gate.explain}`} checked={ticked.has(explainId(stage.id))} onChange={() => toggleQualityCheck(explainId(stage.id))} />
         </div>
+        {stage.id === 'run' && <p className="text-sm">Still the right engagement? <Link to={{ pathname: stagePath('hear'), hash: 'walk-away' }} className="link">Run the walk-away check</Link>.</p>}
       </Section>
 
       {depth && (

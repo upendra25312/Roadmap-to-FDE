@@ -2,6 +2,8 @@ import { Capabilities } from '../components/Capabilities';
 import { AzureStepRoadmapDiagram } from '../components/interactive/AzureStepRoadmapDiagram';
 import { StageList } from '../components/StageList';
 import { StageTracks } from '../components/StageTracks';
+import { Lifecycle } from '../components/visuals/Lifecycle';
+import { ProgressOverview } from '../components/visuals/ProgressOverview';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { Disclosure, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
@@ -21,6 +23,9 @@ export default function RoadmapPage() {
         <StageList />
         <button type="button" onClick={openSelfCheck} className="btn btn-secondary">Take the 60-second self-check</button>
       </div>
+
+      <Lifecycle />
+      <ProgressOverview />
 
       <Capabilities />
 

@@ -111,6 +111,16 @@ export function buildSearchIndex(): SearchDocument[] {
   for (const i of INTERVIEWS) path(`interview-${i.id}`, `${i.topic} practice`, 'Interview practice', '/path/interviews/', i.scenario);
   for (const c of CREDENTIALS) path(`cred-${c.id}`, c.title, `Certification · ${c.issuer}`, '/path/credentials/', c.type);
 
+  for (const [id, title, route, keywords] of [
+    ['lifecycle', 'Walk the five stages', '/roadmap/', 'backward gate re-scope walk away exit criterion feedback loop'],
+    ['progress', 'Roadmap at a glance', '/roadmap/', 'progress tracker build it checkpoint hours'],
+    ['shelves', 'Locked library shelves', '/roadmap/build/', 'permission aware retrieval ACL sales HR leak'],
+    ['agent-or-script', 'Script or agent?', '/roadmap/prototype/', 'deterministic cost latency approval queue audit log MCP'],
+    ['retries', 'Retries and tenant boundaries', '/roadmap/build/', 'idempotency duplicate conflict multi-tenant isolation'],
+    ['boundary', 'Where the data goes', '/roadmap/launch/', 'CISO provider API customer cloud self-hosted VPC data residency'],
+    ['walk-away', 'Should you walk away?', '/roadmap/discover/', 'champion political contract value qualification'],
+  ]) docs.push({ id, kind: 'path', title, subtitle: 'Interactive visual', keywords, route, hash: id });
+
   return [...docs, ...azureDocs(), ...cloudDocs()];
 }
 

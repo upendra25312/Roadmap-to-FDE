@@ -262,6 +262,15 @@ svg.tile-icon { padding: 0.2rem; }
 }
 @keyframes pop { from { transform: scale(0); } }
 
+/* Interactive visuals. The dashed line is always drawn; only its movement and the flash need motion. */
+.flow-line { height: 2px; background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 12px); }
+@media (prefers-reduced-motion: no-preference) {
+  .flow-line { animation: flow 0.8s linear infinite; }
+  .flow-back { animation-direction: reverse; }
+  .flash { animation: lit 0.6s ease; }
+}
+@keyframes flow { to { background-position: 12px 0; } }
+
 @keyframes rail-x { from { transform: scale(0, 1); } to { transform: none; } }
 @keyframes rail-y { from { transform: scale(1, 0); } to { transform: none; } }
 @keyframes lit { 40% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); } }
