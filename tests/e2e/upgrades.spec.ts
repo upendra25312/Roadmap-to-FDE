@@ -160,9 +160,16 @@ test.describe('readiness content in the browser', () => {
     await expect(page.getByRole('region', { name: 'How the roles usually differ' })).toBeVisible();
     await page.goto('./path/break-in/');
     await expect(page.getByRole('heading', { level: 1, name: 'Break into FDE' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^90-day sprint/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^6 months or more/ })).toBeVisible();
+    await expect(page.getByText('about 285 hours')).toBeVisible();
     await expect(page.getByText('About 20 hours, or 7 weeks')).toBeVisible();
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    // The site keeps its own theme setting, so dark has to be set there and not through the browser.
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((state) => localStorage.setItem('fde_map_state_v1', JSON.stringify(state)), { ...BASE, theme });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

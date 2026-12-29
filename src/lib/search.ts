@@ -106,7 +106,7 @@ export function buildSearchIndex(): SearchDocument[] {
   for (const p of PATHWAYS) path(`path-${p.id}`, p.name, 'Pathway', '/path/', p.focus);
   for (const r of ROLES) path(`role-${r.id}`, r.name, 'Move to FDE from this role', '/path/roles/', r.coding);
   for (const p of PROJECTS) path(p.id, `${p.id} ${p.title}`, 'Project', '/path/projects/', p.problem);
-  path('break-in', 'Break into FDE: 90-day plan', 'Weekly pace and starting points', '/path/break-in/', 'career ramp 30 60 90 transition');
+  path('break-in', 'Break into FDE: 90-day or 6-month plan', 'Weekly pace and starting points', '/path/break-in/', 'career ramp 30 60 90 transition');
   path('interview-rounds', 'Interview rounds and self-audit', 'Interview practice', '/path/interviews/', 'decomposition timed build role-play system design red flags');
   for (const i of INTERVIEWS) path(`interview-${i.id}`, `${i.topic} practice`, 'Interview practice', '/path/interviews/', i.scenario);
   for (const c of CREDENTIALS) path(`cred-${c.id}`, c.title, `Certification · ${c.issuer}`, '/path/credentials/', c.type);

@@ -132,10 +132,21 @@ export const STAGE_DEPTH: Partial<Record<StageId, { title: string; points: strin
   ],
 };
 
+/** What a software engineer usually still has to learn; their hours come from the competency model. */
+export const ENGINEER_GAPS = ['ai', 'evaluation', 'agents', 'security', 'reliability', 'discovery', 'outcomes', 'communication', 'cost', 'adoption'] as const;
+
 export const RAMP = [
-  { when: 'Days 1–30', title: 'Build the stack', do: 'Ship two or three small systems that really run, not notebooks: for example document questions and answers, an evaluation set for it, and a support workflow. Practise with an AI coding assistant and review every change it makes.' },
+  { when: 'Days 1–30', title: 'Build the missing technical layer', do: 'Ship two or three small systems that really run, not notebooks: for example document questions and answers, an evaluation set for it, and a support workflow. Practise with an AI coding assistant and review every change it makes.' },
   { when: 'Days 31–60', title: 'Add a real user', do: 'Find one person or team with a problem. Watch the work, pick the bottleneck, deliver something small in the first week, then the whole path. Write it up with what failed.' },
   { when: 'Days 61–90', title: 'Show it and interview', do: 'Put architecture, evaluation results and monitoring in a portfolio. Prepare short true stories about ownership and unclear problems. Practise scenario and live coding rounds.' },
+];
+
+/** The longer plan: one of each, and each one proved with a real deployment. */
+export const MASTERY_HEAD = ['Pillar', 'What it covers', 'Proof before you move on'];
+export const MASTERY_ROWS = [
+  ['One craft skill', 'Retrieval over company data, agents that act, MCP integrations and evaluation', 'A deployed, tested system with a fixed evaluation set and its known failures written down'],
+  ['One field skill', 'Discovery and scoping, messy customer data, restricted networks and security boundaries', 'A deployment used by a real internal or outside user, where access rules are enforced'],
+  ['One outcome skill', 'Expectations, pilot to production, latency and cost, and showing the value', 'A runbook, a cost per task, and proof that another person can operate it'],
 ];
 
 export const BACKGROUNDS = [
