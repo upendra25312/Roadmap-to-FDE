@@ -42,11 +42,14 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install test browser
-        run: npx playwright install --with-deps chromium
+      - name: Install test browsers
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Browser tests
         run: npm run test:e2e
+
+      - name: Firefox, Safari engine and phone tests
+        run: npx playwright test -c playwright.cross.config.ts
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
