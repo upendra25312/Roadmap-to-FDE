@@ -34,8 +34,8 @@ function Mark({ value }: { value: Need }) {
   return (
     <span className="inline-flex h-4 w-4 items-center justify-center align-middle">
       {value === 'Essential' ? <span aria-hidden="true" className="h-4 w-4 rounded-full [background:var(--grad)]" />
-        : value === 'Baseline' ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-        : value === 'Recommended' ? <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-[var(--text-secondary)] opacity-60" />
+        : value === 'Baseline' ? <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+        : value === 'Recommended' ? <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border-2 border-[var(--text-secondary)] opacity-75" />
           : <span aria-hidden="true" className="muted">–</span>}
       <span className="sr-only">{value}</span>
     </span>
@@ -68,9 +68,9 @@ export function PathwayMatrix() {
         ))}
       </p>
 
-      <div role="region" aria-label="Competencies by pathway" tabIndex={0} className="relative overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div role="region" aria-label="Competencies by pathway" tabIndex={0} className="relative cursor-auto overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
         <table className="w-full border-collapse text-left text-xs sm:text-sm">
-          <thead>
+          <thead className="sticky top-0 z-10 bg-[var(--bg-surface)]">
             <tr className="border-b border-[var(--border-subtle)]">
               <th scope="col" className="px-1.5 py-2 align-bottom font-semibold sm:px-3">Where they differ</th>
               {PATHS.map((p) => (

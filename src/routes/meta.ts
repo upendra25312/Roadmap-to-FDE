@@ -1,4 +1,5 @@
 import { STAGES } from '../data/stages';
+import { PATH_QUESTIONS } from '../data/path/questions';
 
 export const SITE_URL = 'https://fde.upendrakumar.com';
 export const SITE_NAME = 'Roadmap to FDE';
@@ -24,7 +25,7 @@ export const PAGES: PageMeta[] = [
   { path: '/resources/lessons/', title: 'Lessons from deployments', description: 'Air Canada and Klarna: reported facts, our interpretation and recommended controls, kept separate.' },
   { path: '/resources/calculator/', title: 'Cost-per-task calculator', description: 'Estimate token, escalation and fixed costs per task, payback and break-even.' },
   { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements and one article on India pay.' },
-  { path: '/path/', title: 'Your path to FDE', description: 'Role transitions, pathways and answers: what an FDE does, who can move into it and what to show.' },
+  { path: '/path/', title: 'Your path to FDE', description: 'Move into an AI-focused Forward Deployed Engineer (FDE) role: compare pathways, role transitions, essential coding skills, and what evidence to show.' },
   { path: '/path/assess/', title: 'Assess and plan your FDE path', description: 'Rate your competencies, see mandatory and evidence gaps and get a study plan. Answers stay in your browser.' },
   { path: '/path/roles/', title: 'Move to FDE from your role', description: 'Fifteen starting points, from project manager to AI engineer: what transfers and what is missing.' },
   { path: '/path/projects/', title: 'FDE projects and evidence', description: 'Six practical projects with acceptance criteria, tests, security and a portfolio you can export.' },
@@ -37,3 +38,27 @@ export const PAGES: PageMeta[] = [
 export const documentTitle = (page: PageMeta) => (page.path === '/' ? page.title : `${page.title} — ${SITE_NAME}`);
 export const metaFor = (pathname: string) =>
   PAGES.find((p) => p.path === (pathname.endsWith('/') ? pathname : `${pathname}/`)) ?? PAGES[0];
+
+/** Structured data injected into static HTML at build time for key landing pages. */
+export function jsonLdFor(page: PageMeta): Record<string, unknown>[] {
+  if (page.path !== '/path/') return [];
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: page.title, item: `${SITE_URL}${page.path}` },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: PATH_QUESTIONS.map((q) => ({
+        '@type': 'Question',
+        name: q.question,
+        acceptedAnswer: { '@type': 'Answer', text: q.answer },
+      })),
+    },
+  ];
+}

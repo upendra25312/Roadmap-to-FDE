@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/Primitives';
 
@@ -31,7 +31,7 @@ export function PathLayout({ title, lead, children }: { title: string; lead: Rea
 /** A wide table that scrolls inside its own box, reachable by keyboard. */
 export function TableBox({ label, head, rows }: { label: string; head: string[]; rows: ReactNode[][] }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <div role="region" aria-label={label} tabIndex={0} className="relative cursor-auto overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
       <table className="w-full border-collapse text-left text-xs sm:text-sm">
         <thead>
           <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-[var(--border-subtle)] px-1.5 py-2 sm:px-3 align-bottom font-semibold">{h}</th>)}</tr>
@@ -51,9 +51,31 @@ export function TableBox({ label, head, rows }: { label: string; head: string[];
 }
 
 /** A collapsed entry that search can open: its id matches ?item=. */
-export function Entry({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
+export function Entry({
+  id,
+  title,
+  note,
+  defaultOpen = false,
+  openCommand,
+  children,
+}: {
+  id: string;
+  title: string;
+  note?: ReactNode;
+  defaultOpen?: boolean;
+  openCommand?: { open: boolean; seq: number } | null;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (defaultOpen && ref.current) ref.current.open = true;
+  }, [defaultOpen]);
+  useEffect(() => {
+    if (openCommand && ref.current) ref.current.open = openCommand.open;
+  }, [openCommand]);
+
   return (
-    <details data-item-id={id} tabIndex={-1} className="card scroll-mt-20 !p-0">
+    <details ref={ref} data-item-id={id} tabIndex={-1} className="card scroll-mt-20 !p-0">
       <summary className="px-4 py-3">
         <span className="font-semibold">{title}</span>
         {note && <span className="muted ml-2 text-sm">{note}</span>}

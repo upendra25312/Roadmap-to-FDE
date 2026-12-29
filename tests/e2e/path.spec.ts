@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { COMPETENCIES, EVIDENCE_LEVELS, PATHWAYS, ROLES, need, type CompetencyId } from '../../src/data/path/model';
 import { CREDENTIALS, INTERVIEWS, JOBS, PROJECTS } from '../../src/data/path/evidence';
+import { PATH_QUESTIONS } from '../../src/data/path/questions';
 import { PATH_KEY, assess, emptyPath, fromBackup, nextStep, sanitize, type PathState, ECOSYSTEMS } from '../../src/lib/path';
 import { PAGES } from '../../src/routes/meta';
 
@@ -499,5 +500,34 @@ test.describe('Your path: in the browser', () => {
       const hidden = await page.locator('[role="region"]:has(table)').evaluateAll((boxes) => boxes.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.getAttribute('aria-label')));
       expect(hidden, path).toEqual([]);
     }
+  });
+
+  test('/path/ opens Question 1 by default, toggles Expand all, and exposes h3 subheadings', async ({ page }) => {
+    await open(page, './path/');
+    await expect(page.locator('[data-item-id="path-question-1"]')).toHaveAttribute('open', '');
+    await expect(page.locator('[data-item-id="path-question-2"]')).not.toHaveAttribute('open', '');
+
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    for (let i = 1; i <= PATH_QUESTIONS.length; i++) {
+      await expect(page.locator(`[data-item-id="path-question-${i}"]`)).toHaveAttribute('open', '');
+    }
+    await page.getByRole('button', { name: 'Collapse all' }).click();
+    for (let i = 1; i <= PATH_QUESTIONS.length; i++) {
+      await expect(page.locator(`[data-item-id="path-question-${i}"]`)).not.toHaveAttribute('open', '');
+    }
+
+    for (const heading of ['Five FDE pathways', 'Four adjacent roles', 'Illustrative ownership by activity', 'How ownership often differs by organisation']) {
+      await expect(page.getByRole('heading', { level: 3, name: heading })).toBeVisible();
+    }
+  });
+
+  test('prerendered /path/ HTML includes BreadcrumbList and FAQPage JSON-LD', () => {
+    const html = readFileSync('dist/path/index.html', 'utf8');
+    const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(matches.length).toBe(2);
+    const schemas = matches.map((m) => JSON.parse(m[1]));
+    expect(schemas.find((s) => s['@type'] === 'BreadcrumbList')).toBeTruthy();
+    const faq = schemas.find((s) => s['@type'] === 'FAQPage');
+    expect(faq?.mainEntity).toHaveLength(PATH_QUESTIONS.length);
   });
 });

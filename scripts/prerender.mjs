@@ -1,7 +1,7 @@
 // Writes a static HTML file for every page, a 404 page and the sitemap into dist/.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, SITE_URL, documentTitle, render } from '../dist-ssr/entry-server.js';
+import { PAGES, SITE_URL, documentTitle, jsonLdFor, render } from '../dist-ssr/entry-server.js';
 
 const template = readFileSync('dist/index.html', 'utf8');
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -27,6 +27,13 @@ async function page(meta) {
     html = swap(html, new RegExp(`<meta\\s+${attr}="${name}"\\s+content="[^"]*"\\s*/?>`), `<meta ${attr}="${name}" content="${value}" />`);
   }
   html = swap(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`);
+  const ld = jsonLdFor(meta);
+  if (ld.length) {
+    const scripts = ld
+      .map((obj) => `    <script type="application/ld+json">${JSON.stringify(obj).replaceAll('<', '\\u003c')}</script>`)
+      .join('\n');
+    html = swap(html, /<\/head>/, `${scripts}\n  </head>`);
+  }
   return swap(html, /<div id="root"><\/div>/, `<div id="root">${render(meta.path)}</div>`);
 }
 
