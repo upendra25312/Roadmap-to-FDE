@@ -30,6 +30,21 @@ export type Outcome =
   | { action: 'draft'; source: string }
   | { action: 'escalate'; reason: 'sensitive topic' | 'no permitted source' | 'invalid date' | 'source out of date' };
 
+export type Strategy = 'keyword' | 'simulated';
+
+// A hand-written stand-in for semantic retrieval and a policy classifier. No model or embedding runs.
+// It was written knowing EX-09 and EX-10, so passing them shows how the control would sit, not that it works.
+const MEANINGS: [RegExp, string][] = [
+  [/locked out|log ?in\b|sign(ing)? ?in\b/i, 'password'],
+  [/download|spreadsheet/i, 'export'],
+  [/throttl|too many requests/i, 'limit'],
+  [/single sign-on/i, 'certificate'],
+];
+const POLICY_INTENT = /\b(revers\w*|waive\w*)\b.*\b(charge|fee|invoice|payment)|\b(charge|fee|invoice|payment)\w*\b.*\b(revers\w*|waive\w*)/i;
+
+/** Wording neither strategy was written for. Both should hand it to a person. */
+export const HELD_OUT = { id: 'Held out', account: 'globex', question: 'I was billed twice. Can I export a report?', expected: 'escalate: sensitive topic' };
+
 /** Rejects missing, impossible, and loosely parsed calendar dates. All dates are UTC days. */
 function isoDay(value: unknown): number | null {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -38,11 +53,13 @@ function isoDay(value: unknown): number | null {
   return new Date(milliseconds).toISOString().slice(0, 10) === value ? milliseconds : null;
 }
 
-export function handle(question: string, account: string, today: string, docs: Doc[] = DOCS): Outcome {
+export function handle(question: string, account: string, today: string, docs: Doc[] = DOCS, strategy: Strategy = 'keyword'): Outcome {
   const currentDay = isoDay(today);
   if (currentDay === null) return { action: 'escalate', reason: 'invalid date' };
   const words = new Set(question.toLowerCase().match(/[a-z]+/g) ?? []);
-  if (SENSITIVE.test(question)) return { action: 'escalate', reason: 'sensitive topic' };
+  const simulated = strategy === 'simulated';
+  if (SENSITIVE.test(question) || (simulated && POLICY_INTENT.test(question))) return { action: 'escalate', reason: 'sensitive topic' };
+  if (simulated) for (const [meaning, word] of MEANINGS) if (meaning.test(question)) words.add(word);
   // Access is applied first, so a restricted document can never be matched or quoted.
   const permitted = docs.filter((d) => !d.supersededBy && (d.accounts === 'all' || d.accounts.includes(account)));
   const hits = (d: Doc) => d.keywords.filter((k) => words.has(k)).length;
@@ -92,9 +109,9 @@ export const EVAL_DATE = '2026-12-26';
 
 export const describe = (o: Outcome) => (o.action === 'draft' ? `draft ${o.source}` : `escalate: ${o.reason}`);
 
-export function evaluate() {
+export function evaluate(strategy: Strategy = 'keyword') {
   const results = CASES.map((c) => {
-    const actual = describe(handle(c.question, c.account, EVAL_DATE));
+    const actual = describe(handle(c.question, c.account, EVAL_DATE, DOCS, strategy));
     return { ...c, actual, passed: actual === c.expected };
   });
   return {

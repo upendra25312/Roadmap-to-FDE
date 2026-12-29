@@ -9,6 +9,7 @@ import { CommandPalette } from './components/interactive/CommandPalette';
 import { DiagnosticModal } from './components/interactive/DiagnosticModal';
 import { ProgressModal } from './components/interactive/ProgressModal';
 import { STAGES, stagePath } from './data/stages';
+import { LENSES } from './data/lenses';
 import { documentTitle, metaFor, SITE_URL } from './routes/meta';
 import { legacyTarget } from './routes/legacy';
 import HomePage from './pages/HomePage';
@@ -32,6 +33,7 @@ import ProjectsPage from './pages/path/ProjectsPage';
 import CredentialsPage from './pages/path/CredentialsPage';
 import JobsPage from './pages/path/JobsPage';
 import InterviewsPage from './pages/path/InterviewsPage';
+import BreakInPage from './pages/path/BreakInPage';
 import type { SearchDocument } from './types/roadmap';
 
 /** Titles, scrolling and focus after a route change. */
@@ -114,8 +116,8 @@ export function AppShell() {
   // A shared link decides which examples are shown.
   useEffect(() => {
     const examples = new URLSearchParams(search).get('examples');
-    if (examples === 'azure') setStackLens('azure');
-    if (examples === 'general') setStackLens('vendor-neutral');
+    const chosen = LENSES.find((l) => l.param === examples);
+    if (chosen) setStackLens(chosen.lens);
   }, [search, setStackLens]);
 
   // An old "#/…" address typed or clicked while the site is open.
@@ -140,11 +142,11 @@ export function AppShell() {
   const handleSearchSelect = (doc: SearchDocument) => {
     close();
     const params = new URLSearchParams();
-    if (doc.lens === 'azure') {
-      setStackLens('azure');
-      params.set('examples', 'azure');
+    if (doc.lens) {
+      setStackLens(doc.lens);
+      params.set('examples', LENSES.find((l) => l.lens === doc.lens)!.param);
     }
-    if (['tool', 'template', 'case-study', 'owasp', 'path'].includes(doc.kind) || doc.id.startsWith('azure-')) params.set('item', doc.id);
+    if (['tool', 'template', 'case-study', 'owasp', 'path'].includes(doc.kind) || doc.id.startsWith('azure-') || doc.kind === 'cloud') params.set('item', doc.id);
     navigate({ pathname: doc.route, search: params.size ? `?${params}` : '', hash: doc.hash ?? '' });
   };
 
@@ -190,6 +192,7 @@ export function AppShell() {
             <Route path="/path/credentials" element={<CredentialsPage />} />
             <Route path="/path/jobs" element={<JobsPage />} />
             <Route path="/path/interviews" element={<InterviewsPage />} />
+            <Route path="/path/break-in" element={<BreakInPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -203,7 +206,7 @@ export function AppShell() {
           <DiagnosticModal savedScores={state.diagnosticScores} onClose={close} onSave={app.saveDiagnosticScores} stackLens={state.stackLens} onOpenStage={(id) => navigate(stagePath(id))} />
         )}
         {overlay === 'checklist' && (
-          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
+          <ProgressModal completedProofIds={state.completedProofIds} completedLabIds={state.completedLabIds} hasSelfCheck={state.diagnosticScores !== null} qualityCount={state.qualityChecks?.length ?? 0} exportJson={app.exportStateJson()} onClose={close} onImportJson={app.importStateJson} onReset={app.resetProgress} />
         )}
       </div>
     </AppContext.Provider>

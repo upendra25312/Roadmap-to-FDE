@@ -5,6 +5,8 @@ import { TOOLS } from '../data/tools';
 import { TEMPLATES } from '../data/templates';
 import { FAILURE_CASE_STUDIES } from '../data/failures';
 import { OWASP_2026_ITEMS } from '../data/governance';
+import { ECOSYSTEMS } from '../data/ecosystems';
+import { LENSES } from '../data/lenses';
 import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { COMPETENCIES, PATHWAYS, ROLES } from '../data/path/model';
@@ -104,10 +106,12 @@ export function buildSearchIndex(): SearchDocument[] {
   for (const p of PATHWAYS) path(`path-${p.id}`, p.name, 'Pathway', '/path/', p.focus);
   for (const r of ROLES) path(`role-${r.id}`, r.name, 'Move to FDE from this role', '/path/roles/', r.coding);
   for (const p of PROJECTS) path(p.id, `${p.id} ${p.title}`, 'Project', '/path/projects/', p.problem);
+  path('break-in', 'Break into FDE: 90-day plan', 'Weekly pace and starting points', '/path/break-in/', 'career ramp 30 60 90 transition');
+  path('interview-rounds', 'Interview rounds and self-audit', 'Interview practice', '/path/interviews/', 'decomposition timed build role-play system design red flags');
   for (const i of INTERVIEWS) path(`interview-${i.id}`, `${i.topic} practice`, 'Interview practice', '/path/interviews/', i.scenario);
   for (const c of CREDENTIALS) path(`cred-${c.id}`, c.title, `Certification · ${c.issuer}`, '/path/credentials/', c.type);
 
-  return [...docs, ...azureDocs()];
+  return [...docs, ...azureDocs(), ...cloudDocs()];
 }
 
 /** Extra shorthands per Azure service or topic, matched as whole queries. */
@@ -154,6 +158,23 @@ function azureDocs(): SearchDocument[] {
   add({ id: 'azure-frontier', route: '/resources/tools/', title: FRONTIER_BADGE.title, subtitle: 'Partner badge, after the certification path', keywords: 'LevelUp Hypervelocity GH-300 GH-600' });
   add({ id: 'azure-purview-path', route: '/resources/governance/', title: PURVIEW_PATH.title, subtitle: 'Learning path for data-security teams', keywords: 'Purview DLP training' });
   add({ id: 'azure-finops', route: '/resources/calculator/', title: 'Tokenomics and FinOps Concepts', subtitle: 'Beside the Cost-per-Task calculator', keywords: 'Tokenomics FinOps playlist', aliases: ['Tokenomics', 'FinOps'] });
+  return docs;
+}
+
+/** AWS, Google Cloud and open-source services. Choosing one switches to its examples. */
+function cloudDocs(): SearchDocument[] {
+  const docs: SearchDocument[] = [];
+  for (const eco of [ECOSYSTEMS.aws, ECOSYSTEMS.gcp, ECOSYSTEMS.oss]) {
+    const seen = new Set<string>();
+    const label = LENSES.find((l) => l.lens === eco.id)!.label;
+    for (const stage of STAGES) {
+      for (const service of [...eco.stages[stage.id].core, ...eco.stages[stage.id].scaleOut]) {
+        if (seen.has(service.name)) continue;
+        seen.add(service.name);
+        docs.push({ id: `${eco.id}-${stage.id}-${service.name}`, kind: 'cloud', lens: eco.id, title: service.name, subtitle: `${label} · Stage ${stage.name}`, keywords: `${label} ${service.legacyNames?.join(' ') ?? ''} ${service.detail}`, route: stagePath(stage.id), hash: 'tools', aliases: service.legacyNames });
+      }
+    }
+  }
   return docs;
 }
 

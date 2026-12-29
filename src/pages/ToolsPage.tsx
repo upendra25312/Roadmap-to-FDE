@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AzureGotchasCard, CertificationStrip, PlatformDecisionStrip, StatusBadge, StatusPills } from '../components/azure/AzureLens';
+import { AzureGotchasCard, CertificationStrip, PlatformDecisionStrip } from '../components/azure/AzureLens';
+import { StatusBadge, StatusPills } from '../components/EcosystemLens';
+import { ecosystemFor } from '../data/ecosystems';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { ExternalLink, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
@@ -30,7 +32,11 @@ function statusesOf(tool: ToolItem): StatusFilter[] {
 const hasStatus = (tool: ToolItem, status: StatusFilter) => status === 'All' || statusesOf(tool).includes(status);
 
 export default function ToolsPage() {
-  const azure = useApp().state.stackLens === 'azure';
+  const lens = useApp().state.stackLens;
+  const azure = lens === 'azure';
+  const eco = ecosystemFor(lens);
+  // Release statuses are recorded per Azure option, so the filter applies only to them.
+  const other = eco && !azure ? eco : null;
   const [stageFilter, setStageFilter] = useState<'all' | StageId>('all');
   const [priority, setPriority] = useState<'all' | ToolPriority>('all');
   const [search, setSearch] = useState('');
@@ -53,9 +59,9 @@ export default function ToolsPage() {
     (t) =>
       (stageFilter === 'all' || t.stageIds.includes(stageFilter)) &&
       (priority === 'all' || t.priority === priority) &&
-      `${t.capability} ${t.general.name} ${t.azure.name} ${t.difference}`.toLowerCase().includes(q)
+      `${t.capability} ${t.general.name} ${t.azure.name} ${other?.tools[t.id]?.name ?? ''} ${t.difference}`.toLowerCase().includes(q)
   );
-  const shown = matching.filter((t) => hasStatus(t, status));
+  const shown = other ? matching : matching.filter((t) => hasStatus(t, status));
 
   return (
     <div className="space-y-8">
@@ -81,14 +87,14 @@ export default function ToolsPage() {
             {Object.entries(PRIORITY_LABELS).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
         </div>
-        <div role="group" aria-label="Filter by release status" className="flex flex-wrap items-center gap-2">
+        {other ? <p className="muted text-sm">{other.note}</p> : <div role="group" aria-label="Filter by release status" className="flex flex-wrap items-center gap-2">
           <span className="muted text-sm">Azure release status:</span>
           {STATUS_FILTER.map((s) => (
             <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={`btn btn-sm ${status === s ? 'btn-primary' : 'btn-secondary'}`}>
               {s} ({matching.filter((t) => hasStatus(t, s)).length})
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       <p role="status" className="muted text-sm">{shown.length} of {TOOLS.length} capabilities shown</p>
@@ -100,17 +106,17 @@ export default function ToolsPage() {
               <span className="muted text-xs">{PRIORITY_LABELS[t.priority]} · {t.stageIds.map((id) => STAGES.find((s) => s.id === id)!.name).join(', ')}</span>
             </div>
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-              {([['General option', t.general], ['Azure implementation option', t.azure]] as const).map(([label, option]) => (
+              {([['General option', t.general], other ? [`${other.label} option`, other.tools[t.id]] as const : ['Azure implementation option', t.azure] as const] as const).map(([label, option]) => (
                 <div key={label}>
                   <dt className="muted">{label}</dt>
-                  <dd>
+                  <dd>{!option ? 'None listed; use the general option.' : <>
                     <strong>{option.name}</strong> <span className="muted">· {option.layer}</span>
                     <br />
                     <ExternalLink href={option.docs}>Documentation<span className="sr-only"> for {option.name}</span></ExternalLink>
-                  </dd>
+                  </>}</dd>
                 </div>
               ))}
-              <div><dt className="muted">Important differences</dt><dd>{t.difference}</dd></div>
+              <div><dt className="muted">Important differences</dt><dd>{other ? (other.tools[t.id]?.difference ?? 'No difference to note.') : t.difference}</dd></div>
               <div><dt className="muted">When to use it</dt><dd>{t.when}</dd></div>
             </dl>
             <details className="text-sm">
@@ -118,8 +124,8 @@ export default function ToolsPage() {
               <p className="mt-1">{TOOL_EXERCISES[t.id][azure ? 'azure' : 'general']}</p>
             </details>
             <div className="space-y-1">
-              {t.legacyNames && <p className="muted text-xs">Formerly {t.legacyNames.join(' + ')}</p>}
-              {t.releaseStatus || t.featureStatuses ? <StatusPills item={t} /> : <StatusBadge status="Verify Docs" />}
+              {!other && t.legacyNames && <p className="muted text-xs">Formerly {t.legacyNames.join(' + ')}</p>}
+              {!other && (t.releaseStatus || t.featureStatuses) ? <StatusPills item={t} /> : <StatusBadge status="Verify Docs" />}
             </div>
           </li>
         ))}

@@ -291,7 +291,7 @@ test.describe('Roadmap to FDE', () => {
   test('TC-15: every factual source and case study has an https link', async ({ page }) => {
     await open(page, './about/');
     const cards = page.locator('[data-source-id]');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(7);
     for (const card of await cards.all()) {
       await expect(card.locator('a[href^="https://"]').first()).toHaveAttribute('rel', 'noopener noreferrer');
     }

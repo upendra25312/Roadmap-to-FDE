@@ -1,4 +1,4 @@
-import type { AzureService, PracticeLink, ReleaseStatus, RolloutTier, StageId } from '../../types/roadmap';
+import type { PracticeLink, StageId } from '../../types/roadmap';
 import {
   AZURE_GOTCHAS,
   CERT_PATH,
@@ -18,59 +18,12 @@ import {
   STAGE_AZURE,
 } from '../../data/azure';
 import { bookItem, practiceItem, serviceItem } from '../../data/azureDiagram';
+import { ReplacesNote, ServiceList } from '../EcosystemLens';
 import { Badge, Card, ExternalLink } from '../ui/Primitives';
-
-const TONES: Record<ReleaseStatus, 'accent' | 'warn' | 'info' | 'neutral'> = {
-  GA: 'accent',
-  Preview: 'warn',
-  'GA / Preview': 'info',
-  'Verify Docs': 'neutral',
-};
-
-export function StatusBadge({ status, capability }: { status: ReleaseStatus; capability?: string }) {
-  const label = capability ? `${capability}: ${status}` : status;
-  return (
-    <span role="img" aria-label={`Status: ${label}`}>
-      <Badge tone={TONES[status]}>{label}</Badge>
-    </span>
-  );
-}
-
-export function StatusPills({ item }: { item: Pick<AzureService, 'releaseStatus' | 'featureStatuses'> }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {item.releaseStatus && <StatusBadge status={item.releaseStatus} />}
-      {item.featureStatuses?.map((f) => (
-        <StatusBadge key={f.capability} capability={f.capability} status={f.status === 'Verify' ? 'Verify Docs' : f.status} />
-      ))}
-    </div>
-  );
-}
 
 const box = 'card !p-4';
 const muted = 'text-sm text-[var(--text-secondary)]';
 const strong = 'text-sm font-semibold text-[var(--text-primary)]';
-
-function ServiceList({ tier, services, stageId }: { tier: RolloutTier; services: AzureService[]; stageId: StageId }) {
-  return (
-    <section className="space-y-2.5">
-      <h3>{tier}</h3>
-      {services.map((s) => (
-        <div key={s.name} data-item-id={serviceItem(stageId, s.name)} tabIndex={-1} className={`${box} space-y-1.5`}>
-          <div className={strong}>{s.name}</div>
-          {s.legacyNames && <div className="text-xs text-[var(--text-secondary)]">formerly {s.legacyNames.join(' + ')}</div>}
-          <StatusPills item={s} />
-          <p className={`${muted} break-words`}>{s.detail}</p>
-          {s.learnUrl && (
-            <p className="text-sm">
-              <ExternalLink href={s.learnUrl}>Source for {s.name}</ExternalLink>
-            </p>
-          )}
-        </div>
-      ))}
-    </section>
-  );
-}
 
 export function PracticeCard({ link }: { link: PracticeLink }) {
   return (
@@ -127,11 +80,9 @@ export function AzureStageSection({ stageId }: { stageId: StageId }) {
   const content = STAGE_AZURE[stageId];
   return (
     <div className="space-y-5">
-      <ServiceList tier="Week-1 Core" services={content.core} stageId={stageId} />
-      <ServiceList tier="Enterprise Scale-Out" services={content.scaleOut} stageId={stageId} />
-      <p className={muted}>
-        <strong className="text-[var(--text-primary)]">General tools these can stand in for:</strong> {content.replaces}. They are not one-for-one equivalents.
-      </p>
+      <ServiceList tier="Week-1 Core" services={content.core} itemId={(name) => serviceItem(stageId, name)} />
+      <ServiceList tier="Enterprise Scale-Out" services={content.scaleOut} itemId={(name) => serviceItem(stageId, name)} />
+      <ReplacesNote>{content.replaces}</ReplacesNote>
       {stageId === 'build' && <IqWorkloadsStrip />}
       {content.playbooks.map((p) => (
         <section

@@ -30,6 +30,7 @@ export const PAGES: PageMeta[] = [
   { path: '/path/roles/', title: 'Move to FDE from your role', description: 'Fifteen starting points, from project manager to AI engineer: what transfers and what is missing.' },
   { path: '/path/projects/', title: 'FDE projects and evidence', description: 'Six practical projects with acceptance criteria, tests, security and a portfolio you can export.' },
   { path: '/path/credentials/', title: 'Certifications for FDE pathways', description: 'Selected certifications with facts from each issuer and the date they were checked.' },
+  { path: '/path/break-in/', title: 'Break into FDE: a 90-day plan', description: 'A 90-day ramp, starting points for engineers, data scientists and consultants, and a three-hours-a-week pace.' },
   { path: '/path/jobs/', title: 'What selected FDE postings ask for', description: 'Observations from a few employer job postings, with dates and limits.' },
   { path: '/path/interviews/', title: 'FDE interview practice', description: 'Independent practice scenarios with rubrics, and code with planted defects to review.' },
   { path: '/about/', title: 'About, sources and update policy', description: 'Who writes this guide, where its claims come from, how it is updated and what it does not promise.' },

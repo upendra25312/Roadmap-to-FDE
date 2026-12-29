@@ -66,7 +66,7 @@ test('calculator pauses estimates on incomplete input and can reset', async ({ p
   await page.getByLabel('Monthly Tasks').fill('');
   await expect(page.getByRole('alert')).toContainText('Monthly Tasks');
   await expect(page.getByText('Theoretical Monthly Capacity Value')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Reset sample values' }).click();
+  await page.getByRole('button', { name: 'Reset to sample' }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText('Theoretical Monthly Capacity Value')).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Megaphone, ShieldCheck, TrendingDown, TriangleAlert, Users, Bot } from 'lucide-react';
+import { Camera, Megaphone, ShieldCheck, TrendingDown, TriangleAlert, Users, Bot } from 'lucide-react';
 import { Flow, type FlowStep } from '../components/Flow';
 import { PracticeCard } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
@@ -17,6 +17,11 @@ const STRIPS: Record<string, FlowStep[]> = {
     { icon: TriangleAlert, label: 'Contradicted', detail: 'The written policy said otherwise, and nothing caught it.', warn: true },
     { icon: ShieldCheck, label: 'Control', detail: 'Check commitments and route exceptions to a person.' },
   ],
+  'rite-aid': [
+    { icon: Camera, label: 'Flagged', detail: 'Facial recognition alerted staff to suspected shoplifters.' },
+    { icon: TriangleAlert, label: 'False matches', detail: 'The FTC alleged thousands of false positives.', warn: true },
+    { icon: ShieldCheck, label: 'Control', detail: 'Test accuracy, check inputs and let people reject alerts.' },
+  ],
   klarna: [
     { icon: Bot, label: 'Expanded', detail: 'AI customer service grew in 2024.' },
     { icon: TrendingDown, label: 'Quality', detail: 'The AI-focused approach was reported to give lower quality.', warn: true },
@@ -31,7 +36,7 @@ export default function LessonsPage() {
 
   return (
     <div className="space-y-12">
-      <PageHeader title="Lessons from deployments" lead="Two public cases. What was reported, what we make of it, and what we would do are kept separate." />
+      <PageHeader title="Lessons from deployments" lead="Three public cases. What was reported, what we make of it, and what we would do are kept separate." />
 
       <div className="space-y-6">
         {FAILURE_CASE_STUDIES.map((cs) => (

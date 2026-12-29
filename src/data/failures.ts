@@ -44,6 +44,28 @@ export const FAILURE_CASE_STUDIES: FailureCaseStudy[] = [
       { label: 'Entrepreneur, May 2025', url: 'https://www.entrepreneur.com/business-news/klarna-ceo-reverses-course-by-hiring-more-humans-not-ai/491396' },
     ],
   },
+  {
+    id: 'rite-aid',
+    title: 'Rite Aid Facial Recognition Action',
+    subtitle: 'FTC v. Rite Aid: AI alerts acted on without tested accuracy',
+    dateLabel: 'December 2023 FTC action',
+    whatHappened:
+      'The US Federal Trade Commission alleged that from 2012 to 2020 Rite Aid used AI facial recognition in hundreds of stores to flag suspected shoplifters, that it generated thousands of false-positive matches which employees acted on, and that false positives were more likely in stores in plurality-Black and Asian communities than in plurality-White ones.',
+    rootCause:
+      'The FTC complaint says Rite Aid failed to test or monitor the accuracy of the technology, to prevent low-quality images being used and to adequately train employees. These are allegations that were settled, not findings after a trial.',
+    outcome:
+      'The FTC announced a proposed order banning Rite Aid from using facial recognition for surveillance for five years and requiring it to delete the images and the algorithms built from them. Court approval was needed because Rite Aid was in bankruptcy; the FTC case page lists a modified order dated 5 March 2024.',
+    keyTakeaways: [
+      'Measure accuracy before release, separately for the groups affected, and keep measuring afterwards.',
+      'Control input quality: a model cannot make up for poor images or records.',
+      'Train the people who act on an alert, and let them reject it without penalty.',
+    ],
+    citation: 'Federal Trade Commission, Rite Aid Corporation, FTC File 072 3121.',
+    links: [
+      { label: 'FTC press release, 19 December 2023', url: 'https://www.ftc.gov/news-events/news/press-releases/2023/12/rite-aid-banned-using-ai-facial-recognition-after-ftc-says-retailer-deployed-technology-without' },
+      { label: 'FTC case page', url: 'https://www.ftc.gov/legal-library/browse/cases-proceedings/072-3121-c-4308-rite-aid-corporation-matter' },
+    ],
+  },
 ];
 
 export const AIR_CANADA_DISCOVERY_QUESTIONS: string[] = [
@@ -117,5 +139,19 @@ export const FAILURE_QUIZ: FailureQuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Enforce permissions before text reaches the model. Do not rely on the model to redact what it has already received.',
+  },
+  {
+    id: 'quiz-4',
+    scenario:
+      'A store system flags a shopper as a known offender from a blurry camera image, and staff are told to act on every alert.',
+    stageId: 'ship',
+    options: [
+      'Raise the camera frame rate and keep the instruction to act on every alert',
+      'Add a sign telling shoppers that AI is in use',
+      'Block release until accuracy is measured on real image quality and across affected groups, and let staff reject alerts',
+    ],
+    correctIndex: 2,
+    explanation:
+      'An alert is a probability, not an identification. Test it on the inputs it will really get and keep a person able to say no.',
   },
 ];

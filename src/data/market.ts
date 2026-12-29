@@ -1,4 +1,4 @@
-export const MARKET_LAST_CHECKED = 'December 26, 2026';
+export { MARKET_LAST_CHECKED } from './verification';
 
 export const INDIA_PUBLISHED_COMPARISON = {
   summary:

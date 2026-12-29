@@ -5,9 +5,13 @@ import { HeroOrbit } from '../components/HeroOrbit';
 import { ResourceCards } from '../components/ResourceCards';
 import { ProductIcon } from '../components/StageBrief';
 import { StageList } from '../components/StageList';
+import { TrackChooser } from '../components/TrackChooser';
 import { WhatIsFde } from '../components/WhatIsFde';
 import { RoadmapExplorer } from '../components/RoadmapExplorer';
 import { useApp } from '../context/app';
+import { Disclosure } from '../components/ui/Primitives';
+import { STAGE_GATES } from '../data/readiness';
+import { TableBox } from './path/shared';
 import { EXAMPLE_STORY } from '../data/stageExample';
 import { STAGES, stagePath } from '../data/stages';
 
@@ -41,10 +45,20 @@ export default function HomePage() {
         <h2 id="roadmap-h">From customer problem to production</h2>
         <StageList />
         <RoadmapExplorer />
+        <Disclosure title="Time and usual failure for each stage">
+          <TableBox
+            label="Time and usual failure for each stage"
+            head={['Stage', 'Hours', 'Usually fails when']}
+            rows={STAGES.map((s) => [<Link key={s.id} to={stagePath(s.id)} className="link">{s.name}</Link>, `About ${STAGE_GATES[s.id].hours}`, STAGE_GATES[s.id].failsShort])}
+          />
+          <p className="muted mt-2 text-sm">Hours cover reading the stage and the smallest version of its build task. Our estimate, not measured.</p>
+        </Disclosure>
         <p>
           <Link to="/roadmap/" className="link">How the stages connect, and who you work with</Link>
         </p>
       </section>
+
+      <TrackChooser />
 
       <WhatIsFde />
 

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
+import { STAGES, stagePath } from '../../data/stages';
+import { STAGE_PRACTICE } from '../../data/stagePath';
 import { usePathState } from '../../hooks/usePathState';
 import { COMPETENCIES } from '../../data/path/model';
 import { PROJECTS } from '../../data/path/evidence';
@@ -56,6 +58,11 @@ export default function ProjectsPage() {
               ))}
             </fieldset>
             <p><strong>Next:</strong> record what you made as evidence for <EvidenceLinks project={p.id} />.</p>
+            <p>
+              <strong>Roadmap stages:</strong>{' '}
+              {STAGES.filter((stage) => STAGE_PRACTICE[stage.id].projects.includes(p.id)).map((stage) => <Link key={stage.id} to={{ pathname: stagePath(stage.id), hash: 'deliverables' }} className="link mr-3">{stage.name}</Link>)}
+              {p.id === 'P03' && <Link to={{ pathname: '/resources/governance/', hash: 'attack-h' }} className="link">Try the attack exercise</Link>}
+            </p>
           </Entry>
         ))}
       </div>

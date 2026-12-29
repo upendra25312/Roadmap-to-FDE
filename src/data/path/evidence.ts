@@ -1,5 +1,5 @@
 /** Projects, interview practice, credentials, job observations and their sources. */
-export const VERIFIED_ON = '2026-12-29';
+export { VERIFIED_ON } from '../verification';
 
 export interface Project {
   id: string;
@@ -56,13 +56,6 @@ export const INTERVIEWS: Interview[] = [
   q('incidents', 'Incidents', 'Reliability and observability', 'The assistant quoted a wrong refund policy to customers.', 'Contains first, communicates, finds cause, adds a regression case.', 'Looks for someone to blame.', 'What do you tell the customer now?', 'Write an incident note for a rehearsed failure.'),
   q('communication', 'Communication', 'Communication', 'Tell a sponsor the pilot missed its target.', 'States the result, cause, options and a recommendation.', 'Hides it under activity.', 'What if they insist on launching?', 'Record a two-minute version and cut it in half.'),
   q('trade-offs', 'Trade-offs', 'Application architecture', 'Retrieval or fine-tuning for changing policy text?', 'Ties the choice to change rate, citations and cost, and says when it flips.', '“RAG is always better.”', 'What did you give up?', 'Add a rejected alternative to each design note.'),
-];
-
-/** Code with a planted defect, to practise reviewing generated code. */
-export const SEEDED_DEFECTS = [
-  { title: 'Permission check', code: "docs = search(query)\nreturn [d for d in answer_from(docs) if user.can_read(d)]", defect: 'The model has already read documents the user may not see. Filter the documents before generating.' },
-  { title: 'Retry on payment', code: "for attempt in range(3):\n    try:\n        return pay(order_id, amount)\n    except TimeoutError:\n        pass", defect: 'A timeout can follow a successful payment, so this can charge three times. Send an idempotency key and check status first. It also returns nothing after three failures.' },
-  { title: 'SQL from text', code: 'db.execute(f"SELECT * FROM tickets WHERE customer = \'{name}\'")', defect: 'The name is pasted into the query, allowing SQL injection. Use a parameterised query.' },
 ];
 
 export interface Credential {

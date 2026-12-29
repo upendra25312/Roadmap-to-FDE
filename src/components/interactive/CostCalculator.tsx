@@ -2,6 +2,7 @@ import { LINKS } from '../../data/azure';
 import { useMemo, useState } from 'react';
 import { Calculator } from 'lucide-react';
 import { Badge, Card } from '../ui/Primitives';
+import { BreakEvenChart } from './BreakEvenChart';
 
 interface CostInputs {
   avgInputTokens: number;
@@ -35,6 +36,15 @@ const DEFAULT_INPUTS: CostInputs = {
   monthlyMaintenance: 6000,
 };
 
+/** Invented starting points for exploring the sensitivity; none is a benchmark. */
+const PRESETS: { label: string; inputs: Partial<CostInputs> }[] = [
+  { label: 'High-escalation support', inputs: { escalationPct: 45, humanEscalationCost: 6 } },
+  { label: 'Low-cost triage', inputs: { avgInputTokens: 1200, avgOutputTokens: 150, callsPerTask: 1, escalationPct: 8, humanEscalationCost: 3, manualBaselineCost: 1.5, monthlyVolume: 40000, buildCost: 30000 } },
+  { label: 'Reset to sample', inputs: {} },
+];
+
+const asText = (inputs: CostInputs) => Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>;
+
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]';
 
@@ -67,9 +77,7 @@ function clampNonNeg(value: number): number {
 
 export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: boolean }) {
   // Keep text while editing. Invalid inputs suppress conclusions rather than silently becoming zero.
-  const [text, setText] = useState(
-    () => Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>
-  );
+  const [text, setText] = useState(() => asText(DEFAULT_INPUTS));
   const inputs = useMemo(
     () => Object.fromEntries(Object.entries(text).map(([k, v]) => [k, clampNonNeg(Number(v))])) as unknown as CostInputs,
     [text]
@@ -118,6 +126,8 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
       monthlyVariableCost,
       monthlyCapacityDelta,
       fullyLoadedPerTask,
+      marginPerTask,
+      fixedMonthly,
       breakEvenVolume,
       paybackMonths,
       optimisticBlended,
@@ -190,7 +200,10 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
         <Badge tone={metrics.monthlyCapacityDelta >= 0 ? 'accent' : 'risk'}>{metrics.monthlyCapacityDelta >= 0 ? 'Below Manual Baseline' : 'Above Manual Baseline'}</Badge>
       </div>
 
-      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setText(Object.fromEntries(Object.entries(DEFAULT_INPUTS).map(([k, v]) => [k, String(v)])) as Record<keyof CostInputs, string>)}>Reset sample values</button>
+      <div role="group" aria-label="Example scenarios" className="flex flex-wrap items-center gap-2">
+        <span className="text-sm">Invented scenarios:</span>
+        {PRESETS.map((preset) => <button key={preset.label} type="button" className="btn btn-secondary btn-sm" onClick={() => setText(asText({ ...DEFAULT_INPUTS, ...preset.inputs }))}>{preset.label}</button>)}
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{RUN_FIELDS.map(field)}</div>
 
@@ -253,6 +266,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
         </div>
       </div>
       <p className="muted text-sm">One-time build cost is separate from monthly hosting and maintenance. Token and human escalation costs vary with volume. Every draft may also need human review, which is not priced here. Released capacity is not automatically cash saved; the payback figure is only meaningful if the benefit is realized and monetized without double-counting.</p>
+      <BreakEvenChart marginPerTask={metrics.marginPerTask} fixedMonthly={metrics.fixedMonthly} volume={inputs.monthlyVolume} breakEven={metrics.breakEvenVolume} />
       <div className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
         <h4 className="font-semibold">Scenario assumptions</h4>
         <ul className="mt-2 list-disc pl-5">

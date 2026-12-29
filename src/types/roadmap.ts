@@ -1,6 +1,6 @@
 export type StageId = 'hear' | 'prototype' | 'build' | 'ship' | 'run';
 
-export type StackLens = 'vendor-neutral' | 'azure';
+export type StackLens = 'vendor-neutral' | 'azure' | 'aws' | 'gcp' | 'oss';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -137,7 +137,7 @@ export interface TemplateItem {
 }
 
 export interface FailureCaseStudy {
-  id: 'air-canada' | 'klarna';
+  id: 'air-canada' | 'klarna' | 'rite-aid';
   title: string;
   subtitle: string;
   dateLabel: string;
@@ -194,11 +194,13 @@ export interface AppStateV1 {
   completedProofIds: string[];
   completedLabIds: string[];
   diagnosticScores: Record<StageId, number> | null;
+  /** Self-review ticks as "<stage>:<criterion>". Absent in older saves and backups. */
+  qualityChecks?: string[];
 }
 
 export interface SearchDocument {
   id: string;
-  kind: 'page' | 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure' | 'path';
+  kind: 'page' | 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure' | 'cloud' | 'path';
   title: string;
   subtitle: string;
   keywords: string;
@@ -207,6 +209,6 @@ export interface SearchDocument {
   hash?: string;
   /** Exact queries that should rank this first, e.g. "SK" or "AOAI". */
   aliases?: string[];
-  /** Set when the result only exists with Azure examples shown. */
-  lens?: 'azure';
+  /** Set when the result only exists with that ecosystem's examples shown. */
+  lens?: Exclude<StackLens, 'vendor-neutral'>;
 }

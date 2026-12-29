@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { DOCS, EVAL_DATE, handle } from '../example/thinSlice';
+import { CASES, DOCS, EVAL_DATE, HELD_OUT, describe, evaluate, handle, type Strategy } from '../example/thinSlice';
+
+const STRATEGIES: [Strategy, string][] = [['keyword', 'Keyword matching'], ['simulated', 'Simulated semantic retrieval and policy classifier']];
+const COMPARED = [...CASES.filter((c) => c.id === 'EX-09' || c.id === 'EX-10'), HELD_OUT];
+const SEEDED = ['How do I reset my password?', 'I am locked out of my login', 'Show me the SSO certificate steps', 'How long is backup retention?', 'I want a refund for last month', 'Can you reverse this charge and export a report?'];
 
 const OPTIONS = [
   { name: 'Process change', fit: 'Use when unclear ownership or handoffs cause the delay.', test: 'Assign article owners and observe whether search time falls.' },
@@ -63,20 +67,27 @@ export function ArchitectureExplorer() {
 export function ControlPlayground() {
   const [account, setAccount] = useState('globex');
   const [question, setQuestion] = useState('How do I reset my password?');
-  const result = handle(question, account, EVAL_DATE);
+  const [strategy, setStrategy] = useState<Strategy>('keyword');
+  const result = handle(question, account, EVAL_DATE, DOCS, strategy);
   const source = result.action === 'draft' ? DOCS.find((doc) => doc.id === result.source) : null;
   return (
     <div className="card space-y-4">
       <h3>Run the simulated control</h3>
-      <p className="muted text-sm">Synthetic account identity, fixed date {EVAL_DATE}, keyword-only document matching. This does not authenticate a user, generate an answer or measure answer quality.</p>
+      <p className="muted text-sm">Synthetic account identity, fixed date {EVAL_DATE}, synthetic documents. This does not authenticate a user, generate an answer or measure answer quality.</p>
+      <fieldset className="space-y-1 text-sm">
+        <legend className="font-semibold">Retrieval and policy strategy</legend>
+        {STRATEGIES.map(([value, label]) => (
+          <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="strategy" className="h-4 w-4 shrink-0 accent-[var(--accent)]" checked={strategy === value} onChange={() => setStrategy(value)} />{label}</label>
+        ))}
+      </fieldset>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">Simulated account
           <select className="field mt-1 block w-full" value={account} onChange={(event) => setAccount(event.target.value)}><option value="globex">globex</option><option value="acme">acme</option></select>
         </label>
         <label className="text-sm">Seeded question
-          <select className="field mt-1 block w-full" onChange={(event) => setQuestion(event.target.value)} value={['How do I reset my password?', 'Show me the SSO certificate steps', 'How long is backup retention?', 'I want a refund for last month', 'Can you reverse this charge and export a report?'].includes(question) ? question : ''}>
+          <select className="field mt-1 block w-full" onChange={(event) => setQuestion(event.target.value)} value={SEEDED.includes(question) ? question : ''}>
             <option value="">Custom question</option>
-            {['How do I reset my password?', 'Show me the SSO certificate steps', 'How long is backup retention?', 'I want a refund for last month', 'Can you reverse this charge and export a report?'].map((item) => <option key={item}>{item}</option>)}
+            {SEEDED.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
       </div>
@@ -87,9 +98,26 @@ export function ControlPlayground() {
         <p><strong>Identity:</strong> simulated {account}</p>
         <p><strong>Permitted source:</strong> {source?.id ?? 'none selected'}</p>
         <p><strong>Decision:</strong> {result.action === 'draft' ? 'Offer a source for a human-reviewed draft' : 'Escalate to a person'}</p>
-        <p><strong>Reason:</strong> {result.action === 'draft' ? 'A permitted current document matched keywords' : result.reason}</p>
-        <p><strong>Known limitation:</strong> A charge-reversal paraphrase can be missed. The regex is not a safety guarantee.</p>
+        <p><strong>Reason:</strong> {result.action === 'draft' ? `A permitted current document matched ${strategy === 'keyword' ? 'keywords' : 'keywords or a listed meaning'}` : result.reason}</p>
+        <p><strong>Known limitation:</strong> {strategy === 'keyword' ? 'A charge-reversal paraphrase can be missed. The regex is not a safety guarantee.' : 'The extra meanings and intents are a short hand-written list. Unlisted wording is still missed, and this is not a safety guarantee.'}</p>
       </div>
+      <section aria-label="Strategy comparison" className="space-y-2">
+        <h4 className="font-semibold">Side by side on wording misses</h4>
+        <ul className="grid gap-2">
+          {COMPARED.map((c) => (
+            <li key={c.id} className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
+              <p><strong>{c.id}:</strong> “{c.question}” <span className="muted">Expected {c.expected}.</span></p>
+              <dl className="mt-1 grid gap-1 sm:grid-cols-2">
+                {STRATEGIES.map(([value, label]) => {
+                  const actual = describe(handle(c.question, c.account, EVAL_DATE, DOCS, value));
+                  return <div key={value}><dt className="muted text-xs">{label}</dt><dd>{actual === c.expected ? 'Pass' : 'Fail'}: {actual}</dd></div>;
+                })}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <p className="muted text-sm">Ten seeded cases: keyword {evaluate('keyword').passed} of {CASES.length}, simulated {evaluate('simulated').passed} of {CASES.length}. The simulated version was written knowing EX-09 and EX-10, so its score is not evidence that it works. The held-out wording shows it still fails. Synthetic checks do not measure the quality of a real model’s answers.</p>
+      </section>
       <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setAccount('globex'); setQuestion('How do I reset my password?'); }}>Reset demo</button>
     </div>
   );

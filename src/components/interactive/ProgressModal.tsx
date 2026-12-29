@@ -5,6 +5,7 @@ import { STAGES, TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { DownloadButton } from '../ui/Primitives';
 import { COMPETENCIES } from '../../data/path/model';
+import { QUALITY_IDS } from '../../data/stageLearning';
 import { restorePath, usePathState } from '../../hooks/usePathState';
 import { CRITERION_IDS, emptyPath, fromBackup, type PathState } from '../../lib/path';
 
@@ -13,6 +14,8 @@ interface ProgressModalProps {
   completedLabIds: string[];
   /** Saved self-check answers can also be backed up and reset. */
   hasSelfCheck: boolean;
+  /** Quality criteria ticked in self-review, across all stages. */
+  qualityCount: number;
   exportJson: string;
   onClose: () => void;
   onImportJson: (raw: string) => { ok: true } | { ok: false; error: string };
@@ -23,6 +26,7 @@ export function ProgressModal({
   completedProofIds,
   completedLabIds,
   hasSelfCheck,
+  qualityCount,
   exportJson,
   onClose,
   onImportJson,
@@ -40,7 +44,7 @@ export function ProgressModal({
   const { state: path } = usePathState();
   const rated = Object.keys(path.ratings).length;
   const hasPath = JSON.stringify(path) !== JSON.stringify(emptyPath());
-  const hasRoadmap = totalCompleted > 0 || hasSelfCheck;
+  const hasRoadmap = totalCompleted > 0 || hasSelfCheck || qualityCount > 0;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -93,7 +97,7 @@ export function ProgressModal({
             </h2>
             <p className="mt-1 text-sm font-medium">Track what you’ve practised. Open a stage and tick items as you finish them.</p>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {totalCompleted} of {TOTAL_CHECKPOINTS} done: things to produce and practice exercises. Saved in this browser only.
+              {totalCompleted} of {TOTAL_CHECKPOINTS} done: things to produce and practice exercises.{qualityCount > 0 && ` ${qualityCount} of ${QUALITY_IDS.size} self-checks ticked.`} Saved in this browser only.
             </p>
           </div>
           <button

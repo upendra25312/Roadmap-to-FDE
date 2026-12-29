@@ -23,6 +23,17 @@ export const SOURCES_REGISTRY: SourceCitation[] = [
     ],
   },
   {
+    id: 'src-rite-aid',
+    category: 'Case Study',
+    title: 'FTC action on Rite Aid facial recognition (December 2023)',
+    details:
+      'The FTC alleged that Rite Aid used AI facial recognition without reasonable safeguards, and announced a proposed five-year ban on its use for surveillance.',
+    links: [
+      { label: 'FTC press release, 19 December 2023', url: 'https://www.ftc.gov/news-events/news/press-releases/2023/12/rite-aid-banned-using-ai-facial-recognition-after-ftc-says-retailer-deployed-technology-without' },
+      { label: 'FTC case page', url: 'https://www.ftc.gov/legal-library/browse/cases-proceedings/072-3121-c-4308-rite-aid-corporation-matter' },
+    ],
+  },
+  {
     id: 'src-deployco',
     category: 'Market Context',
     title: 'May 2026 Enterprise Deployment Ventures',

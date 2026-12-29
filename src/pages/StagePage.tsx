@@ -2,6 +2,12 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AzureStageSection } from '../components/azure/AzureLens';
+import { STAGE_DEPTH, STAGE_GATES, buildId, explainId } from '../data/readiness';
+import { EcosystemStageSection } from '../components/EcosystemLens';
+import { ecosystemFor } from '../data/ecosystems';
+import { competency } from '../data/path/model';
+import { PROJECTS } from '../data/path/evidence';
+import { STAGE_PRACTICE } from '../data/stagePath';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { CopyButton, Disclosure, DownloadButton, ExternalLink } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
@@ -34,22 +40,26 @@ function Check({ checked, onChange, label }: { checked: boolean; onChange: () =>
 }
 
 export default function StagePage({ stage }: { stage: StageData }) {
-  const { state, toggleProofId, toggleLabId, announce } = useApp();
+  const { state, toggleProofId, toggleLabId, toggleQualityCheck, announce } = useApp();
   useItemFocus();
   const azure = state.stackLens === 'azure';
+  const eco = ecosystemFor(state.stackLens);
   const index = STAGES.indexOf(stage);
   const prev = STAGES[index - 1];
   const next = STAGES[index + 1];
   const learning = STAGE_LEARNING[stage.id];
+  const gate = STAGE_GATES[stage.id];
+  const depth = STAGE_DEPTH[stage.id];
+  const ticked = new Set(state.qualityChecks ?? []);
   const tools = TOOLS.filter((t) => t.stageIds.includes(stage.id));
   const templates = TEMPLATES.filter((t) => t.stageIds.includes(stage.id));
-  const sources = tools.flatMap((t) => (azure ? [t.general, t.azure] : [t.general]));
+  const sources = tools.flatMap((t) => (eco?.tools[t.id] ? [t.general, eco.tools[t.id]] : [t.general]));
   const presales = PRESALES_ARTIFACTS.filter((artifact) => artifact.stageId === stage.id);
 
   return (
     <article className="space-y-12">
       <header className="hero page-hero space-y-3">
-        <p className="text-sm font-medium text-[var(--accent)]">Stage {stage.number} of {STAGES.length}</p>
+        <p className="text-sm font-medium text-[var(--accent)]">Stage {stage.number} of {STAGES.length} · about {gate.hours} hours with the build task</p>
         <h1>{stage.name}</h1>
         <p className="prose-width text-lg">{learning.outcome}</p>
         <p className="muted prose-width"><strong>Why it matters:</strong> {learning.relevance}</p>
@@ -132,11 +142,37 @@ export default function StagePage({ stage }: { stage: StageData }) {
           </ul>
         </Disclosure>
         <p className="muted text-sm">Your ticks are saved in this browser only. Open My progress to see them all or save a backup.</p>
+        <p className="text-sm"><strong>Practise this stage:</strong>{' '}
+          {STAGE_PRACTICE[stage.id].projects.map((id) => <Link key={id} to={`/path/projects/?item=${id}`} className="link mr-3">{id} {PROJECTS.find((p) => p.id === id)!.title}</Link>)}
+        </p>
+        <p className="text-sm"><strong>Rate yourself on:</strong>{' '}
+          {STAGE_PRACTICE[stage.id].competencies.map((id) => <Link key={id} to={`/path/assess/?item=comp-${id}`} className="link mr-3">{competency(id).name}</Link>)}
+        </p>
       </Section>
 
       <Section id="completion" title="Ready to move on?">
         <BriefDone items={stage.completion} />
+        <div className="grid gap-3 md:grid-cols-2">
+          <p className="card !p-4 text-sm"><strong>Exit gate:</strong> {gate.moveOn}</p>
+          <p className="card border-l-4 !border-l-[var(--status-warn)] !p-4 text-sm"><strong>How it usually fails:</strong> {gate.fails}</p>
+        </div>
+        <div className="card !py-3">
+          <h3 className="!text-base">Build it, then check yourself</h3>
+          <Check label={`Built: ${gate.build}`} checked={ticked.has(buildId(stage.id))} onChange={() => toggleQualityCheck(buildId(stage.id))} />
+          <Check label={`Checkpoint: ${gate.explain}`} checked={ticked.has(explainId(stage.id))} onChange={() => toggleQualityCheck(explainId(stage.id))} />
+        </div>
       </Section>
+
+      {depth && (
+        <Section id="depth" title="Going further">
+          {depth.map((block) => (
+            <Disclosure key={block.title} title={block.title}>
+              <ul className="list-disc space-y-1 pl-5 text-sm">{block.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              {block.link && <p className="mt-2 text-sm"><Link to={block.link.to} className="link">{block.link.label}</Link></p>}
+            </Disclosure>
+          ))}
+        </Section>
+      )}
 
       <Disclosure title="Optional: delivery and pre-sales decision">
         <p>{learning.deliveryDecision}</p>
@@ -154,7 +190,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
         <ExamplesToggle />
         <ul className="grid gap-2 md:grid-cols-3">
           {tools.map((t) => {
-            const option = azure ? t.azure : t.general;
+            const option = eco?.tools[t.id] ?? t.general;
             return (
               <li key={t.id} className="card !py-3 text-sm">
                 <strong>{t.capability}:</strong> {option.name} <span className="muted">({option.layer.toLowerCase()})</span>
@@ -165,6 +201,7 @@ export default function StagePage({ stage }: { stage: StageData }) {
         <p><Link to="/resources/tools/" className="link">Compare options and when to use each</Link></p>
         {azure && <p><strong>Azure tip:</strong> {AZURE_STAGE_TIPS[stage.id]}</p>}
         {azure && <AzureStageSection key={stage.id} stageId={stage.id} />}
+        {eco && !azure && <EcosystemStageSection key={eco.id} eco={eco} stageId={stage.id} />}
       </Section>
 
       <Section id="templates" title="Templates">

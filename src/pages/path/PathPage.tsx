@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardCheck, FileCheck2, Flag, Hammer, Map, Target, UserRound } from 'lucide-react';
 import { Flow } from '../../components/Flow';
+import { TrackChooser } from '../../components/TrackChooser';
 import { usePathState } from '../../hooks/usePathState';
 import { useItemFocus } from '../../hooks/useItemFocus';
 import { CONTENT_VERSION, PATHWAYS, competency, type Pathway } from '../../data/path/model';
@@ -60,6 +61,8 @@ export default function PathPage() {
           <span className="muted text-sm">Closing gaps typically takes weeks to a few months depending on your starting role and weekly hours.</span>
         </p>
       </div>
+
+      <TrackChooser />
 
       <section aria-labelledby="questions-h" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

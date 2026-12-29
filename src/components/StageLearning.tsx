@@ -1,5 +1,6 @@
 import { CopyButton, Disclosure, DownloadButton } from './ui/Primitives';
-import { STAGE_LEARNING } from '../data/stageLearning';
+import { STAGE_LEARNING, qualityId } from '../data/stageLearning';
+import { useApp } from '../context/app';
 import { stageById } from '../data/stages';
 import { stageDoc } from '../lib/artifactDoc';
 import type { StageId } from '../types/roadmap';
@@ -9,6 +10,9 @@ export function ArtifactViewer({ id }: { id: StageId }) {
   const file = stageById(id).name.toLowerCase();
   const starter = stageDoc(id, 'starter');
   const example = stageDoc(id, 'example');
+  const { state, toggleQualityCheck } = useApp();
+  const ticked = new Set(state.qualityChecks ?? []);
+  const met = model.rubric.filter((item) => ticked.has(qualityId(id, item))).length;
   return (
     <div className="card space-y-4">
       <div>
@@ -25,8 +29,18 @@ export function ArtifactViewer({ id }: { id: StageId }) {
         <p>{model.example}</p>
       </Disclosure>
       <Disclosure title="Quality criteria">
-        <ul className="list-disc space-y-1 pl-5">{model.rubric.map((item) => <li key={item}>{item}</li>)}</ul>
-        <p className="muted mt-3">Common mistakes are listed below. A checklist tick records your own progress; it is not a skill assessment.</p>
+        <p className="mb-2 font-medium">Self-review: {met} of {model.rubric.length} ticked</p>
+        <ul>
+          {model.rubric.map((item) => (
+            <li key={item}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={ticked.has(qualityId(id, item))} onChange={() => toggleQualityCheck(qualityId(id, item))} />
+                {item}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <p className="muted mt-3">Common mistakes are listed below. A tick records your own review; it is not a skill assessment.</p>
       </Disclosure>
     </div>
   );

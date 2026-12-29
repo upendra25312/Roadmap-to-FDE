@@ -10,6 +10,7 @@ const PATH_PAGES = [
   { to: '/path/credentials/', label: 'Certifications' },
   { to: '/path/jobs/', label: 'Job postings' },
   { to: '/path/interviews/', label: 'Interview practice' },
+  { to: '/path/break-in/', label: 'Break into FDE' },
 ];
 
 export function PathLayout({ title, lead, children }: { title: string; lead: ReactNode; children: ReactNode }) {

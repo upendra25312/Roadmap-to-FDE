@@ -1,16 +1,20 @@
 import { FileSearch, Scale, Zap } from 'lucide-react';
+import { AttackLab } from '../components/AttackLab';
 import { Flow } from '../components/Flow';
 import { HumanReview } from '../components/HumanReview';
 import { AzureGovernanceSection } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { Badge, ExternalLink, PageHeader } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
+import { ecosystemFor } from '../data/ecosystems';
 import { GOVERNANCE_NODES, OWASP_2026_ITEMS, REGULATED_FLOW_STEPS } from '../data/governance';
 import { SOURCES_REGISTRY } from '../data/sources';
 import { useItemFocus } from '../hooks/useItemFocus';
 
 export default function GovernancePage() {
-  const azure = useApp().state.stackLens === 'azure';
+  const lens = useApp().state.stackLens;
+  const azure = lens === 'azure';
+  const eco = ecosystemFor(lens);
   useItemFocus();
   return (
     <div className="space-y-12">
@@ -31,11 +35,13 @@ export default function GovernancePage() {
               <ul className="list-disc space-y-1 pl-5">
                 {n.controls.map((c) => <li key={c}>{c}</li>)}
               </ul>
-              {azure && <p><strong>Azure option:</strong> {n.azure}</p>}
+              {eco && <p><strong>{eco.label} option:</strong> {eco.governance[n.id]}</p>}
             </li>
           ))}
         </ul>
       </section>
+
+      <AttackLab />
 
       <HumanReview />
 
@@ -55,7 +61,7 @@ export default function GovernancePage() {
       <section aria-labelledby="owasp-h" className="space-y-3">
         <h2 id="owasp-h">OWASP GenAI LLM Top 10 (2026)</h2>
         <p className="muted prose-width text-sm">
-          The names are OWASP’s. The mitigations and Azure mappings are our summaries: they reduce risk and do not remove it.
+          The names are OWASP’s. The mitigations and product mappings are our summaries: they reduce risk and do not remove it.
         </p>
         <p className="flex flex-wrap gap-x-4 text-sm">
           {SOURCES_REGISTRY.find((s) => s.id === 'src-owasp-2026')!.links.map((l) => (
@@ -67,13 +73,14 @@ export default function GovernancePage() {
             <li key={item.code} data-item-id={`owasp-${item.code}`} tabIndex={-1} className="card space-y-1.5 text-sm">
               <h3>{item.code}: {item.name}</h3>
               <p className="muted">{item.mitigation}</p>
-              {azure && <p><strong>Azure option:</strong> {item.azureControl}</p>}
+              {eco && <p><strong>{eco.label} option:</strong> {eco.owasp[item.code]}</p>}
             </li>
           ))}
         </ul>
       </section>
 
       {azure && <AzureGovernanceSection />}
+      {eco && !azure && <p className="muted prose-width text-sm">{eco.note} The extra Azure material (shared-responsibility table, learning paths and platform pitfalls) has no {eco.label} counterpart here.</p>}
     </div>
   );
 }

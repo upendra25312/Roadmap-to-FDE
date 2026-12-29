@@ -1,3 +1,4 @@
+import { READINESS_IDS } from './readiness';
 import type { StageId } from '../types/roadmap';
 
 export interface LearningModel {
@@ -109,3 +110,8 @@ export const STAGE_LEARNING: Record<StageId, LearningModel> = {
     ],
   },
 };
+
+/** The text is part of the id, so rewording a criterion clears its tick. */
+export const qualityId = (stageId: StageId, criterion: string) => `${stageId}:${criterion}`;
+/** Every self-check a reader can tick: quality criteria, stage build tasks and the interview self-audit. */
+export const QUALITY_IDS = new Set([...(Object.keys(STAGE_LEARNING) as StageId[]).flatMap((id) => STAGE_LEARNING[id].rubric.map((item) => qualityId(id, item))), ...READINESS_IDS]);

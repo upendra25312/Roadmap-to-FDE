@@ -20,6 +20,12 @@ An open-source, practical guide to delivering enterprise AI systems as a Forward
 
 Stage ids (`hear`, `prototype`, `build`, `ship`, `run`) and checkpoint ids are stored in visitors' browsers. Change labels, not ids.
 
+## Source check
+`npm run check:sources` (also the first step of `npm run build`) fails when a tool, credential, job posting or AWS, Google Cloud or open-source service has no https source link, or a check date in `src/data/verification.ts` is missing or in the future. It does not open the links.
+
+## Code exercises
+The “Find the defect” exercises on `/path/interviews/` run the reader’s JavaScript in a Web Worker with network APIs removed and a three-second limit.
+
 ## Local Development
 
 ```bash
