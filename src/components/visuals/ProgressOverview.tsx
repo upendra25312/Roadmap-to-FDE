@@ -45,7 +45,7 @@ export function ProgressOverview() {
                       <span><strong>{label}:</strong> {text}</span>
                     </label>
                   ))}
-                  <p><Link to={{ pathname: stagePath(stage.id), hash: 'deliverables' }} className="link">Tick the {stage.name} deliverables</Link></p>
+                  <p><Link to={{ pathname: stagePath(stage.id), hash: 'deliverables' }} className="link inline-block py-1">Tick the {stage.name} deliverables</Link></p>
                 </div>
               </details>
             </li>
