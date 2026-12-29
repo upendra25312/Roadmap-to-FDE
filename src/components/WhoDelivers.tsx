@@ -1,4 +1,5 @@
 import { Building2, Handshake, Users } from 'lucide-react';
+import { Disclosure } from './ui/Primitives';
 
 const OPTIONS = [
   { icon: Building2, name: 'Product vendor’s FDEs', when: 'The product is new or changing fast, and you need its engineers close.', strong: 'Product depth.', watch: 'A preference for their own product; knowledge leaving with them.' },
@@ -24,26 +25,33 @@ export function WhoDelivers() {
           </li>
         ))}
       </ul>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="card text-sm">
-          <h3 className="!text-base">Name one owner for each</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>Running it in production (on the customer side)</li>
-            <li>Refusing a release (on the customer side)</li>
-            <li>Integrating it with everything else</li>
-            <li>Supporting it after the first year</li>
-          </ul>
+      <Disclosure title="Read more: who owns what, and what to agree first">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="!text-base">Name one owner for each</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Running it in production (on the customer side)</li>
+              <li>Answer quality as data and use change (on the customer side)</li>
+              <li>Refusing a release (on the customer side)</li>
+              <li>Integrating it with everything else</li>
+              <li>Supporting it after the first year</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="!text-base">Agree before starting</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Who owns the code, configuration, prompts and test data</li>
+              <li>Whether a vendor may use your failure data to improve its product</li>
+              <li>Code goes into your repository, with your checks, from the first day</li>
+              <li>Who will actually write the code, and protected time for your engineers to work with them</li>
+              <li>Handover test: your team ships a change and handles a practice incident on its own</li>
+              <li>Who fixes faults after launch, for how long and on whose budget</li>
+              <li>How you leave, and what you take with you</li>
+              <li>How outside staff get approved access to your data</li>
+            </ul>
+          </div>
         </div>
-        <div className="card text-sm">
-          <h3 className="!text-base">Agree before starting</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>Who owns the code, configuration, prompts and test data</li>
-            <li>What you can run and change without the outside team</li>
-            <li>How you leave, and what you take with you</li>
-            <li>How outside staff get approved access to your data</li>
-          </ul>
-        </div>
-      </div>
+      </Disclosure>
       <p className="prose-width text-sm"><strong>Vendor FDEs joining mid-project?</strong> Agree the owners again before anyone’s work stops.</p>
     </section>
   );
