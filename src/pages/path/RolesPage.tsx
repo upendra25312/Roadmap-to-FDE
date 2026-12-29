@@ -8,7 +8,7 @@ import { Entry, Facts, PathLayout } from './shared';
 const names = (ids: CompetencyId[]) => ids.map((id) => competency(id).name).join(', ');
 
 const Links = ({ items }: { items: [to: string, label: string][] }) => (
-  <ul className="flex flex-wrap gap-x-4 gap-y-1">{items.map(([to, label]) => <li key={to}><Link to={to} className="link">{label}</Link></li>)}</ul>
+  <ul className="flex flex-wrap gap-x-4 gap-y-1">{items.map(([to, label]) => <li key={to}><Link to={to} className="link inline-block py-1">{label}</Link></li>)}</ul>
 );
 
 export default function RolesPage() {
@@ -30,7 +30,7 @@ export default function RolesPage() {
               ['Interview topics', r.interviews.map((id) => INTERVIEWS.find((i) => i.id === id)!.topic).join(', ')],
               ['Evidence to show', r.evidence],
             ]} />
-            <p><Link to="/path/assess/" onClick={() => update((s) => ({ ...s, role: r.id }))} className="link">Assess yourself from this role</Link></p>
+            <p><Link to="/path/assess/" onClick={() => update((s) => ({ ...s, role: r.id }))} className="link inline-block py-1">Assess yourself from this role</Link></p>
           </Entry>
         ))}
       </div>

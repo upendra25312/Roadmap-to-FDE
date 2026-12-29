@@ -16,7 +16,7 @@ export default function BreakInPage() {
     const first = Math.floor(spent / PACE) + 1;
     spent += hours;
     const last = Math.ceil(spent / PACE);
-    return [<Link key={stage.id} to={stagePath(stage.id)} className="link">{stage.name}</Link>, `About ${hours}`, first === last ? `${first}` : `${first}–${last}`];
+    return [<Link key={stage.id} to={stagePath(stage.id)} className="link inline-block py-1.5">{stage.name}</Link>, `About ${hours}`, first === last ? `${first}` : `${first}–${last}`];
   });
   return (
     <PathLayout title="Break into FDE" lead="Two plans, depending on what you already do. What sets the role apart is customer context, and you get that by shipping to a real user, including a team you already work with.">
