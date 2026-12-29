@@ -32,7 +32,7 @@ const KEY: [Need, string][] = [
 
 function Mark({ value }: { value: Need }) {
   return (
-    <span className="inline-flex h-4 w-4 items-center justify-center">
+    <span className="inline-flex h-4 w-4 items-center justify-center align-middle">
       {value === 'Essential' ? <span aria-hidden="true" className="h-4 w-4 rounded-full [background:var(--grad)]" />
         : value === 'Baseline' ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent)]" />
         : value === 'Recommended' ? <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-[var(--text-secondary)] opacity-60" />
