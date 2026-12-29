@@ -178,9 +178,9 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
         <div>
           <div className="flex items-center gap-2">
             <Calculator aria-hidden="true" className="tile-icon h-7 w-7" />
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+            <h2 className="!bg-none !pb-0 !text-base font-semibold text-[var(--text-primary)]">
               Unit Economics &amp; Cost-per-Task Calculator
-            </h3>
+            </h2>
           </div>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             All values are editable samples, not quotes. The baseline comparison assumes every manual task can be displaced. Validate actual cash effects before using payback in a business case.
@@ -268,7 +268,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
       <p className="muted text-sm">One-time build cost is separate from monthly hosting and maintenance. Token and human escalation costs vary with volume. Every draft may also need human review, which is not priced here. Released capacity is not automatically cash saved; the payback figure is only meaningful if the benefit is realized and monetized without double-counting.</p>
       <BreakEvenChart marginPerTask={metrics.marginPerTask} fixedMonthly={metrics.fixedMonthly} volume={inputs.monthlyVolume} breakEven={metrics.breakEvenVolume} />
       <div className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
-        <h4 className="font-semibold">Scenario assumptions</h4>
+        <h3 className="!text-sm font-semibold">Scenario assumptions</h3>
         <ul className="mt-2 list-disc pl-5">
           {scenarios.map((scenario) => <li key={scenario.label}><strong>{scenario.label}:</strong> {scenario.assumption}.</li>)}
         </ul>
