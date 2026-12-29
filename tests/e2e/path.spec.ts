@@ -202,7 +202,7 @@ test.describe('Your path: in the browser', () => {
   test('F18/F21: certifications show verification, and project ticks export', async ({ page }) => {
     await open(page, './path/credentials/');
     await openAll(page);
-    await expect(page.locator('[data-item-id="cred-pmi-cpmai"]')).toContainText('could not be read');
+    await expect(page.locator('[data-item-id="cred-pmi-cpmai"]')).toContainText('160 minutes');
     await expect(page.locator('[data-item-id="cred-databricks-genai"]')).toContainText('Valid 2 years');
     await open(page, './path/projects/');
     await openAll(page);

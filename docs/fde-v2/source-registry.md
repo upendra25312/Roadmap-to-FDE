@@ -12,7 +12,7 @@ Checked 2026-12-29. "Read" means the page or document text was fetched or opened
 | S06 | Databricks GenAI Associate: 90 min, 45 scored, $200, 2 years | [Databricks](https://www.databricks.com/learn/certification/genai-engineer-associate) | Verified, read | — |
 | S07 | AIGP title and issuer | [IAPP](https://iapp.org/certify/aigp) | Verified, read | Eligibility, exam, price not on the page |
 | S08 | ISO/IEC 42001:2023 is a published management system standard | [ISO](https://www.iso.org/standard/42001) | Verified from the owner's screenshot | Automated fetch was refused |
-| S09 | CPMAI | [PMI](https://www.pmi.org/certifications/ai-project-management-cpmai) | Unverified (403) | No details shown |
+| S09 | CPMAI prep course requirement, exam length, attempts, fees rule, renewal | [PMI](https://www.pmi.org/certifications/ai-project-management-cpmai), Exam Content Outline, September 2025 | Verified from the PDF the owner downloaded | Price amount not stated; automated fetch was refused |
 | S10 | TOGAF EA Practitioner prerequisites, exam parts, pass mark, no expiry | [The Open Group datasheet](https://certification.opengroup.org/docs/datasheets/datasheet_togaf_ea_practitioner.pdf) | Verified, read | Copyright 2009–2022; price not stated |
 | S11 | Open CA levels, board review, 3-year re-certification | [The Open Group Certification Policy](https://certification.opengroup.org/docs/Open_Professions_Certification_Policy.pdf) | Verified, read | Version 1.0, June 2018, updated January 2020; fees not checked |
 | J01 | Applied AI Engineer, Enterprise | [Anthropic](https://job-boards.greenhouse.io/anthropic/jobs/5057647008) | Read, open | One posting |

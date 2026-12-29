@@ -28,7 +28,7 @@ export const PAGES: PageMeta[] = [
   { path: '/path/assess/', title: 'Assess and plan your FDE path', description: 'Rate your competencies, see mandatory and evidence gaps and get a study plan. Answers stay in your browser.' },
   { path: '/path/roles/', title: 'Move to FDE from your role', description: 'Fifteen starting points, from project manager to AI engineer: what transfers and what is missing.' },
   { path: '/path/projects/', title: 'FDE projects and evidence', description: 'Six practical projects with acceptance criteria, tests, security and a portfolio you can export.' },
-  { path: '/path/credentials/', title: 'Certifications for FDE pathways', description: 'Selected certifications with issuer-page facts, and what could not be verified.' },
+  { path: '/path/credentials/', title: 'Certifications for FDE pathways', description: 'Selected certifications with facts from each issuer and the date they were checked.' },
   { path: '/path/jobs/', title: 'What selected FDE postings ask for', description: 'Observations from a few employer job postings, with dates and limits.' },
   { path: '/path/interviews/', title: 'FDE interview practice', description: 'Independent practice scenarios with rubrics, and code with planted defects to review.' },
   { path: '/about/', title: 'About, sources and update policy', description: 'Who writes this guide, where its claims come from, how it is updated and what it does not promise.' },
