@@ -97,7 +97,7 @@ test('human review and who-delivers sections open on a phone without sideways sc
   await page.getByRole('link', { name: 'Vendor, partner or your own team?' }).click();
   await expect(page.getByRole('heading', { name: 'Vendor, partner or your own team?' })).toBeInViewport();
   await page.getByText('Read more: who owns what, and what to agree first').click();
-  await expect(page.getByText('Handover test:')).toBeVisible();
+  await expect(page.getByText('Handover gate')).toBeVisible();
   expect(await sideways()).toBeLessThanOrEqual(0);
 });
 
