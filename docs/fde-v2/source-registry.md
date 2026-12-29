@@ -1,6 +1,6 @@
 # Source registry
 
-Checked 2026-12-29. "Read" means the page text was fetched or, for ISO, seen in a screenshot.
+Checked 2026-12-29. "Read" means the page or document text was fetched or opened in a browser or, for ISO, seen in a screenshot.
 
 | ID | Claim | Publisher and URL | Status | Limits |
 |---|---|---|---|---|
@@ -13,11 +13,13 @@ Checked 2026-12-29. "Read" means the page text was fetched or, for ISO, seen in 
 | S07 | AIGP title and issuer | [IAPP](https://iapp.org/certify/aigp) | Verified, read | Eligibility, exam, price not on the page |
 | S08 | ISO/IEC 42001:2023 is a published management system standard | [ISO](https://www.iso.org/standard/42001) | Verified from the owner's screenshot | Automated fetch was refused |
 | S09 | CPMAI | [PMI](https://www.pmi.org/certifications/ai-project-management-cpmai) | Unverified (403) | No details shown |
-| S10 | TOGAF EA Practitioner | [The Open Group](https://help.opengroup.org/hc/en-us/articles/32127464135698-TOGAF-Enterprise-Architecture-Practitioner-Certification-Overview) | Unverified (403) | No details shown |
-| S11 | Open CA | [The Open Group](https://help.opengroup.org/hc/en-us/articles/32253612005522-How-to-Become-Open-Certified-Architect-Open-CA-Certified) | Unverified (403) | No details shown |
+| S10 | TOGAF EA Practitioner prerequisites, exam parts, pass mark, no expiry | [The Open Group datasheet](https://certification.opengroup.org/docs/datasheets/datasheet_togaf_ea_practitioner.pdf) | Verified, read | Copyright 2009–2022; price not stated |
+| S11 | Open CA levels, board review, 3-year re-certification | [The Open Group Certification Policy](https://certification.opengroup.org/docs/Open_Professions_Certification_Policy.pdf) | Verified, read | Version 1.0, June 2018, updated January 2020; fees not checked |
 | J01 | Applied AI Engineer, Enterprise | [Anthropic](https://job-boards.greenhouse.io/anthropic/jobs/5057647008) | Read, open | One posting |
 | J02 | AI Engineer, Forward Deployed Engineering | [Databricks](https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002) | Read, open | One posting |
-| J03 | OpenAI FDE, San Francisco | [OpenAI](https://openai.com/careers/search/?q=forward+deployed) | Title and location only | Requirements not read |
-| J04 | Microsoft, AWS, Google Cloud | — | Unverified | Careers sites did not render |
+| J03 | Forward Deployed Engineer (FDE), Legal-SF | [OpenAI](https://openai.com/careers/forward-deployed-engineer-(fde)-legal-sf-san-francisco/) | Read, open | No labelled "required" list |
+| J04 | Software Engineer, Forward Deployed Health | [Microsoft AI](https://microsoft.ai/careers/job/4407776009/forward-deployed-ai-engineer-health/) | Read, open | Health customer only |
+| J05 | Forward Deployed Engineer (FDE II) | [Amazon](https://www.amazon.jobs/en/jobs/10585972/forward-deployed-engineer-aws-forward-deployed-engineering) | Read, open | Seoul; posted 23 October 2026 |
+| J06 | Forward Deployed Engineer III, Generative AI | [Google Careers](https://www.google.com/about/careers/applications/jobs/results/127965694384841414-forward-deployed-engineer-iii-generative-ai-google-cloud) | Read, open | US cities |
 
 Pathways, levels, study hours, role profiles, projects, interview scenarios, the collaboration tables and the certification mapping are **recommendations by this guide**. Project data is **synthetic**. Competencies carry no external source; `CONTENT_VERSION` dates them.
