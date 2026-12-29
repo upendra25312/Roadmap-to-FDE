@@ -1,5 +1,5 @@
 /** Pure assessment and storage logic for "Your path". No scores, percentages or hiring odds. */
-import { COMPETENCIES, ROLES, PATHWAYS, STAGE_ORDER, pathway, type CompetencyId, type Target } from '../data/path/model';
+import { COMPETENCIES, ROLES, PATHWAYS, competency, need, pathway, type CompetencyId, type Target } from '../data/path/model';
 import { PROJECTS } from '../data/path/evidence';
 
 export const PATH_KEY = 'fde_path_state_v1';
@@ -51,10 +51,18 @@ export function sanitize(value: unknown): PathState | null {
   };
 }
 
-/** Reads answers from either backup file: the “Your path” one, or “My progress”, which holds them under `path`. */
+const size = (value: unknown) => (value && typeof value === 'object' ? Object.keys(value).length : -1);
+
+/**
+ * Reads answers from either backup file: the “Your path” one, or “My progress”, which holds them under `path`.
+ * Stricter than sanitize: a restore replaces saved answers, so a file with missing or impossible ratings is refused.
+ */
 export function fromBackup(value: unknown): PathState | null {
   const v = value as { completedProofIds?: unknown; path?: unknown } | null;
-  return sanitize(v?.completedProofIds ? v.path : v);
+  const raw = (v?.completedProofIds ? v.path : v) as Partial<PathState> | null | undefined;
+  const clean = sanitize(raw);
+  if (!clean || !Array.isArray(raw!.done)) return null;
+  return size(raw!.ratings) === size(clean.ratings) && size(raw!.evidence) === size(clean.evidence) ? clean : null;
 }
 
 export type Readiness = 'not-assessed' | 'exploring' | 'developing' | 'evidence' | 'compare';
@@ -62,16 +70,17 @@ export type Readiness = 'not-assessed' | 'exploring' | 'developing' | 'evidence'
 export const READINESS: Record<Readiness, { label: string; meaning: string }> = {
   'not-assessed': { label: 'Not assessed yet', meaning: 'Rate at least one competency to see where you stand.' },
   exploring: { label: 'Exploring', meaning: 'Some essential competencies are still not assessed.' },
-  developing: { label: 'Developing', meaning: 'All essentials are assessed, and some are below the level this pathway needs.' },
-  evidence: { label: 'Building evidence', meaning: 'You rate every essential at the needed level. Some have no documented work yet.' },
-  compare: { label: 'Ready to compare with a job posting', meaning: 'Essentials are rated and documented. Now check each mandatory requirement of a specific posting.' },
+  developing: { label: 'Developing', meaning: 'Every essential is rated, and some are below the level this pathway needs.' },
+  evidence: { label: 'Building evidence', meaning: 'You rate every essential at the level needed. Some have no artifact recorded yet.' },
+  compare: { label: 'Ready to compare with a job posting', meaning: 'You have rated every essential at the level needed and recorded an artifact for each. This is your own record, not a check by this site or an employer.' },
 };
 
 export function assess(state: PathState) {
   const chosen = pathway(state.pathway);
   const rating = ([id]: Target) => state.ratings[id];
-  const order = ([a]: Target, [b]: Target) =>
-    STAGE_ORDER.indexOf(COMPETENCIES.find((x) => x.id === a)!.stage) - STAGE_ORDER.indexOf(COMPETENCIES.find((x) => x.id === b)!.stage);
+  // COMPETENCIES lists prerequisites first, so its order is the learning order.
+  const position = (id: CompetencyId) => COMPETENCIES.findIndex((x) => x.id === id);
+  const order = ([a]: Target, [b]: Target) => position(a) - position(b);
   const below = (t: Target) => rating(t) !== undefined && rating(t)! < t[1];
   const all = [...chosen.essential, ...chosen.recommended];
 
@@ -80,11 +89,11 @@ export function assess(state: PathState) {
   const unassessed = all.filter((t) => rating(t) === undefined).sort(order);
   const mandatoryOpen = chosen.essential.filter((t) => rating(t) === undefined || below(t)).sort(order);
   const strengths = COMPETENCIES.filter((x) => (state.ratings[x.id] ?? -1) >= 3).map((x) => x.id);
-  const evidenceGaps = all.filter((t) => rating(t) !== undefined && !below(t) && (state.evidence[t[0]] ?? 0) < 2).map(([id]) => id);
+  const evidenceGaps = all.filter((t) => rating(t) !== undefined && !below(t) && (state.evidence[t[0]] ?? 0) < 2).sort(order).map(([id]) => id);
 
   // Only assessed gaps are estimated; an unanswered question is not treated as zero.
   const gapHours = (gaps: Target[]) =>
-    Math.round(gaps.reduce((sum, [id, target]) => sum + (COMPETENCIES.find((x) => x.id === id)!.hours * (target - state.ratings[id]!)) / 3, 0));
+    Math.round(gaps.reduce((sum, [id, target]) => sum + (competency(id).hours * (target - state.ratings[id]!)) / 3, 0));
   const hours = gapHours([...essentialGaps, ...recommendedGaps]);
   const weeks = validHours(state.hours) && hours > 0 ? Math.ceil(hours / state.hours) : null;
 
@@ -94,5 +103,53 @@ export function assess(state: PathState) {
   else if (essentialGaps.length) readiness = 'developing';
   else if (chosen.essential.some(([id]) => (state.evidence[id] ?? 0) < 2)) readiness = 'evidence';
 
-  return { chosen, strengths, essentialGaps, recommendedGaps, unassessed, mandatoryOpen, evidenceGaps, hours, weeks, readiness };
+  const count = (list: Target[]) => ({ rated: list.filter((t) => rating(t) !== undefined).length, total: list.length });
+
+  return { chosen, relevant: count(all), essentials: count(chosen.essential), strengths, essentialGaps, recommendedGaps, unassessed, mandatoryOpen, evidenceGaps, hours, weeks, readiness };
+}
+
+export interface NextStep {
+  kind: 'assess' | 'gap' | 'evidence' | 'compare';
+  /** The competency to work on; none when comparing with a posting. */
+  id?: CompetencyId;
+  /** The competency this one unlocks, when it is a prerequisite rather than the gap itself. */
+  unlocks?: CompetencyId;
+  /** Prerequisites nobody has rated: worth checking, not confirmed weaknesses. */
+  unrated: CompetencyId[];
+  /** Every self-check in the matching project is already ticked. */
+  projectDone: boolean;
+}
+
+/** One next step, by fixed rules: missing prerequisite, essential gap, rating, evidence, then a real posting. */
+export function nextStep(state: PathState): NextStep {
+  const { chosen, essentialGaps, evidenceGaps } = assess(state);
+  // A prerequisite the pathway does not list still needs to be more than unknown territory.
+  const missing = (id: CompetencyId): CompetencyId | undefined => {
+    for (const p of competency(id).prerequisites) {
+      const found = missing(p) ?? (state.ratings[p] !== undefined && state.ratings[p]! < (need(chosen, p).level || 1) ? p : undefined);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const step = (kind: NextStep['kind'], id: CompetencyId, unlocks?: CompetencyId): NextStep => {
+    const project = PROJECTS.find((p) => p.id === competency(id).project)!;
+    return {
+      kind, id, unlocks,
+      unrated: kind === 'gap' ? competency(id).prerequisites.filter((p) => state.ratings[p] === undefined) : [],
+      projectDone: project.acceptance.every((_, i) => state.done.includes(`${project.id}-${i + 1}`)),
+    };
+  };
+
+  if (essentialGaps.length) {
+    const [gap] = essentialGaps[0];
+    const first = missing(gap);
+    return first ? step('gap', first, gap) : step('gap', gap);
+  }
+  const unrated = COMPETENCIES.map((c) => c.id).filter((id) => chosen.essential.some(([e]) => e === id) && state.ratings[id] === undefined);
+  if (unrated.length) {
+    const expected = ROLES.find((r) => r.id === state.role)?.gaps.find((id) => unrated.includes(id));
+    return step('assess', expected ?? unrated[0]);
+  }
+  const proof = evidenceGaps.find((id) => chosen.essential.some(([e]) => e === id));
+  return proof ? step('evidence', proof) : { kind: 'compare', unrated: [], projectDone: false };
 }

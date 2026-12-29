@@ -55,6 +55,11 @@ export function ProgressModal({
       const parsed = JSON.parse(text);
       if (parsed?.path) {
         restored = fromBackup(parsed);
+        if (!restored) {
+          setImportError('The “Your path” answers in that file are not valid. Nothing changed.');
+          e.target.value = '';
+          return;
+        }
         delete parsed.path;
         roadmap = JSON.stringify(parsed);
       }
@@ -128,7 +133,7 @@ export function ProgressModal({
           >
             <span className="font-semibold">Your path</span>
             <span className="muted flex items-center gap-2 text-right tabular-nums">
-              {hasPath ? `${rated} of ${COMPETENCIES.length} skills rated · ${path.done.length} of ${CRITERION_IDS.size} project criteria` : 'Not started'}
+              {hasPath ? `${rated} of ${COMPETENCIES.length} skills rated · ${path.done.length} of ${CRITERION_IDS.size} project self-checks` : 'Not started'}
               <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
             </span>
           </Link>

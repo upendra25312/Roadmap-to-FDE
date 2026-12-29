@@ -11,10 +11,10 @@ export default function JobsPage() {
           <Entry key={j.employer} id={`job-${j.employer.toLowerCase().replace(' ', '-')}`} title={`${j.employer}: ${j.title}`} note={j.status}>
             <Facts items={[
               ['Team', j.team],
-              ['Location', j.location],
               ['Experience', j.experience],
-              ['Mandatory', j.mandatory.join('; ')],
+              ['Asks for', j.mandatory.join('; ')],
               ['Preferred', j.preferred],
+              ['Conditions', j.location],
               ['With customers', j.customer],
               ['Engineering', j.engineering],
             ]} />
@@ -24,8 +24,9 @@ export default function JobsPage() {
       </div>
       <section aria-labelledby="shared-h" className="space-y-2">
         <h2 id="shared-h">Shared and specific</h2>
+        <p className="prose-width text-sm"><strong>Reading the lists:</strong> Microsoft, AWS and Google label which qualifications are required. Anthropic, Databricks and OpenAI list what they look for without that label, so ask the recruiter what is fixed. Conditions such as location, travel and work authorisation are separate from skills, and only the employer decides who is eligible.</p>
         <p className="prose-width text-sm"><strong>In all six postings:</strong> production work with generative AI, evaluating it, and working directly with customers.</p>
-        <p className="prose-width text-sm"><strong>Differences:</strong> experience asked runs from 3+ years (AWS) to 6+ (Microsoft). Databricks stresses data science and its own platform. Microsoft and OpenAI want experience that fits one regulated industry or large enterprise systems. Travel runs as high as 50%.</p>
+        <p className="prose-width text-sm"><strong>Differences:</strong> experience asked runs from 3+ years (AWS) to 6+ (Microsoft). Databricks stresses data science and its own platform. Microsoft and OpenAI want experience that fits one regulated industry or large enterprise systems. Agents vary too: Google lists multi-agent frameworks as preferred, and AWS calls building agents a plus. Travel runs as high as 50%.</p>
       </section>
     </PathLayout>
   );

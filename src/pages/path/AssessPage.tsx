@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
 import { PATH_RESTORED, usePathState } from '../../hooks/usePathState';
-import { COMPETENCIES, EVIDENCE_LEVELS, LEVELS, PATHWAYS, ROLES, STAGE_ORDER, competency, type CompetencyId, type Target } from '../../data/path/model';
-import { ECOSYSTEMS, READINESS, assess, emptyPath, fromBackup, validHours, type PathState, type Readiness } from '../../lib/path';
+import { PROJECTS } from '../../data/path/evidence';
+import { COMPETENCIES, EVIDENCE_LEVELS, LEVELS, PATHWAYS, ROLES, STAGE_ORDER, competency, need, type CompetencyId, type Target } from '../../data/path/model';
+import { ECOSYSTEMS, READINESS, assess, emptyPath, fromBackup, nextStep, validHours, type PathState, type Readiness } from '../../lib/path';
 import { Entry, PathLayout } from './shared';
 
 const ECOSYSTEM_NOTE: Record<string, string> = {
@@ -21,6 +22,51 @@ const ECOSYSTEM_NOTE: Record<string, string> = {
 function Names({ ids, empty }: { ids: CompetencyId[]; empty: string }) {
   if (!ids.length) return <p className="muted text-sm">{empty}</p>;
   return <ul className="flex flex-wrap gap-2">{ids.map((id) => <li key={id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-sm">{competency(id).name}</li>)}</ul>;
+}
+
+/** One recommendation, why it was chosen, and a link straight to it. */
+function NextStepCard({ state }: { state: PathState }) {
+  const step = nextStep(state);
+  const c = step.id && competency(step.id);
+  const project = c && PROJECTS.find((p) => p.id === c.project)!;
+  const list = (ids: CompetencyId[]) => ids.map((id) => competency(id).name).join(' and ');
+  const toProject = project && <Link to={`/path/projects/?item=${project.id}`} className="btn btn-secondary btn-sm">Open {project.id} {project.title}</Link>;
+  return (
+    <div data-testid="next-step" className="card space-y-2 text-sm">
+      <h3 className="!text-base">Next step</h3>
+      {step.kind === 'assess' && c && (
+        <>
+          <p><strong>Rate {c.name}.</strong> It is essential for this pathway and you have not rated it yet. That is not a weakness, only an open question.</p>
+          <p><Link to={`/path/assess/?item=comp-${c.id}`} className="btn btn-secondary btn-sm">Rate {c.name}</Link></p>
+          <p className="muted">Prefer to build first? The default starting project is <Link to="/path/projects/?item=P01" className="link">P01 {PROJECTS[0].title}</Link>.</p>
+        </>
+      )}
+      {step.kind === 'gap' && c && project && (
+        <>
+          <p><strong>Work on {c.name}.</strong> {step.unlocks ? `${competency(step.unlocks).name} builds on it, and you rated it below the level needed.` : 'It is the first essential you rated below the level needed.'}{step.unrated.length > 0 && ` It builds on ${list(step.unrated)}, which you have not rated.`}</p>
+          <p><strong>Start small:</strong> {c.exercise}</p>
+          {step.projectDone
+            ? <p>You have ticked every self-check in {project.id}. If the work holds up, <Link to={`/path/assess/?item=comp-${c.id}`} className="link">rate {c.name} again</Link>.</p>
+            : <p><strong>Then use it in {project.id}.</strong> Before that project: {project.prerequisites}</p>}
+          <p>{toProject}</p>
+        </>
+      )}
+      {step.kind === 'evidence' && c && (
+        <>
+          <p><strong>Record evidence for {c.name}.</strong> You rate it at the level needed and have no artifact recorded.</p>
+          <p><strong>What to show:</strong> {c.evidence}</p>
+          <p className="flex flex-wrap items-center gap-3">{toProject}<Link to={`/path/assess/?item=comp-${c.id}`} className="link">I already have one: record it</Link></p>
+        </>
+      )}
+      {step.kind === 'compare' && (
+        <>
+          <p><strong>Compare yourself with one posting.</strong> Go through what it requires, then what it prefers, then conditions such as location and travel. Employers may still ask for professional experience.</p>
+          <p><Link to="/path/jobs/" className="btn btn-secondary btn-sm">See example postings</Link></p>
+        </>
+      )}
+      {step.kind !== 'compare' && <p><Link to="/path/projects/" className="link">Choose another project</Link></p>}
+    </div>
+  );
 }
 
 export default function AssessPage() {
@@ -49,8 +95,11 @@ export default function AssessPage() {
       return { ...s, [key]: next };
     });
   const hoursInvalid = hoursText !== '' && !validHours(Number(hoursText));
-  const need = (id: CompetencyId) =>
-    chosen.essential.find(([c]) => c === id) ? 'Essential' : chosen.recommended.find(([c]) => c === id) ? 'Recommended' : 'Optional';
+  const needText = (id: CompetencyId) => {
+    const { label, level } = need(chosen, id);
+    return level ? `${label} · level ${level}` : 'Optional for this pathway';
+  };
+  const openEssentials = result.mandatoryOpen.length - result.essentialGaps.length;
   const plan: Target[] = [...result.essentialGaps, ...result.recommendedGaps];
 
   async function restore(file: File | undefined) {
@@ -89,7 +138,7 @@ export default function AssessPage() {
           <label className="grid grid-cols-1 gap-1 text-sm font-medium">Study hours a week
             <input className="field" type="number" inputMode="numeric" min={1} max={60} value={hoursText} aria-invalid={hoursInvalid} aria-describedby="hours-help"
               onChange={(e) => { setHoursText(e.target.value); const n = Number(e.target.value); set('hours', validHours(n) ? n : null); }} />
-            <span id="hours-help" className={hoursInvalid ? 'text-[var(--status-risk)]' : 'muted font-normal'}>A whole number from 1 to 60.</span>
+            <span id="hours-help" className={hoursInvalid ? 'text-[var(--status-risk)]' : 'muted font-normal'}>{hoursInvalid && 'Not used in your plan. '}A whole number from 1 to 60.</span>
           </label>
           <label className="grid grid-cols-1 gap-1 text-sm font-medium">Preferred ecosystem
             <select className="field" value={state.ecosystem} onChange={(e) => set('ecosystem', e.target.value)}>
@@ -110,15 +159,16 @@ export default function AssessPage() {
 
       <section aria-labelledby="rate-h" className="space-y-3">
         <h2 id="rate-h">Rate yourself</h2>
-        <p className="muted prose-width text-sm">Open a competency to rate it. Confidence and evidence are recorded separately. This site cannot check work automatically, and you should mark “Independently reviewed” only if someone really reviewed it.</p>
+        <p className="muted prose-width text-sm">Open a competency to rate it. Opening it changes nothing.</p>
+        <p id="evidence-h" className="muted prose-width scroll-mt-20 text-sm"><strong>Your level and your evidence are separate.</strong> This site checks neither. Choose “External review reported by user” only if someone else really reviewed the work.</p>
         {STAGE_ORDER.map((stage) => (
           <div key={stage} className="space-y-2">
             <h3 className="!text-base">{stage}</h3>
             {COMPETENCIES.filter((c) => c.stage === stage).map((c) => (
-              <Entry key={c.id} id={`comp-${c.id}`} title={c.name} note={need(c.id)}>
+              <Entry key={c.id} id={`comp-${c.id}`} title={c.name} note={needText(c.id)}>
                 <p>{c.description}</p>
                 <p><strong>Objective:</strong> {c.objective} <strong>Exercise:</strong> {c.exercise} <strong>Evidence:</strong> {c.evidence}</p>
-                <p className="muted">Planning estimate: about {c.hours} hours from no exposure to working independently.{c.prerequisites.length > 0 && ` Builds on ${c.prerequisites.map((id) => competency(id).name.toLowerCase()).join(' and ')}.`}</p>
+                <p className="muted">Practice budget: about {c.hours} hours from no exposure to working independently. It is our estimate for planning, and your pace will differ.{c.prerequisites.length > 0 && ` Builds on ${c.prerequisites.map((id) => competency(id).name.toLowerCase()).join(' and ')}.`}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="grid grid-cols-1 gap-1 font-medium">Your level
                     <select className="field" aria-label={`${c.name}: your level`} value={state.ratings[c.id] ?? ''} onChange={(e) => setLevel('ratings', c.id, e.target.value)}>
@@ -149,33 +199,36 @@ export default function AssessPage() {
           ))}
         </ol>
         <p role="status" className="prose-width"><strong>{READINESS[result.readiness].label}.</strong> {READINESS[result.readiness].meaning}</p>
-        <p className="muted prose-width text-sm">How this works: essentials need level 3 (adjacent roles sometimes 2) and recommended items level 2 (sometimes 1). A strength in one area never cancels a missing essential. There is no percentage and no hiring prediction.</p>
+        <p className="prose-width text-sm">Rated: <strong>{result.relevant.rated} of {result.relevant.total}</strong> competencies this pathway uses, including <strong>{result.essentials.rated} of {result.essentials.total}</strong> essentials.{result.relevant.rated > 0 && result.unassessed.length > 0 && " This is a partial result."}</p>
+        <NextStepCard state={state} />
+        <p className="muted prose-width text-sm">Essentials need level 3, baselines level 2, and recommended items level 2 or 1. A strength in one area never cancels a missing essential. This is not a hiring prediction.</p>
 
         {result.readiness !== 'not-assessed' && (
           <>
-            <h3 className="!text-base">Essentials still open (gaps or not assessed)</h3>
-            <Names ids={result.mandatoryOpen.map(([id]) => id)} empty="None for this pathway." />
+            <h3 className="!text-base">Essentials still open: rated below the level needed</h3>
+            <Names ids={result.essentialGaps.map(([id]) => id)} empty={openEssentials ? 'None among the essentials you have rated.' : 'None for this pathway.'} />
             <h3 className="!text-base">Strengths</h3>
             <Names ids={result.strengths} empty="None rated 3 or higher yet." />
             <h3 className="!text-base">Not assessed</h3>
             <Names ids={result.unassessed.map(([id]) => id)} empty="Everything this pathway uses is rated." />
             <h3 className="!text-base">Evidence gaps</h3>
-            <Names ids={result.evidenceGaps} empty="No rated strength is missing documented work." />
+            <Names ids={result.evidenceGaps} empty="Nothing you rated at the level needed is missing an artifact." />
           </>
         )}
       </section>
 
       <section aria-labelledby="plan-h" className="space-y-3">
         <h2 id="plan-h">Your plan</h2>
-        {plan.length === 0 ? <p className="muted text-sm">Rate competencies above to build a plan. Areas you already meet are left out.</p> : (
+        {plan.length === 0 ? <p className="muted text-sm">No rated gaps to plan for. The plan covers only competencies you have rated below the level needed.</p> : (
           <>
-            <p className="prose-width">About <strong>{result.hours} hours</strong> for the gaps you have rated{result.weeks ? <>, or <strong>{result.weeks} weeks</strong> at {state.hours} hours a week</> : '. Enter weekly hours to see weeks'}. Unrated areas are not included, and real timelines vary.</p>
+            <p className="prose-width">About <strong>{result.hours} hours</strong> of practice for the gaps you have rated{result.weeks ? <>, or <strong>{result.weeks} {result.weeks === 1 ? 'week' : 'weeks'}</strong> at {state.hours} hours a week</> : '. Enter weekly hours to see weeks'}. {result.unassessed.length > 0 && `${result.unassessed.length} unrated ${result.unassessed.length === 1 ? 'area is' : 'areas are'} not included. `}This is a practice budget, not a date you will be job-ready.</p>
+            <p className="muted prose-width text-sm">In learning order. Each competency is counted once.</p>
             <ol className="space-y-2">
               {plan.map(([id, target]) => {
                 const c = competency(id);
                 return (
                   <li key={id} className="card !p-3 text-sm">
-                    <strong>{c.name}</strong> <span className="muted">· {c.stage} · {need(id)} · level {state.ratings[id]} to {target}</span>
+                    <strong>{c.name}</strong> <span className="muted">· {c.stage} · {need(chosen, id).label} · level {state.ratings[id]} to {target}</span>
                     <span className="block">{c.exercise}</span>
                   </li>
                 );
@@ -184,7 +237,6 @@ export default function AssessPage() {
           </>
         )}
         {ECOSYSTEM_NOTE[state.ecosystem] && <p className="text-sm">{ECOSYSTEM_NOTE[state.ecosystem]} <Link to="/path/credentials/" className="link">Certifications</Link></p>}
-        <p className="text-sm"><strong>Next:</strong> <Link to="/path/projects/" className="link">pick a project that produces the evidence</Link>.</p>
       </section>
 
       <section aria-labelledby="data-h" className="space-y-3">

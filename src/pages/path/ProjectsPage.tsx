@@ -1,8 +1,15 @@
+import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
 import { usePathState } from '../../hooks/usePathState';
+import { COMPETENCIES } from '../../data/path/model';
 import { PROJECTS } from '../../data/path/evidence';
 import { Entry, Facts, PathLayout } from './shared';
+
+const EvidenceLinks = ({ project }: { project: string }) =>
+  COMPETENCIES.filter((c) => c.project === project).map((c, i) => (
+    <span key={c.id}>{i > 0 && ', '}<Link to={`/path/assess/?item=comp-${c.id}`} className="link">{c.name}</Link></span>
+  ));
 
 export default function ProjectsPage() {
   const { state, update, saveFailed } = usePathState();
@@ -17,12 +24,13 @@ export default function ProjectsPage() {
   ].join('\n\n');
 
   return (
-    <PathLayout title="Projects and evidence" lead="Build proof you can defend. Tick a criterion only when you can show it working.">
+    <PathLayout title="Projects and evidence" lead="Build proof you can defend. The ticks are your own self-checks: tick one only when you can show it working.">
       {saveFailed && <p role="status" className="rounded-lg border border-[var(--status-warn)] p-3 text-sm">This browser could not save your ticks.</p>}
       <div className="space-y-2">
         {PROJECTS.map((p) => (
-          <Entry key={p.id} id={p.id} title={`${p.id} ${p.title}`} note={met(p.id) ? `${met(p.id)} of ${p.acceptance.length} criteria met` : p.effort}>
+          <Entry key={p.id} id={p.id} title={`${p.id} ${p.title}`} note={met(p.id) ? `${met(p.id)} of ${p.acceptance.length} self-checks ticked` : p.effort}>
             <Facts items={[
+              ['Practises', COMPETENCIES.filter((c) => c.project === p.id).map((c) => c.name).join(', ')],
               ['Problem', p.problem],
               ['Customer context', p.context],
               ['Outcome', p.outcomes],
@@ -39,14 +47,15 @@ export default function ProjectsPage() {
               ['Cost', p.paid],
             ]} />
             <fieldset className="space-y-2">
-              <legend className="font-semibold">Acceptance criteria</legend>
+              <legend className="font-semibold">Acceptance criteria (self-check)</legend>
               {p.acceptance.map((a, i) => (
                 <label key={a} className="flex min-h-6 items-start gap-2">
-                  <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--accent)]" checked={state.done.includes(`${p.id}-${i + 1}`)} onChange={() => toggle(`${p.id}-${i + 1}`)} />
+                  <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]" checked={state.done.includes(`${p.id}-${i + 1}`)} onChange={() => toggle(`${p.id}-${i + 1}`)} />
                   {a}
                 </label>
               ))}
             </fieldset>
+            <p><strong>Next:</strong> record what you made as evidence for <EvidenceLinks project={p.id} />.</p>
           </Entry>
         ))}
       </div>

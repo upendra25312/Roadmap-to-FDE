@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { COMPETENCIES, PATHWAYS, ROLES } from '../../src/data/path/model';
+import { COMPETENCIES, EVIDENCE_LEVELS, PATHWAYS, ROLES, need, type CompetencyId } from '../../src/data/path/model';
 import { CREDENTIALS, INTERVIEWS, JOBS, PROJECTS } from '../../src/data/path/evidence';
-import { PATH_KEY, assess, emptyPath, sanitize, type PathState, ECOSYSTEMS } from '../../src/lib/path';
+import { PATH_KEY, assess, emptyPath, fromBackup, nextStep, sanitize, type PathState, ECOSYSTEMS } from '../../src/lib/path';
 import { PAGES } from '../../src/routes/meta';
 
 const PATH_ROUTES = PAGES.filter((p) => p.path.startsWith('/path/')).map((p) => `.${p.path}`);
@@ -48,6 +48,70 @@ test.describe('Your path: rules', () => {
 
   test('F08: a customer success manager starts with discovery, code and APIs to develop', () => {
     expect(ROLES.find((r) => r.id === 'csm')!.gaps).toEqual(expect.arrayContaining(['discovery', 'programming', 'apis', 'ai']));
+  });
+
+  test('every engineering pathway needs the fundamentals, and agents stay role-dependent', () => {
+    const baseline: CompetencyId[] = ['programming', 'software', 'apis', 'security', 'deployment', 'reliability', 'ai', 'evaluation', 'discovery', 'outcomes', 'communication'];
+    for (const p of PATHWAYS.filter((x) => !x.adjacent)) {
+      for (const id of baseline) expect(['Essential', 'Baseline'], `${p.id} ${id}`).toContain(need(p, id).label);
+      expect(need(p, 'security').level, p.id).toBe(3);
+      expect(['Recommended', 'Not listed'], p.id).toContain(need(p, 'agents').label);
+    }
+  });
+
+  test('prerequisites come first in the model and in every role', () => {
+    const position = (id: CompetencyId) => COMPETENCIES.findIndex((c) => c.id === id);
+    for (const c of COMPETENCIES) {
+      for (const p of c.prerequisites) expect(position(p), c.id).toBeLessThan(position(c.id));
+      expect(PROJECTS.map((p) => p.id)).toContain(c.project);
+    }
+    for (const r of ROLES) {
+      r.gaps.forEach((id, i) => {
+        for (const p of COMPETENCIES[position(id)].prerequisites) expect([...r.strengths, ...r.gaps.slice(0, i)], `${r.id}: ${id} needs ${p}`).toContain(p);
+      });
+    }
+  });
+
+  test('next step: prerequisite, gap, rating, evidence, then a posting', () => {
+    expect(nextStep(state())).toMatchObject({ kind: 'assess', id: 'programming' });
+    expect(nextStep(state({ role: 'swe' }))).toMatchObject({ kind: 'assess', id: 'discovery' });
+    expect(nextStep(state({ ratings: { evaluation: 1, programming: 1 } }))).toMatchObject({ kind: 'gap', id: 'programming' });
+    // An unrated prerequisite is mentioned, not treated as a weakness.
+    expect(nextStep(state({ ratings: { evaluation: 1 } }))).toMatchObject({ kind: 'gap', id: 'evaluation', unrated: ['ai'] });
+    // A strategist only needs a little code, but AI builds on it.
+    expect(nextStep(state({ pathway: 'strategist', ratings: { ai: 1, programming: 0 } }))).toMatchObject({ kind: 'gap', id: 'programming', unlocks: 'ai' });
+    // A programme manager's list leaves out software engineering, which architecture builds on.
+    expect(nextStep(state({ pathway: 'tpm', ratings: { architecture: 1, software: 0, programming: 1 } }))).toMatchObject({ id: 'software', unlocks: 'architecture' });
+    expect(nextStep(state({ ratings: { programming: 4 } }))).toMatchObject({ kind: 'assess' });
+    expect(nextStep(state({ ratings: ratings(3) }))).toMatchObject({ kind: 'evidence', id: 'programming' });
+    expect(nextStep(state({ ratings: ratings(3), evidence: ratings(2) }))).toMatchObject({ kind: 'compare' });
+    expect(nextStep(state({ ratings: { programming: 1 }, done: PROJECTS[0].acceptance.map((_, i) => `P01-${i + 1}`) })).projectDone).toBe(true);
+  });
+
+  test('counts separate rated from relevant, and optional ratings do not count', () => {
+    const domain = assess(state({ pathway: 'domain', ratings: { agents: 4, programming: 0 } }));
+    expect(domain.relevant).toEqual({ rated: 1, total: COMPETENCIES.length - 1 });
+    expect(domain.essentials.rated).toBe(1);
+  });
+
+  test('a backup with missing or impossible answers is refused; a good one from before this change is kept', () => {
+    const good = { ...emptyPath(), ratings: { programming: 0, data: 2 }, evidence: { data: 3 }, done: ['P01-1', 'P06-3'] };
+    expect(fromBackup(good)).toEqual(good);
+    expect(fromBackup({ version: 1, completedProofIds: [], path: good })).toEqual(good);
+    for (const bad of [{ version: 1 }, { ...good, ratings: { programming: 9 } }, { ...good, evidence: { data: '3' } }, { ...good, ratings: null }, { ...good, done: 'P01-1' }, { ...good, version: 2 }, [], null, 'x']) {
+      expect(fromBackup(bad), JSON.stringify(bad)).toBeNull();
+    }
+  });
+
+  test('saved ticks keep their meaning: the first three criteria never move', () => {
+    expect(PROJECTS.map((p) => p.acceptance.slice(0, 3))).toEqual([
+      ['Invalid records are rejected with a clear reason', 'Repeating a request does not duplicate an order', 'Automated tests cover timeout and bad input'],
+      ['Output matches a schema or is rejected', 'An evaluation reports errors by field', 'Uncertain cases go to a person'],
+      ['A user never retrieves a forbidden document', 'Every answer cites a source or says it does not know', 'Injection attempts in documents are tested'],
+      ['No state change happens without approval', 'Tools reject calls outside the user’s rights', 'Every action is in the audit log'],
+      ['A quality regression fails the pipeline', 'Latency, errors and cost are visible', 'A rollback has been rehearsed'],
+      ['The success measure was written before building', 'One rejected alternative is explained', 'Someone else followed your runbook'],
+    ]);
   });
 
   test('F09: areas already met are left out of the plan', () => {
@@ -157,6 +221,92 @@ test.describe('Your path: in the browser', () => {
     await expect(page.getByLabel('Programming: your level')).toHaveValue('0');
   });
 
+  for (const [device, width, height] of [['desktop', 1440, 900], ['phone', 390, 844]] as const) {
+    test(`${device}: role, rating, next step, project, evidence and back`, async ({ page }) => {
+      const errors = errorsOf(page);
+      const failed: string[] = [];
+      page.on('response', (r) => { if (r.status() >= 400) failed.push(r.url()); });
+      await page.setViewportSize({ width, height });
+      const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), PATH_KEY);
+      const next = page.getByTestId('next-step');
+
+      await open(page, './path/');
+      await page.getByRole('list', { name: 'The path in seven steps' }).getByRole('link', { name: 'Your role' }).click();
+      await page.locator('[data-item-id="role-ba"] summary').click();
+      expect(await saved()).toBeNull();
+      await page.getByRole('link', { name: 'Assess yourself from this role' }).click();
+      await expect(page.getByLabel('Current role')).toHaveValue('ba');
+      await expect(next).toContainText('Rate Programming.');
+      await expect(page.locator('section[aria-labelledby="result-h"]')).toContainText('Not assessed yet');
+
+      // Opening an entry rates nothing; level 0 is an answer, Not assessed is not.
+      await next.getByRole('link', { name: 'Rate Programming' }).click();
+      await expect(page.locator('[data-item-id="comp-programming"]')).toHaveAttribute('open', '');
+      await expect(page.getByLabel('Programming: your level')).toHaveValue('');
+      expect((await saved()).ratings).toEqual({});
+      await page.getByLabel('Programming: your level').selectOption('0');
+      await expect(next).toContainText('Work on Programming.');
+      await expect(page.locator('section[aria-labelledby="result-h"]')).toContainText('This is a partial result.');
+      await page.getByLabel('Programming: your level').selectOption('');
+      expect((await saved()).ratings).toEqual({});
+      await page.getByLabel('Programming: your level').selectOption('0');
+
+      await next.getByRole('link', { name: 'Open P01 API integration' }).click();
+      const project = page.locator('[data-item-id="P01"]');
+      await expect(project).toHaveAttribute('open', '');
+      await project.getByRole('link', { name: 'Programming', exact: true }).click();
+      await page.getByLabel('Programming: your evidence').selectOption({ label: EVIDENCE_LEVELS[2] });
+      await page.reload();
+      await expect(page.getByLabel('Programming: your evidence')).toHaveValue('2');
+      await expect(page.getByLabel('Programming: your level')).toHaveValue('0');
+      await page.goBack();
+      await expect(page.locator('h1')).toHaveText('Projects and evidence');
+
+      // Another pathway keeps the answers and changes what is asked for.
+      await open(page, './path/?item=path-domain');
+      await page.locator('[data-item-id="path-domain"]').getByRole('link', { name: 'Assess yourself for this pathway' }).click();
+      await expect(page.getByLabel('Target pathway')).toHaveValue('domain');
+      expect(await saved()).toMatchObject({ role: 'ba', pathway: 'domain', ratings: { programming: 0 }, evidence: { programming: 2 } });
+      await expect(page.locator('[data-item-id="comp-security"] summary')).toContainText('Essential · level 3');
+      await expect(page.locator('[data-item-id="comp-software"] summary')).toContainText('Baseline · level 2');
+      expect(errors).toEqual([]);
+      expect(failed).toEqual([]);
+    });
+  }
+
+  test('journey tiles reach their section, clear of the header', async ({ page }) => {
+    for (const [label, id] of [['Your goal', 'matrix-h'], ['Assess', 'rate-h'], ['Plan', 'plan-h'], ['Evidence', 'evidence-h'], ['Readiness', 'result-h']]) {
+      await open(page, './path/');
+      await page.getByRole('list', { name: 'The path in seven steps' }).getByRole('link', { name: label }).click();
+      const top = () => page.locator(`#${id}`).evaluate((e) => e.getBoundingClientRect().top);
+      await expect.poll(top, { message: label }).toBeLessThan(500);
+      const header = await page.locator('header').first().evaluate((e) => e.getBoundingClientRect().bottom);
+      expect(await top(), label).toBeGreaterThanOrEqual(header - 1);
+    }
+  });
+
+  test('a well-formed file that is not a real backup changes nothing, in either place', async ({ page }) => {
+    await open(page, './path/assess/');
+    await rate(page, 'Programming', '1');
+    const before = await page.evaluate(() => JSON.stringify(localStorage));
+    const file = (value: unknown) => ({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(value)) });
+    await page.getByLabel('Restore a backup').setInputFiles(file({ version: 1 }));
+    await expect(page.getByText('Nothing changed.')).toBeVisible();
+    await page.getByRole('button', { name: /My progress:/ }).click();
+    await page.getByRole('dialog').locator('input[type="file"]').setInputFiles(file({ version: 1, theme: 'light', stackLens: 'vendor-neutral', completedProofIds: [], completedLabIds: [], diagnosticScores: null, path: { version: 1, ratings: { programming: 77 }, evidence: {}, done: [] } }));
+    await expect(page.getByRole('dialog')).toContainText('Nothing changed.');
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
+  });
+
+  test('after a reset no pathway is marked as yours', async ({ page }) => {
+    await open(page, './path/assess/');
+    await rate(page, 'Programming', '1');
+    await page.getByRole('button', { name: 'Reset answers' }).click();
+    await page.getByRole('button', { name: 'Yes, delete my answers' }).click();
+    await open(page, './path/');
+    await expect(page.getByRole('region', { name: 'Competencies by pathway' }).getByText('Yours')).toHaveCount(0);
+  });
+
   test('F17/F33: bad hours and a bad backup file are refused', async ({ page }) => {
     await open(page, './path/assess/');
     await rate(page, 'Programming', '1');
@@ -245,7 +395,7 @@ test.describe('Your path: in the browser', () => {
     await open(page, './path/projects/');
     await openAll(page);
     await page.getByLabel(PROJECTS[0].acceptance[0]).check();
-    await expect(page.locator('[data-item-id="P01"] summary')).toContainText('1 of 3 criteria met');
+    await expect(page.locator('[data-item-id="P01"] summary')).toContainText(`1 of ${PROJECTS[0].acceptance.length} self-checks ticked`);
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export my portfolio' }).click()]);
     expect(readFileSync(await download.path(), 'utf8')).toContain(`- [x] ${PROJECTS[0].acceptance[0]}`);
   });
@@ -331,8 +481,8 @@ test.describe('Your path: in the browser', () => {
   test('pathway table shows only the differences and marks the saved pathway', async ({ page }) => {
     await open(page, './path/');
     const table = page.getByRole('region', { name: 'Competencies by pathway' });
-    await expect(table.locator('th[scope="row"]')).toHaveCount(10);
-    await expect(page.getByRole('list', { name: 'Every pathway needs' }).getByRole('listitem')).toHaveCount(5);
+    await expect(table.locator('th[scope="row"]')).toHaveCount(9);
+    await expect(page.getByRole('list', { name: 'Every pathway needs' }).getByRole('listitem')).toHaveCount(6);
     await expect(table.getByText('Yours')).toHaveCount(0);
     await table.getByRole('link', { name: 'Data-focused FDE: read more' }).click();
     await expect(page.locator('[data-item-id="path-data"]')).toHaveAttribute('open', '');

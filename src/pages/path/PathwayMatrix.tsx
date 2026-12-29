@@ -1,13 +1,8 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { usePathState } from '../../hooks/usePathState';
-import { COMPETENCIES, PATHWAYS, type Competency, type LearningStage, type Pathway } from '../../data/path/model';
-import { PATH_KEY } from '../../lib/path';
-
-type Need = 'Essential' | 'Recommended' | 'Not listed';
-
-const need = (p: Pathway, id: string): Need =>
-  p.essential.some(([c]) => c === id) ? 'Essential' : p.recommended.some(([c]) => c === id) ? 'Recommended' : 'Not listed';
+import { COMPETENCIES, PATHWAYS, need, type Competency, type LearningStage, type Need } from '../../data/path/model';
+import { emptyPath } from '../../lib/path';
 
 const PATHS = PATHWAYS.filter((p) => !p.adjacent);
 const NAMES: Record<string, [short: string, full: string]> = {
@@ -15,7 +10,7 @@ const NAMES: Record<string, [short: string, full: string]> = {
 };
 
 /** What every pathway treats the same way is listed once, so the table holds only the differences. */
-const sameForAll = (c: Competency, wanted: Need) => PATHS.every((p) => need(p, c.id) === wanted);
+const sameForAll = (c: Competency, wanted: Need) => PATHS.every((p) => need(p, c.id).label === wanted);
 const SHARED: [label: string, items: Competency[]][] = [
   ['Every pathway needs', COMPETENCIES.filter((c) => sameForAll(c, 'Essential'))],
   ['Every pathway recommends', COMPETENCIES.filter((c) => sameForAll(c, 'Recommended'))],
@@ -28,10 +23,18 @@ const GROUPS: [label: string, stages: LearningStage[]][] = [
   ['With the customer', ['Customer delivery']],
 ];
 
+const KEY: [Need, string][] = [
+  ['Essential', ' (work independently)'],
+  ['Baseline', ' (essential, with guidance)'],
+  ['Recommended', ''],
+  ['Not listed', ''],
+];
+
 function Mark({ value }: { value: Need }) {
   return (
     <span className="inline-flex h-4 w-4 items-center justify-center">
       {value === 'Essential' ? <span aria-hidden="true" className="h-4 w-4 rounded-full [background:var(--grad)]" />
+        : value === 'Baseline' ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--accent)]" />
         : value === 'Recommended' ? <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border-2 border-[var(--text-secondary)] opacity-60" />
           : <span aria-hidden="true" className="muted">–</span>}
       <span className="sr-only">{value}</span>
@@ -39,14 +42,10 @@ function Mark({ value }: { value: Need }) {
   );
 }
 
-/** The pathway picked on Assess and plan, or null when nothing has been saved there. */
+/** The pathway picked on Assess and plan, or null when there are no answers yet (or they were reset). */
 function useSavedPathway() {
   const { state } = usePathState();
-  try {
-    return window.localStorage.getItem(PATH_KEY) ? state.pathway : null;
-  } catch {
-    return null;
-  }
+  return JSON.stringify(state) === JSON.stringify(emptyPath()) ? null : state.pathway;
 }
 
 export function PathwayMatrix() {
@@ -64,8 +63,8 @@ export function PathwayMatrix() {
       ))}
 
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {(['Essential', 'Recommended', 'Not listed'] as const).map((value) => (
-          <span key={value} className="inline-flex items-center gap-2"><span aria-hidden="true"><Mark value={value} /></span>{value}</span>
+        {KEY.map(([value, meaning]) => (
+          <span key={value} className="inline-flex items-center gap-2"><span aria-hidden="true"><Mark value={value} /></span>{value}{meaning}</span>
         ))}
       </p>
 
@@ -94,7 +93,7 @@ export function PathwayMatrix() {
                 {DIFFERENT.filter((c) => stages.includes(c.stage)).map((c) => (
                   <tr key={c.id} className="border-b border-[var(--border-subtle)] last:border-0 hover:bg-[var(--accent-soft)]">
                     <th scope="row" className="px-1.5 py-2 font-medium sm:px-3">{c.name}</th>
-                    {PATHS.map((p) => <td key={p.id} className={`px-0.5 py-2 text-center sm:px-2 ${tint(p.id)}`}><Mark value={need(p, c.id)} /></td>)}
+                    {PATHS.map((p) => <td key={p.id} className={`px-0.5 py-2 text-center sm:px-2 ${tint(p.id)}`}><Mark value={need(p, c.id).label} /></td>)}
                   </tr>
                 ))}
               </tbody>
@@ -102,6 +101,7 @@ export function PathwayMatrix() {
           ))}
         </table>
       </div>
+      <p className="prose-width text-sm"><strong>Employers add their own requirements</strong>, such as a cloud, a framework, a sector or travel. <Link to="/path/jobs/" className="link">See six example postings</Link></p>
       <p><Link to="/path/assess/" className="btn btn-secondary btn-sm">Rate yourself on these</Link></p>
     </div>
   );
