@@ -83,6 +83,22 @@ test('failed storage keeps checklist usable and offers backup', async ({ page })
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 
+test('human review and who-delivers sections open on a phone without sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.goto('./resources/governance/?item=human-review');
+  const review = page.getByRole('region', { name: 'When human review stops working' });
+  await expect(review.getByRole('list', { name: 'Six steps for human review' }).getByRole('listitem')).toHaveCount(6);
+  await expect(review).toBeInViewport();
+  await review.getByText('Read more: limits, testing and an example').click();
+  await expect(review.getByText('not a real deployment')).toBeVisible();
+  expect(await sideways()).toBeLessThanOrEqual(0);
+  await page.goto('./resources/presales/');
+  await page.getByRole('link', { name: 'Vendor, partner or your own team?' }).click();
+  await expect(page.getByRole('heading', { name: 'Vendor, partner or your own team?' })).toBeInViewport();
+  expect(await sideways()).toBeLessThanOrEqual(0);
+});
+
 test('Back restores the reading position of a long stage', async ({ page }) => {
   await page.goto('./roadmap/build/');
   await page.locator('#mistakes').scrollIntoViewIfNeeded();

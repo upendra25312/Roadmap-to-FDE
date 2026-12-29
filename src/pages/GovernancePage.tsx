@@ -1,5 +1,6 @@
 import { FileSearch, Scale, Zap } from 'lucide-react';
 import { Flow } from '../components/Flow';
+import { HumanReview } from '../components/HumanReview';
 import { AzureGovernanceSection } from '../components/azure/AzureLens';
 import { ExamplesToggle } from '../components/ui/ExamplesToggle';
 import { Badge, ExternalLink, PageHeader } from '../components/ui/Primitives';
@@ -35,6 +36,8 @@ export default function GovernancePage() {
           ))}
         </ul>
       </section>
+
+      <HumanReview />
 
       <section aria-labelledby="flow-h" className="space-y-3">
         <h2 id="flow-h">For regulated decisions: evidence, policy, action</h2>

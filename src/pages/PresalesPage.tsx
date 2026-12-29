@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CopyButton, Disclosure, DownloadButton, PageHeader } from '../components/ui/Primitives';
+import { WhoDelivers } from '../components/WhoDelivers';
 import { useApp } from '../context/app';
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { stageById, stagePath } from '../data/stages';
@@ -32,6 +33,7 @@ export default function PresalesPage() {
             </li>
           ))}
         </ol>
+        <p className="mt-3 text-sm">Also: <Link to={{ hash: 'who-delivers' }} className="link">Vendor, partner or your own team?</Link></p>
       </nav>
 
       {PRESALES_ARTIFACTS.map((artifact, index) => {
@@ -91,6 +93,8 @@ export default function PresalesPage() {
           </section>
         );
       })}
+
+      <WhoDelivers />
     </div>
   );
 }
