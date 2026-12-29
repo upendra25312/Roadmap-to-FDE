@@ -60,13 +60,16 @@ export function ProgressModal({
   const nextItem = nextStage && [...nextStage.proofOfWork, ...nextStage.starterLabs].find(isOpen);
   const pathStep = nextStep(path);
   const pathVerb = { assess: 'Rate yourself on', gap: 'Work on', evidence: 'Record evidence for' };
-  const next = !hasRoadmap && !hasPath
+  const unfinished = hasSelfCheck && !scores;
+  const next = unfinished || (!hasRoadmap && !hasPath)
     ? null
     : nextStage && nextItem && hasRoadmap
       ? { to: `${stagePath(nextStage.id)}#deliverables`, label: `${nextStage.name}: ${nextItem.title}`, why: focus.includes(nextStage) ? 'From the weakest stage in your self-check.' : 'The first item you have not ticked.' }
       : pathStep.kind === 'compare'
         ? { to: '/path/jobs/', label: 'Compare yourself with a job posting', why: 'Your essential skills are rated, with evidence recorded.' }
-        : { to: '/path/assess/#result-h', label: `${pathVerb[pathStep.kind]} ${competency(pathStep.id!).name}`, why: 'From your answers in Your path.' };
+        : pathStep.kind === 'assess'
+          ? { to: `/path/assess/?item=comp-${pathStep.id}`, label: `${pathVerb.assess} ${competency(pathStep.id!).name}`, why: 'You have not rated this skill yet.' }
+          : { to: '/path/assess/#result-h', label: `${pathVerb[pathStep.kind]} ${competency(pathStep.id!).name}`, why: 'From your answers in Your path.' };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -140,7 +143,7 @@ export function ProgressModal({
             </Link>
           ) : (
             <button type="button" onClick={onOpenSelfCheck} className="btn btn-primary btn-sm mt-2">
-              Take the 60-second self-check
+              {unfinished ? 'Finish' : 'Take'} the 60-second self-check
             </button>
           )}
           <p className="mt-2">{next ? next.why : 'It suggests which stage to start with.'}</p>
@@ -150,7 +153,7 @@ export function ProgressModal({
           <button type="button" onClick={onOpenSelfCheck} className={`${ROW} w-full cursor-pointer text-left`}>
             <span className="font-semibold">60-second self-check</span>
             <span className="muted flex items-center gap-2 text-right">
-              {!scores ? (hasSelfCheck ? 'Not finished' : 'Not taken') : focus.length === 0 ? 'No clear bottleneck' : `Focus: ${focus[0].name}${focus.length > 1 ? ` and ${focus.length - 1} more` : ''}`}
+              {!scores ? (unfinished ? 'Not finished' : 'Not taken') : focus.length === 0 ? 'No clear bottleneck' : `Focus: ${focus[0].name}${focus.length > 1 ? ` and ${focus.length - 1} more` : ''}`}
               <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
             </span>
           </button>

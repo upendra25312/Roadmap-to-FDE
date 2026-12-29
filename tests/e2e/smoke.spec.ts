@@ -261,14 +261,18 @@ test.describe('Roadmap to FDE', () => {
     await show({ diagnosticScores: scores });
     await expect(next.getByRole('link')).toHaveText(`Build: ${build.proofOfWork[0].title}`);
     await show({ diagnosticScores: scores, completedProofIds: proof, completedLabIds: labs });
-    await expect(next.getByRole('link')).toHaveText(/^Rate yourself on /);
+    await expect(next.getByRole('link')).toHaveText('Rate yourself on Programming');
+    await expect(next).toContainText('You have not rated this skill yet.');
+    await next.getByRole('link').click();
+    await expect(page.locator('[data-item-id="comp-programming"]')).toHaveAttribute('open', '');
     await show(null, { ratings: { programming: 0 } });
     await expect(next.getByRole('link')).toHaveText('Work on Programming');
     await next.getByRole('link').click();
     await expect(page.locator('#result-h')).toBeInViewport();
     // A half-finished check is kept, and a damaged one is refused rather than guessed at.
     await show({ selfCheckAnswers: { 'hear-1': true } });
-    await page.getByRole('button', { name: /^60-second self-check.*Not finished/ }).click();
+    await expect(page.getByRole('button', { name: /^60-second self-check.*Not finished/ })).toBeVisible();
+    await next.getByRole('button', { name: 'Finish the 60-second self-check' }).click();
     await expect(page.getByText('1/12 answered')).toBeVisible();
     await show(null);
     await next.getByRole('button', { name: 'Take the 60-second self-check' }).click();
