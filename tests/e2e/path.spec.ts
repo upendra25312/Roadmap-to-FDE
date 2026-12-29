@@ -538,6 +538,19 @@ test.describe('Your path: in the browser', () => {
     await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Saved goal');
   });
 
+  test('phone: with all 16 rows open the pathway names stay in view', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, './path/');
+    await page.getByRole('button', { name: 'Show all 16 competencies' }).click();
+    const gap = await page.getByRole('region', { name: 'Competencies by pathway' }).evaluate((box) => {
+      box.scrollTop = box.scrollHeight;
+      return { names: box.querySelector('thead')!.getBoundingClientRect().top - box.getBoundingClientRect().top, spare: innerHeight - box.getBoundingClientRect().height, scrolled: box.scrollTop };
+    });
+    expect(gap.scrolled).toBeGreaterThan(0);
+    expect(Math.abs(gap.names)).toBeLessThanOrEqual(2);
+    expect(gap.spare).toBeGreaterThanOrEqual(90);
+  });
+
   test('phone width: a pathway link is named by what it shows', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await open(page, './path/');

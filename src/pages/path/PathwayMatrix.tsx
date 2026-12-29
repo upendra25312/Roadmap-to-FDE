@@ -53,7 +53,7 @@ export function PathwayMatrix() {
   const [all, setAll] = useState(false);
   const [over, setOver] = useState('');
   const rows = all ? COMPETENCIES : DIFFERENT;
-  const tint = (id: string) => (id === chosen || id === over ? 'bg-[var(--accent-soft)]' : '');
+  const tint = (id: string) => (id === chosen || id === over ? 'bg-[linear-gradient(var(--accent-soft),var(--accent-soft))]' : '');
   // Mouse only: a tap on a phone would leave the column lit.
   const hover = (id: string) => ({ onPointerEnter: (e: { pointerType: string }) => { if (e.pointerType === 'mouse') setOver(id); } });
   return (
@@ -76,13 +76,14 @@ export function PathwayMatrix() {
       <p className="prose-width text-sm">Select a pathway name at the top of a column to jump to its full breakdown below.{chosen && ' Highlighted column: your saved goal from Assess and plan.'}</p>
       <p><button type="button" className="btn btn-secondary btn-sm" onClick={() => setAll(!all)}>{all ? `Show differences only (${DIFFERENT.length})` : `Show all ${COMPETENCIES.length} competencies`}</button></p>
 
-      <div role="region" aria-label="Competencies by pathway" tabIndex={0} className="relative cursor-auto overflow-x-auto sm:w-fit sm:max-w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+      {/* All 16 rows are taller than a phone: cap the box so the sticky pathway names stay in view. */}
+      <div role="region" aria-label="Competencies by pathway" tabIndex={0} className={`${all ? 'max-h-[calc(100dvh-6rem)] print:max-h-none ' : ''}relative cursor-auto overflow-x-auto sm:w-fit sm:max-w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]`}>
         <table className="w-full border-collapse text-left text-xs sm:w-auto sm:text-sm" onPointerLeave={() => setOver('')}>
-          <thead className="sticky top-0 z-10 bg-[var(--bg-surface)]">
+          <thead className="sticky top-0 z-10 bg-[var(--bg-surface)] [&_th]:shadow-[inset_0_-2px_0_var(--border-subtle)]">
             <tr className="border-b border-[var(--border-subtle)]">
-              <th scope="col" className="px-1 py-2 align-bottom font-semibold sm:w-64 sm:px-3">{all ? 'Competency' : 'Where they differ'}</th>
+              <th scope="col" className="bg-[var(--bg-surface)] px-1 py-2 align-bottom font-semibold sm:w-64 sm:px-3">{all ? 'Competency' : 'Where they differ'}</th>
               {PATHS.map((p) => (
-                <th key={p.id} scope="col" {...hover(p.id)} className={`px-0.5 py-1 text-center align-bottom font-semibold sm:w-[5.5rem] sm:px-2 ${tint(p.id)}`}>
+                <th key={p.id} scope="col" {...hover(p.id)} className={`bg-[var(--bg-surface)] px-0.5 py-1 text-center align-bottom font-semibold sm:w-[5.5rem] sm:px-2 ${tint(p.id)}`}>
                   <Link to={{ search: `?item=path-${p.id}` }} className="link inline-flex min-h-11 items-end justify-center px-1">
                     <span className="sm:hidden">{NAMES[p.id][0]}</span>
                     <span className="hidden sm:inline">{NAMES[p.id][1]}</span>
