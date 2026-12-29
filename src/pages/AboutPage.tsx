@@ -29,6 +29,7 @@ export default function AboutPage() {
       <section aria-labelledby="caveats-h" className="space-y-2">
         <h2 id="caveats-h">What this guide does not promise</h2>
         <p className="prose-width">{DISCLAIMER}</p>
+        <p className="prose-width">Unless a source is linked, the advice here is the author’s own judgement, not an industry standard.</p>
         <p className="prose-width">Completing the checklist records your own progress. It is not a certification and does not show that any system is ready for production.</p>
         <p className="prose-width">Your progress and any “Your path” answers stay in your browser. The site has no accounts, backend or tracking.</p>
       </section>
