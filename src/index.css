@@ -87,7 +87,7 @@ code, pre, .font-mono { font-family: var(--font-mono); }
   .btn-secondary:not(:disabled, [aria-disabled='true']):hover { border-color: var(--accent); background: var(--accent-soft); }
   .btn-sm { min-height: 2.75rem; padding: 0.35rem 0.75rem; font-size: 0.875rem; }
   @media (min-width: 640px) { .btn-sm { min-height: 2.25rem; } }
-  .icon-btn { width: 2.75rem; padding: 0; }
+  .icon-btn { width: 2.75rem; flex-shrink: 0; padding: 0; }
   @media (min-width: 640px) { .icon-btn { width: 2.25rem; } }
 
   .card { border: 1px solid var(--border-subtle); border-radius: 0.75rem; background: var(--bg-surface); padding: 1.25rem; }

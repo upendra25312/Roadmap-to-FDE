@@ -145,6 +145,6 @@ test('AZ-06: no console errors or failed requests, and saved progress survives',
   page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
   await seed(page, 'azure', 'light', ['hear-pow-1', 'build-pow-2']);
   for (const route of ROUTES) await open(page, route);
-  await expect(page.getByRole('button', { name: /My progress: 2 of 30/ })).toBeAttached();
+  await expect(page.getByRole('button', { name: /My progress: 2\/30/ })).toBeAttached();
   expect(problems).toEqual([]);
 });

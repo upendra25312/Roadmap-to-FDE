@@ -37,7 +37,7 @@ test.describe('Roadmap to FDE', () => {
     await expect(page).toHaveURL(/\/roadmap\/discover\/$/);
     await expect(page.locator('#main-content')).toBeFocused();
     await page.getByRole('checkbox', { name: 'Done: One-page outcome spec' }).check();
-    await expect(checklist(page)).toHaveAccessibleName('My progress: 1 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 1/30 done');
     await page.getByRole('link', { name: 'Next: Prototype' }).click();
     await expect(page.locator('h1')).toHaveText('Prototype');
     await page.getByRole('button', { name: 'Switch to dark mode' }).click();
@@ -76,7 +76,7 @@ test.describe('Roadmap to FDE', () => {
       await page.goto(from);
       await expect(page, from).toHaveURL(to);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(checklist(page), from).toHaveAccessibleName('My progress: 2 of 30 done');
+      await expect(checklist(page), from).toHaveAccessibleName('My progress: 2/30 done');
     }
     // Typed into an already open tab.
     await page.evaluate(() => (window.location.hash = '#/tools'));
@@ -132,12 +132,12 @@ test.describe('Roadmap to FDE', () => {
     const backup = readFileSync(await download.path(), 'utf8');
     await page.getByRole('button', { name: 'Reset' }).click();
     await page.getByRole('button', { name: 'Confirm Reset' }).click();
-    await expect(checklist(page)).toHaveAccessibleName('My progress: 0 of 30 done'); await expect(checklist(page)).toHaveText('My progress');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 0/30 done'); await expect(checklist(page)).toHaveText('My progress');
     const file = page.locator('input[type="file"]');
     await file.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
     await expect(page.getByRole('alert')).toContainText('not a checklist backup');
     await file.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
-    await expect(checklist(page)).toHaveAccessibleName('My progress: 1 of 30 done'); await expect(checklist(page)).toHaveText('My progress1/30');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 1/30 done'); await expect(checklist(page)).toHaveText('My progress1/30');
   });
 
   for (const width of [320, 375, 768, 1024, 1440]) {
@@ -271,10 +271,10 @@ test.describe('Roadmap to FDE', () => {
 
   test('TC-10c: the menu stays on one line with every item ticked', async ({ page }) => {
     await seed(page, state({ completedProofIds: STAGES.flatMap((s) => s.proofOfWork.map((p) => p.id)), completedLabIds: STAGES.flatMap((s) => s.starterLabs.map((l) => l.id)) }));
-    for (const width of [768, 859, 860, 1023, 1024, 1280]) {
+    for (const width of [320, 768, 859, 860, 1023, 1024, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await open(page, './');
-      await expect(checklist(page)).toHaveAccessibleName('My progress: 30 of 30 done');
+      await expect(checklist(page)).toHaveAccessibleName('My progress: 30/30 done');
       const nav = page.getByRole('navigation', { name: 'Main navigation' });
       await expect(nav).toBeVisible({ visible: width >= 860 });
       await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible({ visible: width < 860 });
@@ -304,6 +304,11 @@ test.describe('Roadmap to FDE', () => {
     for (const button of await page.locator('header button').all()) {
       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
+    // So are the close buttons, which long text beside them must not squeeze.
+    await checklist(page).click();
+    expect((await page.getByRole('button', { name: 'Close my progress' }).boundingBox())!.width).toBeGreaterThanOrEqual(44);
+    await page.getByRole('button', { name: /^60-second self-check/ }).click();
+    expect((await page.getByRole('button', { name: 'Close self-check modal' }).boundingBox())!.width).toBeGreaterThanOrEqual(44);
   });
 
   test('TC-12: eval matrix holds 20 unique cases in a 10/6/4 mix', async ({ page }) => {
@@ -441,8 +446,8 @@ test.describe('Roadmap to FDE', () => {
     for (const tab of [page, other]) await open(tab, './roadmap/discover/');
     await page.getByRole('checkbox', { name: 'Done: One-page outcome spec' }).check();
     await other.getByRole('checkbox', { name: 'Done: Stakeholder and blocker map' }).check();
-    await expect(checklist(page)).toHaveAccessibleName('My progress: 2 of 30 done');
-    await expect(checklist(other)).toHaveAccessibleName('My progress: 2 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 2/30 done');
+    await expect(checklist(other)).toHaveAccessibleName('My progress: 2/30 done');
     await other.close();
     await page.evaluate((k) => {
       const saved = JSON.parse(localStorage.getItem(k)!);
@@ -450,7 +455,7 @@ test.describe('Roadmap to FDE', () => {
       localStorage.setItem(k, JSON.stringify(saved));
     }, KEY);
     await page.reload();
-    await expect(checklist(page)).toHaveAccessibleName('My progress: 2 of 30 done');
+    await expect(checklist(page)).toHaveAccessibleName('My progress: 2/30 done');
   });
 
   test('TC-23: saved progress the site cannot read is copied before it is replaced', async ({ page }) => {

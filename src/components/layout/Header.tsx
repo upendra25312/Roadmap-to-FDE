@@ -65,7 +65,7 @@ export function Header({ onOpenSearch, onOpenChecklist }: { onOpenSearch: () => 
           <button
             type="button"
             onClick={onOpenChecklist}
-            aria-label={`My progress: ${done} of ${TOTAL_CHECKPOINTS} done`}
+            aria-label={`My progress: ${done}/${TOTAL_CHECKPOINTS} done`}
             className="btn btn-secondary btn-sm min-w-11 whitespace-nowrap tabular-nums sm:min-w-9"
           >
             <ListChecks aria-hidden="true" className="h-4 w-4" />

@@ -12,7 +12,7 @@ test('roadmap explorer keeps a selected stage in the URL without completing a ch
   await expect(page.getByRole('link', { name: 'Open the Build lesson' })).toHaveAttribute('href', '/roadmap/build/');
   await explorer.getByRole('button', { name: 'Operate' }).click();
   await expect(page).toHaveURL(/stage=run/);
-  await expect(page.getByRole('button', { name: /My progress: 0 of 30 done/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /My progress: 0\/30 done/ })).toBeVisible();
 });
 
 test('each stage exposes a task, example, rubric, and readable visual', async ({ page }) => {
