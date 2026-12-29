@@ -18,7 +18,7 @@ export interface PathState {
 
 export const emptyPath = (): PathState => ({ version: 1, role: '', pathway: 'application', hours: null, ecosystem: 'Any', ratings: {}, evidence: {}, done: [] });
 
-export const ECOSYSTEMS = ['Any', 'Azure', 'AWS', 'Google Cloud', 'Databricks'];
+export const ECOSYSTEMS = ['Any', 'Azure', 'AWS', 'Google Cloud', 'Databricks', 'NVIDIA', 'OpenAI', 'Anthropic (Claude)', 'Open source (CNCF)'];
 
 export const CRITERION_IDS = new Set(PROJECTS.flatMap((p) => p.acceptance.map((_, i) => `${p.id}-${i + 1}`)));
 

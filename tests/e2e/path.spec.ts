@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { COMPETENCIES, PATHWAYS, ROLES } from '../../src/data/path/model';
 import { CREDENTIALS, INTERVIEWS, JOBS, PROJECTS } from '../../src/data/path/evidence';
-import { PATH_KEY, assess, emptyPath, sanitize, type PathState } from '../../src/lib/path';
+import { PATH_KEY, assess, emptyPath, sanitize, type PathState, ECOSYSTEMS } from '../../src/lib/path';
 import { PAGES } from '../../src/routes/meta';
 
 const PATH_ROUTES = PAGES.filter((p) => p.path.startsWith('/path/')).map((p) => `.${p.path}`);
@@ -278,6 +278,17 @@ test.describe('Your path: in the browser', () => {
       }
     });
   }
+
+  test('every listed ecosystem has its own practice suggestion', async ({ page }) => {
+    await open(page, './path/assess/');
+    const select = page.getByLabel('Preferred ecosystem');
+    const seen = new Set<string>();
+    for (const value of ECOSYSTEMS.slice(1)) {
+      await select.selectOption(value);
+      seen.add(await page.locator('p', { hasText: 'Practise the same skills' }).innerText());
+    }
+    expect(seen.size).toBe(ECOSYSTEMS.length - 1);
+  });
 
   test('phone width: no table is cut off', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });

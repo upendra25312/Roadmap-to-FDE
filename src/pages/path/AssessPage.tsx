@@ -12,6 +12,10 @@ const ECOSYSTEM_NOTE: Record<string, string> = {
   AWS: 'Practise the same skills on AWS services, and check the AWS certification.',
   'Google Cloud': 'Practise the same skills on Google Cloud, and check the Google certification.',
   Databricks: 'Practise the same skills on Databricks, and check the Databricks certification.',
+  NVIDIA: 'Practise the same skills with NVIDIA’s tools, and check the NVIDIA certifications.',
+  OpenAI: 'Practise the same skills with OpenAI’s models and tools. OpenAI says its Academy course badges are not certifications.',
+  'Anthropic (Claude)': 'Practise the same skills with Claude models and tools. Claude certifications are open only to organisations in the Claude Partner Network.',
+  'Open source (CNCF)': 'Practise the same skills with open-source models and tools such as Kubernetes, and check the CKAD certification.',
 };
 
 function Names({ ids, empty }: { ids: CompetencyId[]; empty: string }) {
@@ -82,8 +86,9 @@ export default function AssessPage() {
           </label>
           <label className="grid grid-cols-1 gap-1 text-sm font-medium">Preferred ecosystem
             <select className="field" value={state.ecosystem} onChange={(e) => set('ecosystem', e.target.value)}>
-              {ECOSYSTEMS.map((x) => <option key={x}>{x}</option>)}
+              {ECOSYSTEMS.map((x) => <option key={x} value={x}>{x === 'Any' ? 'No preference or not listed' : x}</option>)}
             </select>
+            <span className="muted font-normal">Optional. It only changes the practice suggestion, not your results.</span>
           </label>
         </div>
         {role && (
