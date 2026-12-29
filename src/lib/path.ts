@@ -51,6 +51,12 @@ export function sanitize(value: unknown): PathState | null {
   };
 }
 
+/** Reads answers from either backup file: the “Your path” one, or “My progress”, which holds them under `path`. */
+export function fromBackup(value: unknown): PathState | null {
+  const v = value as { completedProofIds?: unknown; path?: unknown } | null;
+  return sanitize(v?.completedProofIds ? v.path : v);
+}
+
 export type Readiness = 'not-assessed' | 'exploring' | 'developing' | 'evidence' | 'compare';
 
 export const READINESS: Record<Readiness, { label: string; meaning: string }> = {

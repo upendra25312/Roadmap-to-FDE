@@ -186,6 +186,44 @@ test.describe('Your path: in the browser', () => {
     expect(await page.evaluate(() => localStorage.getItem('fde_map_state_v1'))).toBe(progress);
   });
 
+  test('My progress backup holds Your path answers, and each restore accepts it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await open(page, './path/assess/');
+    await rate(page, 'Programming', '2');
+    await page.getByLabel('Study hours a week').fill('7');
+    await page.getByRole('button', { name: /My progress:/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(`1 of ${COMPETENCIES.length} skills rated`);
+    const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save backup' }).click()]);
+    const file = { name: 'b.json', mimeType: 'application/json', buffer: readFileSync(await download.path()) };
+    expect(JSON.parse(file.buffer.toString()).path.ratings.programming).toBe(2);
+    await page.getByRole('button', { name: 'Close my progress' }).click();
+    await page.getByRole('button', { name: 'Reset answers' }).click();
+    await page.getByRole('button', { name: 'Yes, delete my answers' }).click();
+
+    await page.getByRole('button', { name: /My progress:/ }).click();
+    await dialog.locator('input[type="file"]').setInputFiles(file);
+    await expect(dialog).toContainText('Backup restored.');
+    await page.getByRole('button', { name: 'Close my progress' }).click();
+    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    await expect(page.getByLabel('Study hours a week')).toHaveValue('7');
+    expect(await page.evaluate(() => localStorage.getItem('fde_map_state_v1'))).not.toContain('"path"');
+
+    await page.getByLabel('Restore a backup').setInputFiles(file);
+    await expect(page.getByText('Answers restored.')).toBeVisible();
+    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+    const bare = { ...file, buffer: Buffer.from(JSON.stringify({ version: 1, completedProofIds: [] })) };
+    await page.getByLabel('Restore a backup').setInputFiles(bare);
+    await expect(page.getByText('Nothing changed.')).toBeVisible();
+    await expect(page.getByLabel('Programming: your level')).toHaveValue('2');
+  });
+
+  test('Resources links to the Your path pages', async ({ page }) => {
+    await open(page, './resources/');
+    await page.getByRole('region', { name: 'Also in Your path' }).getByRole('link', { name: /Certifications/ }).click();
+    await expect(page).toHaveURL(/path\/credentials/);
+  });
+
   test('F28: corrupted and blocked storage do not break the page', async ({ page }) => {
     const errors = errorsOf(page);
     await page.addInitScript((k) => { if (!sessionStorage.getItem('x')) { localStorage.setItem(k, '{broken'); sessionStorage.setItem('x', '1'); } }, PATH_KEY);

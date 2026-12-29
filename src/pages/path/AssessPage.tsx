@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DownloadButton } from '../../components/ui/Primitives';
 import { useItemFocus } from '../../hooks/useItemFocus';
-import { usePathState } from '../../hooks/usePathState';
+import { PATH_RESTORED, usePathState } from '../../hooks/usePathState';
 import { COMPETENCIES, EVIDENCE_LEVELS, LEVELS, PATHWAYS, ROLES, STAGE_ORDER, competency, type CompetencyId, type Target } from '../../data/path/model';
-import { ECOSYSTEMS, READINESS, assess, emptyPath, sanitize, validHours, type PathState, type Readiness } from '../../lib/path';
+import { ECOSYSTEMS, READINESS, assess, emptyPath, fromBackup, validHours, type PathState, type Readiness } from '../../lib/path';
 import { Entry, PathLayout } from './shared';
 
 const ECOSYSTEM_NOTE: Record<string, string> = {
@@ -30,6 +30,13 @@ export default function AssessPage() {
   const [message, setMessage] = useState('');
   useItemFocus();
 
+  // The hours box keeps its own text, so a restore from My progress has to refill it.
+  useEffect(() => {
+    const refill = (event: Event) => setHoursText((event as CustomEvent<PathState>).detail.hours?.toString() ?? '');
+    window.addEventListener(PATH_RESTORED, refill);
+    return () => window.removeEventListener(PATH_RESTORED, refill);
+  }, []);
+
   const result = assess(state);
   const { chosen } = result;
   const role = ROLES.find((r) => r.id === state.role);
@@ -50,7 +57,7 @@ export default function AssessPage() {
     if (!file) return;
     let restored: PathState | null = null;
     try {
-      restored = sanitize(JSON.parse(await file.text()));
+      restored = fromBackup(JSON.parse(await file.text()));
     } catch {
       restored = null;
     }

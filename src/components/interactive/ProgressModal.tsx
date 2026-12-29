@@ -4,6 +4,9 @@ import { ChevronRight, RotateCcw, Upload, X } from 'lucide-react';
 import { STAGES, TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 import { useFocusTrap } from '../../hooks/useKeyboardShortcuts';
 import { DownloadButton } from '../ui/Primitives';
+import { COMPETENCIES } from '../../data/path/model';
+import { restorePath, usePathState } from '../../hooks/usePathState';
+import { CRITERION_IDS, emptyPath, fromBackup, type PathState } from '../../lib/path';
 
 interface ProgressModalProps {
   completedProofIds: string[];
@@ -34,6 +37,10 @@ export function ProgressModal({
   useFocusTrap(true, containerRef, onClose);
 
   const totalCompleted = completedProofIds.length + completedLabIds.length;
+  const { state: path } = usePathState();
+  const rated = Object.keys(path.ratings).length;
+  const hasPath = JSON.stringify(path) !== JSON.stringify(emptyPath());
+  const hasRoadmap = totalCompleted > 0 || hasSelfCheck;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImportError(null);
@@ -41,11 +48,26 @@ export function ProgressModal({
     const file = e.target.files?.[0];
     if (!file) return;
     const text = await file.text();
-    const res = onImportJson(text);
-    if (res.ok) {
-      setImportSuccess('Backup restored.');
-    } else {
+    // “Your path” answers travel in the same file but are stored apart, so split them off.
+    let roadmap = text;
+    let restored: PathState | null = null;
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed?.path) {
+        restored = fromBackup(parsed);
+        delete parsed.path;
+        roadmap = JSON.stringify(parsed);
+      }
+    } catch {
+      // Not JSON: the roadmap import below reports it.
+    }
+    const res = onImportJson(roadmap);
+    if (!res.ok) {
       setImportError(res.error);
+    } else if (restored && !restorePath(restored)) {
+      setImportError('Roadmap ticks restored, but this browser could not save your “Your path” answers.');
+    } else {
+      setImportSuccess('Backup restored.');
     }
     e.target.value = '';
   };
@@ -99,6 +121,17 @@ export function ProgressModal({
               </Link>
             );
           })}
+          <Link
+            to="/path/assess/"
+            onClick={onClose}
+            className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+          >
+            <span className="font-semibold">Your path</span>
+            <span className="muted flex items-center gap-2 text-right tabular-nums">
+              {hasPath ? `${rated} of ${COMPETENCIES.length} skills rated · ${path.done.length} of ${CRITERION_IDS.size} project criteria` : 'Not started'}
+              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </span>
+          </Link>
         </div>
 
         {importError && (
@@ -113,7 +146,7 @@ export function ProgressModal({
         )}
 
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileChange} className="hidden" />
-        {totalCompleted === 0 && !hasSelfCheck ? (
+        {!hasRoadmap && !hasPath ? (
           <p className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-sm">
             <button type="button" onClick={() => fileInputRef.current?.click()} className="link min-h-11 cursor-pointer">
               Restore a backup from another device
@@ -124,7 +157,7 @@ export function ProgressModal({
             <div className="flex flex-wrap items-center gap-2">
               <DownloadButton
                 filename="roadmap-checklist-backup.json"
-                content={exportJson}
+                content={hasPath ? JSON.stringify({ ...JSON.parse(exportJson), path }, null, 2) : exportJson}
                 mimeType="application/json"
                 label="Save backup"
               />
@@ -138,7 +171,7 @@ export function ProgressModal({
               </button>
             </div>
 
-            {!confirmReset ? (
+            {!hasRoadmap ? null : !confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
@@ -168,6 +201,9 @@ export function ProgressModal({
                 </button>
               </div>
             )}
+            <p className="muted w-full text-xs">
+              One backup holds your roadmap ticks, self-check and Your path answers. Reset leaves Your path answers alone.
+            </p>
           </div>
         )}
       </div>

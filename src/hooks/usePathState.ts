@@ -1,6 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PATH_KEY, emptyPath, sanitize, type PathState } from '../lib/path';
 
+/** Sent when answers are replaced from outside the page showing them. */
+export const PATH_RESTORED = 'fde-path-restored';
+
+/** Saves restored answers and tells open pages. False when the browser refuses to save. */
+export function restorePath(next: PathState): boolean {
+  try {
+    window.localStorage.setItem(PATH_KEY, JSON.stringify(next));
+  } catch {
+    return false;
+  }
+  window.dispatchEvent(new CustomEvent<PathState>(PATH_RESTORED, { detail: next }));
+  return true;
+}
+
 function load(): PathState {
   let raw: string | null = null;
   try {
@@ -28,8 +42,13 @@ export function usePathState() {
     const onStorage = (event: StorageEvent) => {
       if (event.key === PATH_KEY) setState(load());
     };
+    const onRestored = () => setState(load());
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(PATH_RESTORED, onRestored);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(PATH_RESTORED, onRestored);
+    };
   }, []);
 
   // Saved on change only, so opening a page never writes anything.
