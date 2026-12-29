@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { ClipboardCheck, FileCheck2, Flag, Hammer, Map, Target, UserRound } from 'lucide-react';
 import { Flow } from '../../components/Flow';
 import { useItemFocus } from '../../hooks/useItemFocus';
-import { COMPETENCIES, CONTENT_VERSION, PATHWAYS, competency, type Pathway } from '../../data/path/model';
+import { CONTENT_VERSION, PATHWAYS, competency } from '../../data/path/model';
+import { PathwayMatrix } from './PathwayMatrix';
 import { Entry, Facts, PathLayout, TableBox } from './shared';
 
 const JOURNEY = [
@@ -30,16 +31,8 @@ const QUESTIONS: [string, string, string?, string?][] = [
   ['How should I prepare for interviews?', 'Practise coding, debugging, design, discovery and trade-offs out loud, and defend your own projects.', '/path/interviews/', 'Practise'],
 ];
 
-const mark = (p: Pathway, id: string) =>
-  p.essential.some(([c]) => c === id) ? <span><span aria-hidden="true" className="text-[var(--accent)]">●</span><span className="sr-only">Essential</span></span>
-    : p.recommended.some(([c]) => c === id) ? <span><span aria-hidden="true">○</span><span className="sr-only">Recommended</span></span>
-      : <span className="muted">–</span>;
-
-const SHORT: Record<string, string> = { application: 'App', ai: 'AI', data: 'Data', cloud: 'Cloud', domain: 'Domain' };
-
 export default function PathPage() {
   useItemFocus();
-  const specialisations = PATHWAYS.filter((p) => !p.adjacent);
   return (
     <PathLayout title="Your path to FDE" lead="Find where you stand, what to learn or build next, and what evidence you need. Nothing here requires an assessment first.">
       <Flow steps={JOURNEY} label="The path in seven steps" />
@@ -57,8 +50,8 @@ export default function PathPage() {
 
       <section aria-labelledby="matrix-h" className="space-y-3">
         <h2 id="matrix-h">What each pathway needs</h2>
-        <p className="muted prose-width">There is no universal FDE definition. These pathways are illustrative. ● essential, ○ recommended.</p>
-        <TableBox label="Competencies by pathway" head={['Competency', ...specialisations.map((p) => SHORT[p.id])]} rows={COMPETENCIES.map((c) => [c.name, ...specialisations.map((p) => mark(p, c.id))])} />
+        <p className="muted prose-width">There is no universal FDE definition. These pathways are illustrative.</p>
+        <PathwayMatrix />
         {PATHWAYS.map((p) => (
           <Entry key={p.id} id={`path-${p.id}`} title={p.name} note={p.adjacent ? 'Adjacent role, not at every employer' : undefined}>
             <p>{p.focus}</p>

@@ -328,6 +328,20 @@ test.describe('Your path: in the browser', () => {
     expect(seen.size).toBe(ECOSYSTEMS.length - 1);
   });
 
+  test('pathway table shows only the differences and marks the saved pathway', async ({ page }) => {
+    await open(page, './path/');
+    const table = page.getByRole('region', { name: 'Competencies by pathway' });
+    await expect(table.locator('th[scope="row"]')).toHaveCount(10);
+    await expect(page.getByRole('list', { name: 'Every pathway needs' }).getByRole('listitem')).toHaveCount(5);
+    await expect(table.getByText('Yours')).toHaveCount(0);
+    await table.getByRole('link', { name: 'Data-focused FDE: read more' }).click();
+    await expect(page.locator('[data-item-id="path-data"]')).toHaveAttribute('open', '');
+    await page.getByRole('link', { name: 'Rate yourself on these' }).click();
+    await page.getByLabel('Target pathway').selectOption('cloud');
+    await open(page, './path/');
+    await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Yours');
+  });
+
   test('phone width: no table is cut off', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     for (const path of ['./path/', './path/credentials/', './path/jobs/']) {
