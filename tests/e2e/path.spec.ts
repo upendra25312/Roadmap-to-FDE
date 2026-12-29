@@ -493,6 +493,12 @@ test.describe('Your path: in the browser', () => {
     await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Yours');
   });
 
+  test('phone width: a pathway link is named by what it shows', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open(page, './path/');
+    await expect(page.getByRole('link', { name: /^App\b.*Application-focused FDE: read more$/ })).toBeVisible();
+  });
+
   test('phone width: no table is cut off', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     for (const path of ['./path/', './path/credentials/', './path/jobs/']) {

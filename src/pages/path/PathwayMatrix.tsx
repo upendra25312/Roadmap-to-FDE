@@ -75,9 +75,10 @@ export function PathwayMatrix() {
               <th scope="col" className="px-1.5 py-2 align-bottom font-semibold sm:px-3">Where they differ</th>
               {PATHS.map((p) => (
                 <th key={p.id} scope="col" className={`px-0.5 py-1 text-center align-bottom font-semibold sm:px-2 ${tint(p.id)}`}>
-                  <Link to={{ search: `?item=path-${p.id}` }} aria-label={`${p.name}: read more`} className="link inline-flex min-h-11 items-end justify-center px-1">
+                  <Link to={{ search: `?item=path-${p.id}` }} className="link inline-flex min-h-11 items-end justify-center px-1">
                     <span className="sm:hidden">{NAMES[p.id][0]}</span>
                     <span className="hidden sm:inline">{NAMES[p.id][1]}</span>
+                    <span className="sr-only">, {p.name}: read more</span>
                   </Link>
                   {p.id === chosen && <span className="block text-xs font-normal">Yours</span>}
                 </th>
