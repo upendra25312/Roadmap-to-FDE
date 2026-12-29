@@ -1,8 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePathState } from '../../hooks/usePathState';
 import { COMPETENCIES, PATHWAYS, need, type Competency, type LearningStage, type Need } from '../../data/path/model';
-import { emptyPath } from '../../lib/path';
 
 const PATHS = PATHWAYS.filter((p) => !p.adjacent);
 const NAMES: Record<string, [short: string, full: string]> = {
@@ -42,18 +40,11 @@ function Mark({ value }: { value: Need }) {
   );
 }
 
-/** The pathway picked on Assess and plan, or null when there are no answers yet (or they were reset). */
-function useSavedPathway() {
-  const { state } = usePathState();
-  return JSON.stringify(state) === JSON.stringify(emptyPath()) ? null : state.pathway;
-}
-
 export function PathwayMatrix() {
-  const chosen = useSavedPathway();
   const [all, setAll] = useState(false);
   const [over, setOver] = useState('');
   const rows = all ? COMPETENCIES : DIFFERENT;
-  const tint = (id: string) => (id === chosen || id === over ? 'bg-[linear-gradient(var(--accent-soft),var(--accent-soft))]' : '');
+  const tint = (id: string) => (id === over ? 'bg-[linear-gradient(var(--accent-soft),var(--accent-soft))]' : '');
   // Mouse only: a tap on a phone would leave the column lit.
   const hover = (id: string) => ({ onPointerEnter: (e: { pointerType: string }) => { if (e.pointerType === 'mouse') setOver(id); } });
   return (
@@ -73,7 +64,7 @@ export function PathwayMatrix() {
         ))}
       </p>
 
-      <p className="prose-width text-sm">Select a pathway name at the top of a column to jump to its full breakdown below.{chosen && ' Highlighted column: your saved goal from Assess and plan.'}</p>
+      <p className="prose-width text-sm">Select a pathway name at the top of a column to jump to its full breakdown below.</p>
       <p><button type="button" className="btn btn-secondary btn-sm" onClick={() => setAll(!all)}>{all ? `Show differences only (${DIFFERENT.length})` : `Show all ${COMPETENCIES.length} competencies`}</button></p>
 
       {/* All 16 rows are taller than a phone: cap the box so the sticky pathway names stay in view. */}
@@ -89,7 +80,6 @@ export function PathwayMatrix() {
                     <span className="hidden sm:inline">{NAMES[p.id][1]}</span>
                     <span className="sr-only">, {p.name}: read more</span>
                   </Link>
-                  {p.id === chosen && <span className="mb-1 inline-block rounded border border-[var(--accent)] px-0.5 text-xs font-semibold leading-tight text-[var(--accent)] sm:px-1"><span className="sr-only sm:not-sr-only">Saved </span>goal</span>}
                 </th>
               ))}
             </tr>

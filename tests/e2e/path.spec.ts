@@ -329,15 +329,6 @@ test.describe('Your path: in the browser', () => {
     expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
   });
 
-  test('after a reset no pathway is marked as yours', async ({ page }) => {
-    await open(page, './path/assess/');
-    await rate(page, 'Programming', '1');
-    await page.getByRole('button', { name: 'Reset answers' }).click();
-    await page.getByRole('button', { name: 'Yes, delete my answers' }).click();
-    await open(page, './path/');
-    await expect(page.getByRole('region', { name: 'Competencies by pathway' }).getByText('Saved goal')).toHaveCount(0);
-  });
-
   test('study hours changed in another tab show in this one', async ({ page, context }) => {
     await page.goto('./path/assess/');
     const other = await context.newPage();
@@ -519,12 +510,11 @@ test.describe('Your path: in the browser', () => {
     expect(seen.size).toBe(ECOSYSTEMS.length - 1);
   });
 
-  test('pathway table shows only the differences and marks the saved pathway', async ({ page }) => {
+  test('pathway table shows the differences, opens to all 16 and marks no column', async ({ page }) => {
     await open(page, './path/');
     const table = page.getByRole('region', { name: 'Competencies by pathway' });
     await expect(table.locator('th[scope="row"]')).toHaveCount(9);
     await expect(page.getByRole('list', { name: 'Every pathway needs' }).getByRole('listitem')).toHaveCount(6);
-    await expect(table.getByText('Saved goal')).toHaveCount(0);
     await page.getByRole('button', { name: 'Show all 16 competencies' }).click();
     await expect(table.locator('th[scope="row"]')).toHaveCount(16);
     await expect(table.getByTitle('Programming for Data-focused FDE: Essential')).toBeVisible();
@@ -535,7 +525,7 @@ test.describe('Your path: in the browser', () => {
     await page.getByRole('link', { name: 'Rate yourself on these' }).click();
     await page.getByLabel('Target pathway').selectOption('cloud');
     await open(page, './path/');
-    await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Saved goal');
+    await expect(table.getByRole('columnheader', { name: /Cloud/ })).not.toContainText(/goal/i);
   });
 
   test('phone: with all 16 rows open the pathway names stay in view', async ({ page }) => {
