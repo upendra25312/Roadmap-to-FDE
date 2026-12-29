@@ -35,7 +35,7 @@ const mark = (p: Pathway, id: string) =>
     : p.recommended.some(([c]) => c === id) ? <span><span aria-hidden="true">○</span><span className="sr-only">Recommended</span></span>
       : <span className="muted">–</span>;
 
-const SHORT: Record<string, string> = { application: 'Application', ai: 'AI', data: 'Data', cloud: 'Cloud', domain: 'Domain' };
+const SHORT: Record<string, string> = { application: 'App', ai: 'AI', data: 'Data', cloud: 'Cloud', domain: 'Domain' };
 
 export default function PathPage() {
   useItemFocus();

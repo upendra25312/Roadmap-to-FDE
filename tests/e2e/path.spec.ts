@@ -278,4 +278,13 @@ test.describe('Your path: in the browser', () => {
       }
     });
   }
+
+  test('phone width: no table is cut off', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    for (const path of ['./path/', './path/credentials/', './path/jobs/']) {
+      await open(page, path);
+      const hidden = await page.locator('[role="region"]:has(table)').evaluateAll((boxes) => boxes.filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.getAttribute('aria-label')));
+      expect(hidden, path).toEqual([]);
+    }
+  });
 });

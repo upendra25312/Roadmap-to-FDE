@@ -5,7 +5,7 @@ import { Entry, Facts, PathLayout, TableBox } from './shared';
 export default function JobsPage() {
   return (
     <PathLayout title="What selected postings ask for" lead={`One posting per employer, checked on ${VERIFIED_ON}. Several are for one industry or city, so they are not company-wide definitions. Postings close and change.`}>
-      <TableBox label="Posting comparison" head={['Employer', 'Experience', 'Emphasis', 'Status']} rows={JOBS.map((j) => [j.employer, j.experience, j.emphasis, j.status])} />
+      <TableBox label="Posting comparison" head={['Employer', 'Experience', 'Emphasis']} rows={JOBS.map((j) => [j.employer, j.experience, j.emphasis])} />
       <div className="space-y-2">
         {JOBS.filter((j) => j.mandatory.length).map((j) => (
           <Entry key={j.employer} id={`job-${j.employer.toLowerCase().replace(' ', '-')}`} title={`${j.employer}: ${j.title}`} note={j.status}>

@@ -32,16 +32,16 @@ export function PathLayout({ title, lead, children }: { title: string; lead: Rea
 export function TableBox({ label, head, rows }: { label: string; head: string[]; rows: ReactNode[][] }) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full border-collapse text-left text-xs sm:text-sm">
         <thead>
-          <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-[var(--border-subtle)] px-3 py-2 align-bottom font-semibold">{h}</th>)}</tr>
+          <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-[var(--border-subtle)] px-1.5 py-2 sm:px-3 align-bottom font-semibold">{h}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-[var(--border-subtle)] last:border-0">
               {row.map((cell, k) => (k === 0
-                ? <th key={k} scope="row" className="px-3 py-2 align-top font-medium">{cell}</th>
-                : <td key={k} className="px-3 py-2 align-top">{cell}</td>))}
+                ? <th key={k} scope="row" className="px-1.5 py-2 sm:px-3 align-top font-medium">{cell}</th>
+                : <td key={k} className="px-1.5 py-2 sm:px-3 align-top">{cell}</td>))}
             </tr>
           ))}
         </tbody>
