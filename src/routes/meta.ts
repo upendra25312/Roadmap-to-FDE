@@ -24,6 +24,13 @@ export const PAGES: PageMeta[] = [
   { path: '/resources/lessons/', title: 'Lessons from deployments', description: 'Air Canada and Klarna: reported facts, our interpretation and recommended controls, kept separate.' },
   { path: '/resources/calculator/', title: 'Cost-per-task calculator', description: 'Estimate token, escalation and fixed costs per task, payback and break-even.' },
   { path: '/resources/career/', title: 'Career and market context', description: 'Published enterprise AI deployment announcements and one article on India pay.' },
+  { path: '/path/', title: 'Your path to FDE', description: 'Role transitions, pathways and answers: what an FDE does, who can move into it and what to show.' },
+  { path: '/path/assess/', title: 'Assess and plan your FDE path', description: 'Rate your competencies, see mandatory and evidence gaps and get a study plan. Answers stay in your browser.' },
+  { path: '/path/roles/', title: 'Move to FDE from your role', description: 'Fifteen starting points, from project manager to AI engineer: what transfers and what is missing.' },
+  { path: '/path/projects/', title: 'FDE projects and evidence', description: 'Six practical projects with acceptance criteria, tests, security and a portfolio you can export.' },
+  { path: '/path/credentials/', title: 'Certifications for FDE pathways', description: 'Selected certifications with issuer-page facts, and what could not be verified.' },
+  { path: '/path/jobs/', title: 'What selected FDE postings ask for', description: 'Observations from a few employer job postings, with dates and limits.' },
+  { path: '/path/interviews/', title: 'FDE interview practice', description: 'Independent practice scenarios with rubrics, and code with planted defects to review.' },
   { path: '/about/', title: 'About, sources and update policy', description: 'Who writes this guide, where its claims come from, how it is updated and what it does not promise.' },
 ];
 

@@ -30,7 +30,7 @@ export default function AboutPage() {
         <h2 id="caveats-h">What this guide does not promise</h2>
         <p className="prose-width">{DISCLAIMER}</p>
         <p className="prose-width">Completing the checklist records your own progress. It is not a certification and does not show that any system is ready for production.</p>
-        <p className="prose-width">Your progress stays in your browser. The site has no accounts, backend or tracking.</p>
+        <p className="prose-width">Your progress and any “Your path” answers stay in your browser. The site has no accounts, backend or tracking.</p>
       </section>
 
       <section aria-labelledby="sources-h" className="space-y-3">

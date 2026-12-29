@@ -1,0 +1,77 @@
+import type { ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
+import { PageHeader } from '../../components/ui/Primitives';
+
+const PATH_PAGES = [
+  { to: '/path/', label: 'Overview' },
+  { to: '/path/assess/', label: 'Assess and plan' },
+  { to: '/path/roles/', label: 'Your current role' },
+  { to: '/path/projects/', label: 'Projects and evidence' },
+  { to: '/path/credentials/', label: 'Certifications' },
+  { to: '/path/jobs/', label: 'Job postings' },
+  { to: '/path/interviews/', label: 'Interview practice' },
+];
+
+export function PathLayout({ title, lead, children }: { title: string; lead: ReactNode; children: ReactNode }) {
+  return (
+    <div className="space-y-8">
+      <PageHeader title={title} lead={lead} />
+      <nav aria-label="Your path pages" className="flex flex-wrap gap-2">
+        {PATH_PAGES.map((p) => (
+          <NavLink key={p.to} to={p.to} end className={({ isActive }) => `btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}>
+            {p.label}
+          </NavLink>
+        ))}
+      </nav>
+      {children}
+    </div>
+  );
+}
+
+/** A wide table that scrolls inside its own box, reachable by keyboard. */
+export function TableBox({ label, head, rows }: { label: string; head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-[var(--border-subtle)] px-3 py-2 align-bottom font-semibold">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b border-[var(--border-subtle)] last:border-0">
+              {row.map((cell, k) => (k === 0
+                ? <th key={k} scope="row" className="px-3 py-2 align-top font-medium">{cell}</th>
+                : <td key={k} className="px-3 py-2 align-top">{cell}</td>))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A collapsed entry that search can open: its id matches ?item=. */
+export function Entry({ id, title, note, children }: { id: string; title: string; note?: ReactNode; children: ReactNode }) {
+  return (
+    <details data-item-id={id} tabIndex={-1} className="card scroll-mt-20 !p-0">
+      <summary className="px-4 py-3">
+        <span className="font-semibold">{title}</span>
+        {note && <span className="muted ml-2 text-sm">{note}</span>}
+      </summary>
+      <div className="space-y-3 border-t border-[var(--border-subtle)] px-4 py-3 text-sm">{children}</div>
+    </details>
+  );
+}
+
+export function Facts({ items }: { items: [string, ReactNode][] }) {
+  return (
+    <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[11rem_1fr]">
+      {items.map(([term, value]) => (
+        <div key={term} className="contents">
+          <dt className="font-semibold">{term}</dt>
+          <dd className="muted">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

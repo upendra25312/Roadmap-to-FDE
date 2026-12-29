@@ -25,6 +25,13 @@ import CareerPage from './pages/CareerPage';
 import AboutPage from './pages/AboutPage';
 import PresalesPage from './pages/PresalesPage';
 import ExercisePage from './pages/ExercisePage';
+import PathPage from './pages/path/PathPage';
+import AssessPage from './pages/path/AssessPage';
+import RolesPage from './pages/path/RolesPage';
+import ProjectsPage from './pages/path/ProjectsPage';
+import CredentialsPage from './pages/path/CredentialsPage';
+import JobsPage from './pages/path/JobsPage';
+import InterviewsPage from './pages/path/InterviewsPage';
 import type { SearchDocument } from './types/roadmap';
 
 /** Titles, scrolling and focus after a route change. */
@@ -137,7 +144,7 @@ export function AppShell() {
       setStackLens('azure');
       params.set('examples', 'azure');
     }
-    if (['tool', 'template', 'case-study', 'owasp'].includes(doc.kind) || doc.id.startsWith('azure-')) params.set('item', doc.id);
+    if (['tool', 'template', 'case-study', 'owasp', 'path'].includes(doc.kind) || doc.id.startsWith('azure-')) params.set('item', doc.id);
     navigate({ pathname: doc.route, search: params.size ? `?${params}` : '', hash: doc.hash ?? '' });
   };
 
@@ -176,6 +183,13 @@ export function AppShell() {
             <Route path="/resources/lessons" element={<LessonsPage />} />
             <Route path="/resources/calculator" element={<CalculatorPage />} />
             <Route path="/resources/career" element={<CareerPage />} />
+            <Route path="/path" element={<PathPage />} />
+            <Route path="/path/assess" element={<AssessPage />} />
+            <Route path="/path/roles" element={<RolesPage />} />
+            <Route path="/path/projects" element={<ProjectsPage />} />
+            <Route path="/path/credentials" element={<CredentialsPage />} />
+            <Route path="/path/jobs" element={<JobsPage />} />
+            <Route path="/path/interviews" element={<InterviewsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

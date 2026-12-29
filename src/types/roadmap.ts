@@ -198,7 +198,7 @@ export interface AppStateV1 {
 
 export interface SearchDocument {
   id: string;
-  kind: 'page' | 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure';
+  kind: 'page' | 'stage' | 'tool' | 'trap' | 'template' | 'case-study' | 'owasp' | 'azure' | 'path';
   title: string;
   subtitle: string;
   keywords: string;

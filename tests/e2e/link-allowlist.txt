@@ -50,3 +50,4 @@ https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/cloud-evalu
 https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview
 https://learn.microsoft.com/en-us/azure/static-web-apps/overview
 https://learn.microsoft.com/en-us/microsoftteams/privacy/intelligent-recap
+https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/

@@ -7,6 +7,8 @@ import { FAILURE_CASE_STUDIES } from '../data/failures';
 import { OWASP_2026_ITEMS } from '../data/governance';
 import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PURVIEW_PATH, STAGE_AZURE } from '../data/azure';
 import { PRESALES_ARTIFACTS } from '../data/presales';
+import { COMPETENCIES, PATHWAYS, ROLES } from '../data/path/model';
+import { CREDENTIALS, INTERVIEWS, PROJECTS } from '../data/path/evidence';
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -95,6 +97,15 @@ export function buildSearchIndex(): SearchDocument[] {
       route: '/resources/governance/',
     });
   }
+
+  const path = (id: string, title: string, subtitle: string, route: string, keywords = '') =>
+    docs.push({ id, kind: 'path', title, subtitle, keywords, route });
+  for (const c of COMPETENCIES) path(`comp-${c.id}`, c.name, `Competency · ${c.stage}`, '/path/assess/', c.description);
+  for (const p of PATHWAYS) path(`path-${p.id}`, p.name, 'Pathway', '/path/', p.focus);
+  for (const r of ROLES) path(`role-${r.id}`, r.name, 'Move to FDE from this role', '/path/roles/', r.coding);
+  for (const p of PROJECTS) path(p.id, `${p.id} ${p.title}`, 'Project', '/path/projects/', p.problem);
+  for (const i of INTERVIEWS) path(`interview-${i.id}`, `${i.topic} practice`, 'Interview practice', '/path/interviews/', i.scenario);
+  for (const c of CREDENTIALS) path(`cred-${c.id}`, c.title, `Certification · ${c.issuer}`, '/path/credentials/', c.type);
 
   return [...docs, ...azureDocs()];
 }

@@ -7,6 +7,7 @@ import { TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 const PORTFOLIO = 'https://portfolio.upendrakumar.com/';
 const NAV_LINKS = [
   { to: '/roadmap/', label: 'Roadmap' },
+  { to: '/path/', label: 'Your path' },
   { to: '/example/', label: 'Worked example' },
   { to: '/resources/', label: 'Resources' },
   { to: '/about/', label: 'About' },
