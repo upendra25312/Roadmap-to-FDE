@@ -335,7 +335,7 @@ test.describe('Your path: in the browser', () => {
     await page.getByRole('button', { name: 'Reset answers' }).click();
     await page.getByRole('button', { name: 'Yes, delete my answers' }).click();
     await open(page, './path/');
-    await expect(page.getByRole('region', { name: 'Competencies by pathway' }).getByText('Yours')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Competencies by pathway' }).getByText('Saved goal')).toHaveCount(0);
   });
 
   test('study hours changed in another tab show in this one', async ({ page, context }) => {
@@ -524,13 +524,18 @@ test.describe('Your path: in the browser', () => {
     const table = page.getByRole('region', { name: 'Competencies by pathway' });
     await expect(table.locator('th[scope="row"]')).toHaveCount(9);
     await expect(page.getByRole('list', { name: 'Every pathway needs' }).getByRole('listitem')).toHaveCount(6);
-    await expect(table.getByText('Yours')).toHaveCount(0);
+    await expect(table.getByText('Saved goal')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show all 16 competencies' }).click();
+    await expect(table.locator('th[scope="row"]')).toHaveCount(16);
+    await expect(table.getByTitle('Programming for Data-focused FDE: Essential')).toBeVisible();
+    await page.getByRole('button', { name: 'Show differences only (9)' }).click();
+    await expect(table.locator('th[scope="row"]')).toHaveCount(9);
     await table.getByRole('link', { name: 'Data-focused FDE: read more' }).click();
     await expect(page.locator('[data-item-id="path-data"]')).toHaveAttribute('open', '');
     await page.getByRole('link', { name: 'Rate yourself on these' }).click();
     await page.getByLabel('Target pathway').selectOption('cloud');
     await open(page, './path/');
-    await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Yours');
+    await expect(table.getByRole('columnheader', { name: /Cloud/ })).toContainText('Saved goal');
   });
 
   test('phone width: a pathway link is named by what it shows', async ({ page }) => {
