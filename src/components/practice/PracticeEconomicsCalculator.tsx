@@ -176,28 +176,27 @@ export function PracticeEconomicsCalculator() {
           </div>
 
           <div role="region" aria-label="Utilisation sensitivity table" tabIndex={0} className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-            <table role="table" className="stack-table w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[var(--bg-elevated)]">
-                <tr role="row">
-                  <th role="columnheader" scope="col" className="px-3 py-2 font-semibold">Utilisation</th>
-                  <th role="columnheader" scope="col" className="px-3 py-2 font-semibold">Services revenue</th>
-                  <th role="columnheader" scope="col" className="px-3 py-2 font-semibold">Contribution</th>
-                  <th role="columnheader" scope="col" className="px-3 py-2 font-semibold">Contribution margin</th>
+                <tr>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Utilisation</span><span className="sm:hidden">Util.</span></th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Services revenue</span><span className="sm:hidden">Revenue</span></th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold">Contribution</th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Contribution margin</span><span className="sm:hidden">Margin</span></th>
                 </tr>
               </thead>
               <tbody>
                 {sensitivity.map((row) => (
                   <tr
-                    role="row"
                     key={row.utilizationPct}
                     className={`border-t border-[var(--border-subtle)] ${
                       row.utilizationPct === parsed.utilizationPct ? 'bg-[var(--accent-soft)] font-semibold' : ''
                     }`}
                   >
-                    <th role="rowheader" scope="row" className="px-3 py-2 font-mono"><span className="sm:hidden">Utilisation </span>{row.utilizationPct}%</th>
-                    <td role="cell" data-label="Services revenue" className="px-3 py-2 font-mono">{usd(row.servicesRevenueUsd)}</td>
-                    <td role="cell" data-label="Contribution" className="px-3 py-2 font-mono">{usd(row.contributionUsd)}</td>
-                    <td role="cell" data-label="Contribution margin" className="px-3 py-2 font-mono">
+                    <th scope="row" className="px-1 py-2 sm:px-3 font-mono">{row.utilizationPct}%</th>
+                    <td className="px-1 py-2 sm:px-3 font-mono">{usd(row.servicesRevenueUsd)}</td>
+                    <td className="px-1 py-2 sm:px-3 font-mono">{usd(row.contributionUsd)}</td>
+                    <td className="px-1 py-2 sm:px-3 font-mono">
                       {row.contributionMarginPct === null ? 'N/A' : `${row.contributionMarginPct.toFixed(1)}%`}
                     </td>
                   </tr>

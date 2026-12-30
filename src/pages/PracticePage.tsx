@@ -546,21 +546,23 @@ export default function PracticePage() {
         <p className="muted prose-width text-sm">
           Material external claims are separated from proposed reference models and checked against primary sources.
         </p>
-        <TableBox
-          stack
-          label="Evidence register table"
-          head={['ID', 'Classification', 'Claim & scope', 'Publisher & source', 'Verified / cadence']}
-          rows={PRACTICE_EVIDENCE_REGISTER.map((c) => [
-            c.id,
-            c.classification,
-            <>
-              <span className="block">{c.claim}</span>
-              <span className="muted block text-xs">Scope: {c.scope}</span>
-            </>,
-            <ExternalLink key={c.id} href={c.url}>{c.publisher}</ExternalLink>,
-            `${c.verifiedOn} · ${c.reviewCadence}`,
-          ])}
-        />
+        <Disclosure title={`Show the register (${PRACTICE_EVIDENCE_REGISTER.length} claims)`}>
+          <TableBox
+            stack
+            label="Evidence register table"
+            head={['ID', 'Classification', 'Claim & scope', 'Publisher & source', 'Verified / cadence']}
+            rows={PRACTICE_EVIDENCE_REGISTER.map((c) => [
+              c.id,
+              c.classification,
+              <>
+                <span className="block">{c.claim}</span>
+                <span className="muted block text-xs">Scope: {c.scope}</span>
+              </>,
+              <ExternalLink key={c.id} href={c.url}>{c.publisher}</ExternalLink>,
+              `${c.verifiedOn} · ${c.reviewCadence}`,
+            ])}
+          />
+        </Disclosure>
       </section>
       </div>
     </article>

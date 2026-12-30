@@ -190,12 +190,14 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
   const short = await page.locator('.practice-panel a.link:visible').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 24).map((e) => e.textContent));
   expect(short).toEqual([]);
-  // Every practice table is one card per row, with no sideways scroll.
+  // Every shared table is one card per row, with no sideways scroll.
   const tables = await page.locator('.practice-panel [role="region"]:has(> table[role="table"])').evaluateAll((els) =>
     els.map((e) => ({ name: e.getAttribute('aria-label'), cell: getComputedStyle(e.querySelector('td')!).display, sideways: e.scrollWidth - e.clientWidth })),
   );
-  expect(tables).toHaveLength(12);
+  expect(tables).toHaveLength(11);
   expect(tables.filter((t) => t.cell !== 'block' || t.sideways > 0)).toEqual([]);
+  // The calculator's short numeric table stays a table and still fits.
+  expect(await page.getByRole('region', { name: 'Utilisation sensitivity table' }).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
 
   // 6 representative viewports + single-line select height check
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
