@@ -250,7 +250,7 @@ export function computePracticeReadiness(
         currentLabel: 'Not assessed',
         isCritical: Boolean(dim.criticalGate),
         priority: dim.criticalGate ? 1 : 3,
-        nextAction: `Gather evidence to assess ${dim.name} (target Level 2+).`,
+        nextAction: `Gather evidence to assess ${dim.name.replace(/^\d+\.\s*/, '')} (target Level 2+).`,
         actionLink: dim.actionLink,
         actionLabel: dim.actionLabel,
       });

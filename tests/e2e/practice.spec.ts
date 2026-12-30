@@ -64,6 +64,7 @@ test('PRAC-02: readiness assessment prevents masking critical gates and orders a
   expect(res.criticalGaps.map((g) => g.id)).toEqual(['security']);
   expect(res.actionPlan[0].id).toBe('security');
   expect(res.actionPlan[0].priority).toBe(1);
+  expect(computePracticeReadiness(MATURITY_DIMENSIONS, {}, {}).actionPlan[0].nextAction).toMatch(/^Gather evidence to assess \D/);
 
   // N/A without rationale is not excluded
   const naMissing = computePracticeReadiness(MATURITY_DIMENSIONS, { ...ratings, reuse: 'na' }, {});
