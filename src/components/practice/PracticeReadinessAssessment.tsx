@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { MATURITY_DIMENSIONS } from '../../data/practice';
-import { computePracticeReadiness, type PracticeRating } from '../../lib/practice';
+import { computePracticeReadiness, effectiveRating, sanitizeReadiness, type PracticeRating, type PracticeReadinessAnswers } from '../../lib/practice';
 import { Badge, DownloadButton } from '../ui/Primitives';
 
 const STORAGE_KEY = 'fde_practice_readiness_v1';
@@ -17,38 +17,46 @@ const LEVEL_OPTIONS: { value: PracticeRating; label: string }[] = [
   { value: 'na', label: 'Not applicable (rationale required)' },
 ];
 
-export function PracticeReadinessAssessment() {
-  const [ratings, setRatings] = useState<Record<string, PracticeRating>>({});
-  const [naReasons, setNaReasons] = useState<Record<string, string>>({});
-  const [hydrated, setHydrated] = useState(false);
+function load(): PracticeReadinessAnswers {
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? sanitizeReadiness(JSON.parse(raw)) : null;
+    if (saved) return saved;
+  } catch {
+    // Blocked storage or bad JSON: start empty.
+  }
+  // Keep what could not be read, because the next save replaces it.
+  try {
+    if (raw) window.localStorage.setItem(`${STORAGE_KEY}_unreadable`, raw);
+  } catch {
+    // Storage is blocked.
+  }
+  return { ratings: {}, naReasons: {} };
+}
 
-  // Hydrate client-side after mount so SSR prerender HTML always matches initial render.
+export function PracticeReadinessAssessment() {
+  const [{ ratings, naReasons }, setAnswers] = useState(load);
+
+  // Another tab saved or reset: show its answers, so the next save here keeps them.
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          ratings?: Record<string, PracticeRating>;
-          naReasons?: Record<string, string>;
-        };
-        if (parsed.ratings && typeof parsed.ratings === 'object') setRatings(parsed.ratings);
-        if (parsed.naReasons && typeof parsed.naReasons === 'object') setNaReasons(parsed.naReasons);
-      }
-    } catch {
-      // Ignore storage access errors (private browsing / restricted storage).
-    } finally {
-      setHydrated(true);
-    }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) setAnswers(load());
+    };
+    window.addEventListener('storage', onStorage);
+    setAnswers(load()); // a save may have landed between the first read and this listener
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  useEffect(() => {
-    if (!hydrated) return;
+  // Saved on change only, so opening the page never writes anything.
+  const save = (next: PracticeReadinessAnswers) => {
+    setAnswers(next);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ratings, naReasons }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // Ignore quota / storage errors.
     }
-  }, [ratings, naReasons, hydrated]);
+  };
 
   const result = useMemo(
     () => computePracticeReadiness(MATURITY_DIMENSIONS, ratings, naReasons),
@@ -66,7 +74,7 @@ export function PracticeReadinessAssessment() {
       '',
       '## Dimension ratings',
       ...MATURITY_DIMENSIONS.map((d) => {
-        const r = ratings[d.id] ?? 'unassessed';
+        const r = effectiveRating(d, ratings);
         const detail =
           r === 'na' ? `N/A (${naReasons[d.id] || 'no rationale'})` : r === 'unassessed' ? 'Not assessed' : `Level ${r}`;
         return `- **${d.name}:** ${detail}`;
@@ -90,8 +98,7 @@ export function PracticeReadinessAssessment() {
   }, [result, ratings, naReasons]);
 
   const reset = () => {
-    setRatings({});
-    setNaReasons({});
+    setAnswers({ ratings: {}, naReasons: {} });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -159,7 +166,7 @@ export function PracticeReadinessAssessment() {
 
         <div className="space-y-3">
           {MATURITY_DIMENSIONS.map((dim) => {
-            const current = ratings[dim.id] ?? 'unassessed';
+            const current = effectiveRating(dim, ratings);
             return (
               <div key={dim.id} className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -177,10 +184,10 @@ export function PracticeReadinessAssessment() {
                       const v = e.target.value;
                       const parsed: PracticeRating =
                         v === 'unassessed' || v === 'na' ? v : (Number(v) as 0 | 1 | 2 | 3 | 4);
-                      setRatings((prev) => ({ ...prev, [dim.id]: parsed }));
+                      save({ naReasons, ratings: { ...ratings, [dim.id]: parsed } });
                     }}
                   >
-                    {LEVEL_OPTIONS.map((opt) => (
+                    {LEVEL_OPTIONS.filter((opt) => opt.value !== 'na' || !dim.criticalGate).map((opt) => (
                       <option key={String(opt.value)} value={String(opt.value)}>
                         {opt.label}
                       </option>
@@ -200,7 +207,7 @@ export function PracticeReadinessAssessment() {
                     <input
                       type="text"
                       value={naReasons[dim.id] ?? ''}
-                      onChange={(e) => setNaReasons((prev) => ({ ...prev, [dim.id]: e.target.value }))}
+                      onChange={(e) => save({ ratings, naReasons: { ...naReasons, [dim.id]: e.target.value } })}
                       placeholder="e.g., Internal platform team owns landing zones separately"
                       className="field text-xs"
                     />

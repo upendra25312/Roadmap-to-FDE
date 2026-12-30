@@ -1,4 +1,5 @@
 import type { MaturityDimension } from '../lib/practice';
+import { PRACTICE_CHECKED_ON } from './verification';
 
 export type EvidenceClassification =
   | 'Verified external fact'
@@ -19,10 +20,9 @@ export interface PracticeEvidenceClaim {
   verifiedOn: string;
   scope: string;
   reviewCadence: string;
-  reviewer: string;
 }
 
-export const PRACTICE_VERIFIED_ON = '2026-12-30';
+export const PRACTICE_VERIFIED_ON = PRACTICE_CHECKED_ON;
 
 export const AUDIENCE_JOURNEYS = [
   { audience: 'CIO / CTO', decision: 'Should we establish or engage an FDE practice?' },
@@ -106,7 +106,7 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
     restrictions: 'Partner Skilling Hub and specialisation criteria require active Partner Center membership and linked employee MS Learn profiles.',
     classification: 'Official program requirement',
     url: 'https://partner.microsoft.com/en-US/partnership/specialization/frontier-partner',
-    verifiedOn: PRACTICE_VERIFIED_ON,
+    verifiedOn: 'Not confirmed',
   },
   {
     id: 'aws',
@@ -151,7 +151,7 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
     id: 'anthropic',
     name: 'Anthropic',
     modelSummary: 'Claude Partner Network (Services Track) pairing model engineering with GSI delivery alliances.',
-    partnerMechanism: 'Claude Partner Network tiers (e.g., Global Premier alliance with DXC Technology).',
+    partnerMechanism: 'Claude Partner Network (e.g., alliance with DXC Technology).',
     individualVsOrg: 'Claude certifications (Associate, Developer, Architect) are restricted to organisations enrolled in the Claude Partner Network.',
     engineeringFocus: 'Integrating Claude into regulated, legacy IT estates (e.g., DXC OASIS managed-services orchestration and security initiatives).',
     commercialImplications: 'Strong emphasis on regulated industries and code-assisted delivery; certification access is gated by partner membership.',
@@ -163,10 +163,10 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
   {
     id: 'databricks',
     name: 'Databricks',
-    modelSummary: 'Data-first FDE model embedding engineers directly on top of governed lakehouse data and Unity Catalog.',
+    modelSummary: 'Data-first FDE model embedding engineers directly on the Databricks Data + AI Platform.',
     partnerMechanism: 'Databricks Forward Deployed Engineering & Professional Services plus Consulting Partner ecosystem.',
     individualVsOrg: 'Individual: Databricks Certified Generative AI Engineer Associate. Organisation: Databricks Partner tiers and joint cloud alliances (e.g., native Gemini on Databricks).',
-    engineeringFocus: 'Governed RAG, Unity Catalog permission boundaries, MLflow tracing and evaluation over enterprise data pipelines.',
+    engineeringFocus: 'Data and AI engineering on the customer\'s Databricks platform.',
     commercialImplications: 'Best suited when data quality and governance are the primary bottleneck; presupposes lakehouse adoption.',
     restrictions: 'Customer engagements assume Databricks Data + AI Platform as the core data and governance plane.',
     classification: 'Verified external fact',
@@ -182,7 +182,7 @@ export const PRACTICE_CASE_EVIDENCE = [
     objective: 'Announced FDE programme integrated with Microsoft Foundry, Copilot Studio, Agent Framework and GitHub to move pilots into governed production.',
     scope: 'Embedded engineering teams addressing HR, finance, supply chain and customer-service workflow friction.',
     classification: 'Announced program' as EvidenceClassification,
-    limitation: 'Press announcement of programme launch; does not constitute independent audit of customer production outcomes.',
+    limitation: 'Not confirmed: the press release could not be read when checked. Press announcement of programme launch; does not constitute independent audit of customer production outcomes.',
     url: 'https://www.persistent.com/media/press-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry/',
   },
   {
@@ -205,7 +205,7 @@ export const PRACTICE_CASE_EVIDENCE = [
   },
   {
     partner: 'DXC Technology + Anthropic',
-    model: 'Partner-led FDE (Global Premier)',
+    model: 'Partner-led FDE',
     objective: 'Training Claude-certified FDEs to deploy Claude and DXC OASIS inside regulated banking, insurance, aviation and public-sector estates.',
     scope: 'Legacy estate integration, AI-assisted engineering and Project Glasswing security collaboration.',
     classification: 'Announced partnership' as EvidenceClassification,
@@ -666,10 +666,9 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     classification: 'Official program requirement',
     publisher: 'Microsoft Partner',
     url: 'https://partner.microsoft.com/en-US/partnership/specialization/frontier-partner',
-    verifiedOn: PRACTICE_VERIFIED_ON,
+    verifiedOn: 'Not confirmed',
     scope: 'Microsoft AI Cloud Partner Program members; exact thresholds checked in Partner Center.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Microsoft Partner GTM Leader',
   },
   {
     id: 'CLM-02',
@@ -681,7 +680,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'AWS Services Partners.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Multi-Cloud AI Ecosystem Strategist',
   },
   {
     id: 'CLM-03',
@@ -693,7 +691,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Partner tier and regional availability apply.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Multi-Cloud AI Ecosystem Strategist',
   },
   {
     id: 'CLM-04',
@@ -705,7 +702,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Named global consulting alliances.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Multi-Cloud AI Ecosystem Strategist',
   },
   {
     id: 'CLM-05',
@@ -717,11 +713,10 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Announcement; does not establish independent customer ROI.',
     reviewCadence: 'Semi-annually',
-    reviewer: 'Research & QA Lead',
   },
   {
     id: 'CLM-06',
-    claim: 'Anthropic and DXC Technology announced a Global Premier alliance in the Claude Partner Network deploying Claude-certified FDEs into regulated estates.',
+    claim: 'Anthropic and DXC Technology announced a global alliance in the Claude Partner Network deploying Claude-certified FDEs into regulated estates.',
     section: 'Section 2: Vendor ecosystems',
     classification: 'Announced partnership',
     publisher: 'Anthropic',
@@ -729,7 +724,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Claude certifications are restricted to Claude Partner Network organisations.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Multi-Cloud AI Ecosystem Strategist',
   },
   {
     id: 'CLM-07',
@@ -738,14 +732,13 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     classification: 'Announced program',
     publisher: 'Persistent Systems',
     url: 'https://www.persistent.com/media/press-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry/',
-    verifiedOn: PRACTICE_VERIFIED_ON,
+    verifiedOn: 'Not confirmed',
     scope: 'Press release announcement; independent customer outcome audit not publicly available.',
     reviewCadence: 'Semi-annually',
-    reviewer: 'Research & QA Lead',
   },
   {
     id: 'CLM-08',
-    claim: 'Databricks offers Forward Deployed Engineering and Professional Services built around Unity Catalog governance and MLflow observability.',
+    claim: 'Databricks offers Forward Deployed Engineering and Professional Services.',
     section: 'Section 2: Vendor ecosystems',
     classification: 'Verified external fact',
     publisher: 'Databricks',
@@ -753,7 +746,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Databricks Data + AI Platform engagements.',
     reviewCadence: 'Semi-annually',
-    reviewer: 'Principal Enterprise AI Architect',
   },
   {
     id: 'CLM-09',
@@ -765,7 +757,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Voluntary architecture guidance; not compliance certification.',
     reviewCadence: 'Quarterly',
-    reviewer: 'Principal Enterprise AI Architect',
   },
   {
     id: 'CLM-10',
@@ -777,7 +768,6 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'Voluntary framework; mapping does not constitute regulatory certification.',
     reviewCadence: 'Annually',
-    reviewer: 'AI Security & Governance Architect',
   },
 ];
 
@@ -828,7 +818,7 @@ ${PRACTICE_RACI.map((r) => `| ${r.decision} | ${r.stage} | ${r.accountable} | ${
     filename: 'fde-practice-readiness-worksheet.md',
     summary: 'Printable 8-dimension maturity rubric (Levels 0–4) with critical release-gate flags.',
     content: `# FDE Practice Readiness Assessment Worksheet (v1.0)
-Scale: 0 = Absent | 1 = Planned | 2 = Demonstrated | 3 = Repeatable | 4 = Measured & improving | N/A (rationale required)
+Scale: 0 = Absent | 1 = Planned | 2 = Demonstrated | 3 = Repeatable | 4 = Measured & improving | N/A (rationale required; not allowed for a critical gate)
 
 ${MATURITY_DIMENSIONS.map((d) => `## ${d.name}${d.criticalGate ? ' [CRITICAL GATE]' : ''}\n- Rating: [ ]\n- Evidence / Rationale: ____________\n- Level 2 Demonstrated target: ${d.levels[2]}`).join('\n\n')}`,
   },

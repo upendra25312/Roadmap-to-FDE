@@ -72,6 +72,9 @@ test('calculator pauses estimates on incomplete input and can reset', async ({ p
   await page.getByRole('button', { name: 'Reset to sample' }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText('Theoretical Monthly Capacity Value')).toBeVisible();
+  const table = page.getByRole('region', { name: 'Monthly cost range table' });
+  await table.focus();
+  await expect(table).toBeFocused();
 });
 
 test('failed storage keeps checklist usable and offers backup', async ({ page }) => {

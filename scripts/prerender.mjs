@@ -1,9 +1,10 @@
 // Writes a static HTML file for every page, a 404 page and the sitemap into dist/.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, SITE_URL, documentTitle, jsonLdFor, render } from '../dist-ssr/entry-server.js';
+import { PAGES, SITE_URL, documentTitle, jsonLdFor, chunkName, preloadPage, render } from '../dist-ssr/entry-server.js';
 
 const template = readFileSync('dist/index.html', 'utf8');
+const assets = readdirSync('dist/assets');
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 function swap(html, pattern, value) {
@@ -12,6 +13,7 @@ function swap(html, pattern, value) {
 }
 
 async function page(meta) {
+  await preloadPage(meta.path);
   const title = escape(documentTitle(meta));
   const description = escape(meta.description);
   const url = `${SITE_URL}${meta.path}`;
@@ -33,6 +35,13 @@ async function page(meta) {
       .map((obj) => `    <script type="application/ld+json">${JSON.stringify(obj).replaceAll('<', '\\u003c')}</script>`)
       .join('\n');
     html = swap(html, /<\/head>/, `${scripts}\n  </head>`);
+  }
+  // Ahead of the main script, so the page's code is already there when the main script asks for it.
+  const name = chunkName(meta.path);
+  if (name) {
+    const file = assets.find((f) => f.startsWith(`${name}-`) && f.endsWith('.js'));
+    if (!file) throw new Error(`prerender: no script file for ${name}`);
+    html = swap(html, /<script type="module"/, `<script type="module" crossorigin src="/assets/${file}"></script>\n    <script type="module"`);
   }
   return swap(html, /<div id="root"><\/div>/, `<div id="root">${render(meta.path)}</div>`);
 }

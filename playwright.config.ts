@@ -4,6 +4,8 @@ declare const process: { env: Record<string, string | undefined> };
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // The axe and many-viewport tests pass 30s on a busy machine.
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

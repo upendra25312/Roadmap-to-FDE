@@ -78,7 +78,7 @@ export default function PracticePage() {
       <div className="grid gap-3 text-xs sm:grid-cols-3">
         <div className="card !p-3.5">
           <strong className="block">Verified external facts</strong>
-          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}.</span>
+          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}, unless marked Not confirmed.</span>
         </div>
         <div className="card !p-3.5">
           <strong className="block">Proposed reference models</strong>
@@ -135,7 +135,7 @@ export default function PracticePage() {
           <strong>What is changing:</strong> Major cloud and model providers are formalising partner FDE programmes.
           Keep the core operating model vendor-neutral, and separate platform usage, individual credentials,
           organisation-level specialisations, co-sell eligibility and marketplace listings. Last verified{' '}
-          {PRACTICE_VERIFIED_ON}.
+          {PRACTICE_VERIFIED_ON}; entries marked Not confirmed could not be checked.
         </p>
         <div className="space-y-2">
           {PRACTICE_ECOSYSTEMS.map((eco, idx) => (
@@ -460,7 +460,7 @@ export default function PracticePage() {
             c.classification,
             <>
               <span className="block">{c.claim}</span>
-              <span className="muted block text-xs">Scope: {c.scope} · Reviewer: {c.reviewer}</span>
+              <span className="muted block text-xs">Scope: {c.scope}</span>
             </>,
             <ExternalLink key={c.id} href={c.url}>{c.publisher}</ExternalLink>,
             `${c.verifiedOn} · ${c.reviewCadence}`,

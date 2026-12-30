@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { AppContext } from './context/app';
 import { useAppState } from './hooks/useAppState';
@@ -13,28 +13,30 @@ import { LENSES } from './data/lenses';
 import { documentTitle, metaFor, SITE_URL } from './routes/meta';
 import { legacyTarget } from './routes/legacy';
 import HomePage from './pages/HomePage';
-import RoadmapPage from './pages/RoadmapPage';
-import StagePage from './pages/StagePage';
-import ExamplePage from './pages/ExamplePage';
-import ResourcesPage from './pages/ResourcesPage';
-import TemplatesPage from './pages/TemplatesPage';
-import ToolsPage from './pages/ToolsPage';
-import GovernancePage from './pages/GovernancePage';
-import LessonsPage from './pages/LessonsPage';
-import CalculatorPage from './pages/CalculatorPage';
-import CareerPage from './pages/CareerPage';
-import AboutPage from './pages/AboutPage';
-import PresalesPage from './pages/PresalesPage';
-import ExercisePage from './pages/ExercisePage';
-import PracticePage from './pages/PracticePage';
-import PathPage from './pages/path/PathPage';
-import AssessPage from './pages/path/AssessPage';
-import RolesPage from './pages/path/RolesPage';
-import ProjectsPage from './pages/path/ProjectsPage';
-import CredentialsPage from './pages/path/CredentialsPage';
-import JobsPage from './pages/path/JobsPage';
-import InterviewsPage from './pages/path/InterviewsPage';
-import BreakInPage from './pages/path/BreakInPage';
+import {
+  RoadmapPage,
+  StagePage,
+  ExamplePage,
+  ResourcesPage,
+  TemplatesPage,
+  ToolsPage,
+  GovernancePage,
+  LessonsPage,
+  CalculatorPage,
+  CareerPage,
+  AboutPage,
+  PresalesPage,
+  ExercisePage,
+  PracticePage,
+  PathPage,
+  AssessPage,
+  RolesPage,
+  ProjectsPage,
+  CredentialsPage,
+  JobsPage,
+  InterviewsPage,
+  BreakInPage,
+} from './routes/pages';
 import type { SearchDocument } from './types/roadmap';
 
 /** Titles, scrolling and focus after a route change. */
@@ -170,34 +172,36 @@ export function AppShell() {
         )}
 
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/roadmap" element={<RoadmapPage />} />
-            {STAGES.map((stage) => (
-              <Route key={stage.id} path={stagePath(stage.id)} element={<StagePage key={stage.id} stage={stage} />} />
-            ))}
-            <Route path="/example" element={<ExamplePage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
-            <Route path="/resources/exercise" element={<ExercisePage />} />
-            <Route path="/resources/templates" element={<TemplatesPage />} />
-            <Route path="/resources/presales" element={<PresalesPage />} />
-            <Route path="/resources/tools" element={<ToolsPage />} />
-            <Route path="/resources/governance" element={<GovernancePage />} />
-            <Route path="/resources/lessons" element={<LessonsPage />} />
-            <Route path="/resources/calculator" element={<CalculatorPage />} />
-            <Route path="/resources/career" element={<CareerPage />} />
-            <Route path="/practice" element={<PracticePage />} />
-            <Route path="/path" element={<PathPage />} />
-            <Route path="/path/assess" element={<AssessPage />} />
-            <Route path="/path/roles" element={<RolesPage />} />
-            <Route path="/path/projects" element={<ProjectsPage />} />
-            <Route path="/path/credentials" element={<CredentialsPage />} />
-            <Route path="/path/jobs" element={<JobsPage />} />
-            <Route path="/path/interviews" element={<InterviewsPage />} />
-            <Route path="/path/break-in" element={<BreakInPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/roadmap" element={<RoadmapPage />} />
+              {STAGES.map((stage) => (
+                <Route key={stage.id} path={stagePath(stage.id)} element={<StagePage key={stage.id} stage={stage} />} />
+              ))}
+              <Route path="/example" element={<ExamplePage />} />
+              <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="/resources/exercise" element={<ExercisePage />} />
+              <Route path="/resources/templates" element={<TemplatesPage />} />
+              <Route path="/resources/presales" element={<PresalesPage />} />
+              <Route path="/resources/tools" element={<ToolsPage />} />
+              <Route path="/resources/governance" element={<GovernancePage />} />
+              <Route path="/resources/lessons" element={<LessonsPage />} />
+              <Route path="/resources/calculator" element={<CalculatorPage />} />
+              <Route path="/resources/career" element={<CareerPage />} />
+              <Route path="/practice" element={<PracticePage />} />
+              <Route path="/path" element={<PathPage />} />
+              <Route path="/path/assess" element={<AssessPage />} />
+              <Route path="/path/roles" element={<RolesPage />} />
+              <Route path="/path/projects" element={<ProjectsPage />} />
+              <Route path="/path/credentials" element={<CredentialsPage />} />
+              <Route path="/path/jobs" element={<JobsPage />} />
+              <Route path="/path/interviews" element={<InterviewsPage />} />
+              <Route path="/path/break-in" element={<BreakInPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
 
         <Footer />

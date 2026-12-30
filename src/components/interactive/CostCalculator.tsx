@@ -294,7 +294,7 @@ export function CostCalculator({ showFinopsLink = false }: { showFinopsLink?: bo
           ))}
         </ul>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] text-sm">
+      <div tabIndex={0} role="region" aria-label="Monthly cost range table" className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] text-sm">
         <table className="w-full border-collapse text-left">
           <caption className="px-3 py-2 text-left font-semibold">Monthly cost range at {usd(inputs.monthlyVolume)} tasks</caption>
           <thead><tr className="bg-[var(--bg-elevated)]"><th scope="col" className="px-3 py-2">Scenario</th><th scope="col" className="px-3 py-2">Variable / task</th><th scope="col" className="px-3 py-2">Variable + fixed / month</th></tr></thead>

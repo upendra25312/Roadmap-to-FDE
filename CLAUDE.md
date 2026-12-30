@@ -19,11 +19,11 @@ CI=1 npx playwright test -c playwright.cross.config.ts --retries=0      # Firefo
 
 - Tests run against the built `dist/` on port 4173, so build first. Without `CI=1` an already running server is reused, which may be stale.
 - Do not run the two Playwright suites at the same time: they share the port.
-- The cross-browser run covers only the tests in `tests/e2e/path.spec.ts` that match the `grep` in `playwright.cross.config.ts`.
+- The cross-browser run covers only the tests in `tests/e2e/path.spec.ts` and `practice.spec.ts` that match the `grep` in `playwright.cross.config.ts`.
 
 ## Changing things
 
-- New page: add it to `src/routes/meta.ts` and `src/App.tsx`.
+- New page: add it to `src/routes/meta.ts`, `src/routes/pages.ts` (loads its code when opened) and `src/App.tsx`.
 - New external link: add it to `tests/e2e/link-allowlist.txt`.
 - External facts (tools, credentials, postings, cloud services) need an https source and a check date in `src/data/verification.ts`. Read `VERIFICATION_CHECKLIST.md` before changing Azure content.
 - Stage ids (`hear`, `prototype`, `build`, `ship`, `run`), checkpoint ids and the localStorage keys (`fde_map_state_v1`, `fde_path_state_v1`, `fde_practice_readiness_v1`) live in visitors' browsers. Change labels, not ids. Do not break saved progress.

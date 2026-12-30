@@ -68,6 +68,10 @@ test('PRAC-02: readiness assessment prevents masking critical gates and orders a
   // N/A without rationale is not excluded
   const naMissing = computePracticeReadiness(MATURITY_DIMENSIONS, { ...ratings, reuse: 'na' }, {});
   expect(naMissing.unassessedIds).toContain('reuse');
+
+  // A critical gate stays open even with a rationale for N/A
+  const naGate = computePracticeReadiness(MATURITY_DIMENSIONS, { ...ratings, security: 'na' }, { security: 'Owned elsewhere' });
+  expect(naGate.criticalGaps.map((g) => g.id)).toEqual(['security']);
 });
 
 test.describe('PRAC-04: without JavaScript', () => {
@@ -93,6 +97,10 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
+  // Phones keep the header links in a menu.
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await page.locator('#main-content').waitFor();
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole('link', { name: 'Practice', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Practice playbook' })).toBeVisible();
   await page.getByRole('link', { name: 'Practice playbook' }).click();
@@ -112,6 +120,8 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   await expect(page.getByRole('region', { name: 'Utilisation sensitivity table' })).toBeVisible();
 
   // Readiness assessment interaction + localStorage persistence across reload
+  await expect(page.locator('#mat-security option[value="na"]')).toHaveCount(0); // critical gate
+  await expect(page.locator('#mat-reuse option[value="na"]')).toHaveCount(1);
   await page.locator('#mat-security').selectOption('1');
   await expect(page.getByText('1 / 8 (13%)')).toBeVisible();
   await expect(page.getByText(/Prioritised improvement plan/i)).toBeVisible();
@@ -136,12 +146,39 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
 
   // Open all disclosures and run axe in light & dark mode
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
   for (const theme of ['light', 'dark']) {
-    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    // The dark page is loaded as dark, so axe never reads colours in the middle of a switch.
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: /switch to dark/i }).click();
+      await page.reload();
+    }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations, `axe ${theme}`).toEqual([]);
   }
 
   expect(errors).toEqual([]);
+});
+
+test('PRAC-05: readiness answers survive a second tab and a damaged saved value', async ({ context, page }) => {
+  const key = 'fde_practice_readiness_v1';
+  const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).ratings, key);
+  await page.goto('./practice/');
+  const other = await context.newPage();
+  await other.goto('./practice/');
+  await page.locator('#mat-security').selectOption('3');
+  await expect(other.locator('#mat-security')).toHaveValue('3');
+  await other.locator('#mat-reuse').selectOption('2');
+  expect(await saved()).toEqual({ security: 3, reuse: 2 });
+  await other.close();
+
+  await page.evaluate((k) => localStorage.setItem(k, '{broken'), key);
+  await page.reload();
+  await expect(page.getByText('0 / 8 (0%)')).toBeVisible();
+  expect(await page.evaluate((k) => [localStorage.getItem(k), localStorage.getItem(`${k}_unreadable`)], key)).toEqual(['{broken', '{broken']);
+
+  await page.evaluate((k) => localStorage.setItem(k, '{"ratings":{"security":99,"reuse":"4","gtm":2}}'), key);
+  await page.reload();
+  await expect(page.getByText('1 / 8 (13%)')).toBeVisible();
 });

@@ -183,6 +183,30 @@ export interface PracticeReadinessResult {
   actionPlan: PracticeGapItem[];
 }
 
+export interface PracticeReadinessAnswers {
+  ratings: Record<string, PracticeRating>;
+  naReasons: Record<string, string>;
+}
+
+/** Keeps only known ratings and text reasons from a saved value. Null when it is not a saved value at all. */
+export function sanitizeReadiness(value: unknown): PracticeReadinessAnswers | null {
+  const object = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+  const saved = object(value);
+  if (!object(saved?.ratings)) return null;
+  const keep = <T,>(v: unknown, ok: (x: unknown) => boolean) =>
+    Object.fromEntries(Object.entries(object(v) ?? {}).filter(([, x]) => ok(x))) as Record<string, T>;
+  return {
+    ratings: keep<PracticeRating>(saved!.ratings, (x) => [0, 1, 2, 3, 4, 'unassessed', 'na'].includes(x as PracticeRating)),
+    naReasons: keep<string>(saved!.naReasons, (x) => typeof x === 'string'),
+  };
+}
+
+/** A critical gate cannot be "not applicable", including in answers saved before that rule. */
+export function effectiveRating(dim: MaturityDimension, ratings: Record<string, PracticeRating>): PracticeRating {
+  const r = ratings[dim.id] ?? 'unassessed';
+  return r === 'na' && dim.criticalGate ? 'unassessed' : r;
+}
+
 /**
  * Evaluates practice maturity while preventing high aggregate scores from concealing
  * missing critical readiness gates or unassessed dimensions.
@@ -200,7 +224,7 @@ export function computePracticeReadiness(
   const actionPlan: PracticeGapItem[] = [];
 
   for (const dim of dimensions) {
-    const r = ratings[dim.id] ?? 'unassessed';
+    const r = effectiveRating(dim, ratings);
     if (r === 'na') {
       const hasReason = (naReasons[dim.id] ?? '').trim().length >= 5;
       if (!hasReason) {

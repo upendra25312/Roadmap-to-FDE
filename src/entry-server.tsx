@@ -5,6 +5,7 @@ import { StaticRouter } from 'react-router-dom';
 import { AppShell } from './App';
 
 export { PAGES, SITE_URL, documentTitle, jsonLdFor } from './routes/meta';
+export { chunkName, preloadPage } from './routes/pages';
 
 export function render(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
