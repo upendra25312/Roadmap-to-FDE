@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check:sources": "node scripts/check-sources.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "build": "npm run check:sources && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",

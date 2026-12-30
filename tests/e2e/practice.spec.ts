@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { MATURITY_DIMENSIONS } from '../../src/data/practice';
@@ -249,4 +250,24 @@ test('PRAC-05: readiness answers survive a second tab and a damaged saved value'
   await page.evaluate((k) => localStorage.setItem(k, '{"ratings":{"security":99,"reuse":"4","gtm":2}}'), key);
   await page.reload();
   await expect(page.getByText('1 / 8 (13%)')).toBeVisible();
+});
+
+test('PRAC-06: site data has no character the PDF fonts cannot draw', () => {
+  // WinAnsi, plus the three that buildPdf replaces.
+  const bad = /[^\t\n\r\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ→−≥]/gu;
+  const found = readdirSync('src/data', { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.ts'))
+    .flatMap((file) => (readFileSync(`src/data/${file}`, 'utf8').match(bad) ?? []).map((c) => `${file}: ${c}`));
+  expect(found).toEqual([]);
+});
+
+test('PRAC-07: readiness says so when an answer cannot be saved', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await page.goto('/practice/#readiness');
+  await page.locator('select[id^="mat-"]').first().selectOption('2');
+  await expect(page.getByText('could not be saved')).toBeVisible();
 });

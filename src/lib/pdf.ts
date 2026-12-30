@@ -62,8 +62,8 @@ export interface PdfOptions {
 export function buildPdf(title: string, content: string, { fill = false, fieldLines = 2, footerNote }: PdfOptions = {}): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   doc.setProperties({ title });
-  // The built-in PDF fonts have no arrow glyph.
-  const source = (content.trimStart().startsWith('{') ? jsonToMarkdown(title, content) : content).replace(/→/g, '->');
+  // The built-in PDF fonts have no arrow, minus-sign or ≥ glyph; one of them garbles the whole line.
+  const source = (content.trimStart().startsWith('{') ? jsonToMarkdown(title, content) : content).replace(/→/g, '->').replace(/−/g, '-').replace(/≥/g, '>=');
   const rows = source.split('\n');
   let y = MARGIN;
 

@@ -10,6 +10,7 @@ React 19, TypeScript, Vite, Tailwind 4 (colour tokens in `src/index.css`), React
 npm run dev
 npm run typecheck
 npm run lint
+npm run check:links   # by hand: fetches every allowed external link
 npm run build      # source check, type check, build, prerender
 CI=1 npx playwright test --retries=0                                    # after build
 CI=1 npx playwright test -c playwright.cross.config.ts --retries=0      # Firefox, WebKit, phones
@@ -19,7 +20,7 @@ CI=1 npx playwright test -c playwright.cross.config.ts --retries=0      # Firefo
 
 - Tests run against the built `dist/` on port 4173, so build first. Without `CI=1` an already running server is reused, which may be stale.
 - Do not run the two Playwright suites at the same time: they share the port.
-- The cross-browser run covers only the tests in `tests/e2e/path.spec.ts` and `practice.spec.ts` that match the `grep` in `playwright.cross.config.ts`.
+- The cross-browser run covers only the tests in `tests/e2e/path.spec.ts`, `practice.spec.ts` and `smoke.spec.ts` that match the `grep` in `playwright.cross.config.ts`.
 
 ## Changing things
 

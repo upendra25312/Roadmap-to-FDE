@@ -100,7 +100,7 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
     name: 'Microsoft',
     modelSummary: 'Partner-led Frontier Transformation: the Frontier Partner specialization validates partners who design, build, deploy, govern and secure AI agents across the Microsoft stack.',
     partnerMechanism: 'Frontier Partner specialization, applied for in Partner Center.',
-    individualVsOrg: 'Individual: Frontier Transformation Engineer badge and the DP-600 certification. Organisation: four prerequisite specializations, five badge holders, three DP-600 holders and a third-party audit.',
+    individualVsOrg: 'Individual: Frontier Transformation Engineer badge. Organisation: four prerequisite specializations, five badge holders, three DP-600 certification holders and a third-party audit.',
     engineeringFocus: 'Delivery capability across design, build, deploy, govern, secure and operate.',
     commercialImplications: 'The specialization validates capability; it does not by itself guarantee demand.',
     restrictions: 'Requirements must be met under one Partner Global Account, as announced on 30 September 2026.',
@@ -448,7 +448,7 @@ export const PRACTICE_CERTIFICATIONS = [
   { group: 'AI-assisted software development', code: 'GH-300', name: 'GitHub Copilot', issuer: 'Microsoft / GitHub', roleFit: 'Software & Forward Deployed Engineers', partnerNote: 'Validates AI pair-programming practices; code review remains mandatory.', url: 'https://learn.microsoft.com/en-us' },
   { group: 'Data engineering', code: 'DP-600', name: 'Fabric Analytics Engineer Associate', issuer: 'Microsoft', roleFit: 'Data Engineers & Lakehouse FDEs', partnerNote: 'Relevant when Microsoft Fabric is the customer data plane.', url: 'https://learn.microsoft.com/en-us' },
   { group: 'Low-code / Power Platform', code: 'PL-900', name: 'Power Platform Fundamentals', issuer: 'Microsoft', roleFit: 'Citizen / Copilot Studio awareness', partnerNote: 'Foundational awareness only; insufficient for custom FDE build.', url: 'https://learn.microsoft.com/en-us' },
-  { group: 'Official partner-program requirements', code: 'FTE / APN FDE', name: 'Frontier Transformation Engineer & AWS FDE Competency', issuer: 'Microsoft / AWS', roleFit: 'Partner organisations & credentialed staff', partnerNote: 'Requires organisational Partner Center / APN tier linking beyond individual exam passes.', url: 'https://partner.microsoft.com/en-US/partnership/specialization/frontier-partner' },
+  { group: 'Official partner-program requirements', code: 'FTE / APN FDE', name: 'Frontier Transformation Engineer & AWS FDE Competency', issuer: 'Microsoft / AWS', roleFit: 'Partner organisations & credentialed staff', partnerNote: 'Organisation requirements go beyond individual exam passes.', url: 'https://techcommunity.microsoft.com/blog/specialization-blog/now-live-earn-the-frontier-partner-specialization/4560493' },
 ];
 
 export const PRACTICE_ACCELERATORS = [

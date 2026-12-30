@@ -104,7 +104,7 @@ export default function PracticePage() {
       <div className="grid gap-3 text-xs sm:grid-cols-3">
         <div className="card !p-3.5">
           <strong className="block">Verified external facts</strong>
-          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}, unless marked Not confirmed.</span>
+          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}.</span>
         </div>
         <div className="card !p-3.5">
           <strong className="block">Proposed reference models</strong>
@@ -195,7 +195,7 @@ export default function PracticePage() {
           <strong>What is changing:</strong> Major cloud and model providers are formalising partner FDE programmes.
           Keep the core operating model vendor-neutral, and separate platform usage, individual credentials,
           organisation-level specialisations, co-sell eligibility and marketplace listings. Last verified{' '}
-          {PRACTICE_VERIFIED_ON}; entries marked Not confirmed could not be checked.
+          {PRACTICE_VERIFIED_ON}.
         </p>
         <div className="space-y-2">
           {PRACTICE_ECOSYSTEMS.map((eco) => (
@@ -544,7 +544,7 @@ export default function PracticePage() {
       <section id="evidence-register" tabIndex={-1} aria-labelledby="ev-h" className="space-y-3 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="ev-h">Claim-to-source evidence register</h2>
         <p className="muted prose-width text-sm">
-          Material external claims are separated from proposed reference models and checked against primary sources, unless marked Not confirmed.
+          Material external claims are separated from proposed reference models and checked against primary sources.
         </p>
         <Disclosure title={`Show the register (${PRACTICE_EVIDENCE_REGISTER.length} claims)`}>
           <TableBox

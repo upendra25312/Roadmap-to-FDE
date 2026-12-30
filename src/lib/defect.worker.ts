@@ -10,3 +10,4 @@ self.onmessage = async (event: MessageEvent<{ id: string; code: string }>) => {
   const defect = SEEDED_DEFECTS.find((d) => d.id === event.data.id);
   if (defect) self.postMessage(await runDefect(event.data.code, defect));
 };
+self.postMessage('ready');

@@ -193,7 +193,7 @@ function cloudDocs(): SearchDocument[] {
       kind: 'page',
       title: `${eco.name} FDE ecosystem`,
       subtitle: eco.partnerMechanism,
-      keywords: `${eco.modelSummary} ${eco.engineeringFocus} practice`,
+      keywords: `${eco.modelSummary} ${eco.engineeringFocus} practice${eco.id === 'microsoft' ? ' Foundry Purview' : ''}`,
       route: '/practice/',
       hash: 'ecosystems',
     });

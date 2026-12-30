@@ -38,6 +38,8 @@ function load(): PracticeReadinessAnswers {
 export function PracticeReadinessAssessment() {
   const [{ ratings, naReasons }, setAnswers] = useState(load);
 
+  const [saveFailed, setSaveFailed] = useState(false);
+
   // Another tab saved or reset: show its answers, so the next save here keeps them.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -53,8 +55,9 @@ export function PracticeReadinessAssessment() {
     setAnswers(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setSaveFailed(false);
     } catch {
-      // Ignore quota / storage errors.
+      setSaveFailed(true); // storage is full or blocked
     }
   };
 
@@ -129,6 +132,12 @@ export function PracticeReadinessAssessment() {
             </button>
           </div>
         </div>
+
+        {saveFailed && (
+          <p role="alert" className="text-sm text-[var(--status-warn)]">
+            Your answers could not be saved in this browser. Use Export summary to keep them.
+          </p>
+        )}
 
         <div aria-live="polite" className="grid gap-3 rounded-lg bg-[var(--bg-elevated)] p-4 sm:grid-cols-3">
           <div>
