@@ -20,7 +20,7 @@ export default function AboutPage() {
         <h2 id="policy-h">Update policy</h2>
         <ul className="prose-width list-disc space-y-1 pl-5">
           <li>Product claims carry a source link where one exists.</li>
-          <li>Anything not confirmed is marked “Verify Docs”.</li>
+          <li>Anything not confirmed is marked “Verify Docs” or “Not confirmed”.</li>
           <li>Case studies separate reported facts from interpretation.</li>
           <li>Example data and numbers are labelled synthetic or illustrative.</li>
         </ul>
