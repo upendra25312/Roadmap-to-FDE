@@ -117,7 +117,7 @@ function Build() {
       <ArchitectureExplorer />
       <Table label="Boundaries" head={['Part', 'Does', 'Does not']} rows={[['Frontend', 'Shows the draft, sources and escalation reason', 'Hold credentials or decide access'], ['Backend', 'Authenticates the agent, applies policy, logs the request', 'Trust account ids sent by the browser'], ['Retrieval', 'Returns only documents this agent may read for this account', 'Rely on the model to hide anything'], ['Tools', 'Read ticket data; propose a note', 'Send replies or change accounts']]} />
       <h3>One way to build this on Azure</h3>
-      <p className="muted prose-width">A proposal for discussion, not something this example deployed. Microsoft pages read {EXAMPLE_AZURE_CHECKED_ON}.</p>
+      <p className="muted prose-width">A proposal for discussion, not something this example deployed. Microsoft pages read <span className="whitespace-nowrap">{EXAMPLE_AZURE_CHECKED_ON}</span>.</p>
       <TableBox stack label="One way to build this on Azure" head={['Part', 'Azure service to propose', 'Your application still has to']} rows={AZURE_ROWS} />
       <h3>Identity and authorisation</h3>
       <Flow steps={[
