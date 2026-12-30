@@ -10,7 +10,7 @@ export default function AboutPage() {
       <section aria-labelledby="author-h" className="space-y-2">
         <h2 id="author-h">Author</h2>
         <p className="prose-width">Upendra Kumar, Azure Cloud &amp; AI Transformation Architect and Microsoft Certified Trainer.</p>
-        <p className="flex flex-wrap gap-x-4 text-sm">
+        <p className="flex flex-wrap gap-x-4 text-sm [&_a]:inline-block [&_a]:py-1">
           <ExternalLink href="https://portfolio.upendrakumar.com/">Portfolio</ExternalLink>
           <ExternalLink href="https://mypivot.work/industry-mentors/Upendra-Kumar">Mentorship on MyPivot</ExternalLink>
         </p>

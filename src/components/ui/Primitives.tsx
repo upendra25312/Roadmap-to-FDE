@@ -156,7 +156,7 @@ export function DownloadButton({
 export function SourceLinks({ links }: { links: { label: string; url: string }[] }) {
   if (links.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm [&_a]:inline-block [&_a]:py-1">
       {links.map((link) => (
         <li key={link.url}>
           <ExternalLink href={link.url}>{link.label}</ExternalLink>
