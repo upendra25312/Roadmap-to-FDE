@@ -27,7 +27,7 @@ CI=1 npx playwright test -c playwright.cross.config.ts --retries=0      # Firefo
 - New page: add it to `src/routes/meta.ts`, `src/routes/pages.ts` (loads its code when opened) and `src/App.tsx`.
 - New external link: add it to `tests/e2e/link-allowlist.txt`.
 - External facts (tools, credentials, postings, cloud services) need an https source and a check date in `src/data/verification.ts`. Read `VERIFICATION_CHECKLIST.md` before changing Azure content.
-- Stage ids (`hear`, `prototype`, `build`, `ship`, `run`), checkpoint ids and the localStorage keys (`fde_map_state_v1`, `fde_path_state_v1`, `fde_practice_readiness_v1`) live in visitors' browsers. Change labels, not ids. Do not break saved progress.
+- Stage ids (`hear`, `prototype`, `build`, `ship`, `run`), checkpoint ids and the localStorage keys (`fde_map_state_v1`, `fde_path_state_v1`, `fde_enterprise_readiness_v1`; `fde_practice_readiness_v1` is no longer read but stays in browsers) live in visitors' browsers. Change labels, not ids. Do not break saved progress.
 - Many files use CRLF line endings. Keep each file's existing endings.
 - `/practice/` is in tabs and the URL hash picks the open one. Keep the section ids: links point at them.
 - Tables use `TableBox` (`src/pages/path/shared.tsx`). Pass `stack` when a table is too wide for a phone: each row becomes a labelled card.

@@ -148,161 +148,113 @@ export function computeUtilizationSensitivity(
   });
 }
 
-export type PracticeRating = 0 | 1 | 2 | 3 | 4 | 'unassessed' | 'na';
+export type ReadinessAnswer = 0 | 1 | 2 | 3 | 'unsure';
+
+export interface ReadinessQuestion {
+  id: string;
+  text: string;
+  /** A critical question caps the band when it is not established. `action` is what to do then. */
+  critical?: { action: string };
+}
 
 export interface MaturityDimension {
   id: string;
   name: string;
-  criticalGate?: string;
-  levels: [string, string, string, string, string];
   actionLink: string;
   actionLabel: string;
   nextAction: string;
+  questions: ReadinessQuestion[];
 }
 
-export interface PracticeGapItem {
-  id: string;
-  name: string;
-  currentLabel: string;
-  isCritical: boolean;
-  priority: 1 | 2 | 3;
-  nextAction: string;
-  actionLink: string;
-  actionLabel: string;
+export const ANSWER_LABELS: [ReadinessAnswer, string][] = [
+  [0, 'Not established'],
+  [1, 'Partially established'],
+  [2, 'Established'],
+  [3, 'Established and measured'],
+  ['unsure', 'Not sure'],
+];
+
+export const READINESS_BANDS = ['Establish foundations', 'Build repeatable capabilities', 'Strengthen and scale', 'Sustain and improve'] as const;
+const BAND_FLOORS = [0, 40, 70, 90];
+/** Answers with a number needed before an overall band is shown. */
+export const MINIMUM_ANSWERED = 12;
+
+export interface ReadinessResult {
+  total: number;
+  answered: number;
+  unsure: number;
+  dimensions: { id: string; name: string; scorePct: number | null }[];
+  classified: boolean;
+  scorePct: number | null;
+  band: (typeof READINESS_BANDS)[number] | null;
+  /** Why the band is lower than the score alone would give. */
+  capReason: string | null;
+  criticalRisks: { id: string; text: string; answer: string }[];
+  weakest: { id: string; name: string; scorePct: number }[];
+  nextActions: { id: string; text: string; link: string; label: string }[];
 }
 
-export interface PracticeReadinessResult {
-  assessedCount: number;
-  applicableCount: number;
-  totalCount: number;
-  coveragePct: number;
-  normalizedScorePct: number | null;
-  maturityBand: 'Not assessed' | 'Initial' | 'Developing' | 'Defined' | 'Managed' | 'Optimising';
-  criticalGaps: { id: string; name: string; gate: string; reason: string }[];
-  unassessedIds: string[];
-  actionPlan: PracticeGapItem[];
-}
-
-export interface PracticeReadinessAnswers {
-  ratings: Record<string, PracticeRating>;
-  naReasons: Record<string, string>;
-}
-
-/** Keeps only known ratings and text reasons from a saved value. Null when it is not a saved value at all. */
-export function sanitizeReadiness(value: unknown): PracticeReadinessAnswers | null {
+/** Keeps only known answers from a saved value. Null when it is not a saved value at all. */
+export function sanitizeReadiness(value: unknown): Record<string, ReadinessAnswer> | null {
   const object = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-  const saved = object(value);
-  if (!object(saved?.ratings)) return null;
-  const keep = <T,>(v: unknown, ok: (x: unknown) => boolean) =>
-    Object.fromEntries(Object.entries(object(v) ?? {}).filter(([, x]) => ok(x))) as Record<string, T>;
-  return {
-    ratings: keep<PracticeRating>(saved!.ratings, (x) => [0, 1, 2, 3, 4, 'unassessed', 'na'].includes(x as PracticeRating)),
-    naReasons: keep<string>(saved!.naReasons, (x) => typeof x === 'string'),
-  };
-}
-
-/** A critical gate cannot be "not applicable", including in answers saved before that rule. */
-export function effectiveRating(dim: MaturityDimension, ratings: Record<string, PracticeRating>): PracticeRating {
-  const r = ratings[dim.id] ?? 'unassessed';
-  return r === 'na' && dim.criticalGate ? 'unassessed' : r;
+  const answers = object(object(value)?.answers);
+  if (!answers) return null;
+  const known = ANSWER_LABELS.map(([v]) => v);
+  return Object.fromEntries(Object.entries(answers).filter(([, v]) => known.includes(v as ReadinessAnswer))) as Record<string, ReadinessAnswer>;
 }
 
 /**
- * Evaluates practice maturity while preventing high aggregate scores from concealing
- * missing critical readiness gates or unassessed dimensions.
+ * Deterministic readiness scoring. "Not sure" never counts as a capability, and a high score
+ * cannot hide a critical question that is missing.
  */
-export function computePracticeReadiness(
-  dimensions: MaturityDimension[],
-  ratings: Record<string, PracticeRating>,
-  naReasons: Record<string, string>,
-): PracticeReadinessResult {
-  let assessedCount = 0;
-  let applicableCount = 0;
-  let scoreSum = 0;
-  const criticalGaps: { id: string; name: string; gate: string; reason: string }[] = [];
-  const unassessedIds: string[] = [];
-  const actionPlan: PracticeGapItem[] = [];
+export function computeReadiness(dimensions: MaturityDimension[], answers: Record<string, ReadinessAnswer>): ReadinessResult {
+  const questions = dimensions.flatMap((d) => d.questions.map((q) => ({ ...q, dimension: d })));
+  const scored = dimensions.map((d) => {
+    const values = d.questions.map((q) => answers[q.id]).filter((v): v is 0 | 1 | 2 | 3 => typeof v === 'number');
+    const raw = values.length ? (values.reduce<number>((sum, v) => sum + v, 0) / (values.length * 3)) * 100 : null;
+    return { id: d.id, name: d.name, raw };
+  });
+  const answered = questions.filter((q) => typeof answers[q.id] === 'number').length;
+  const unsure = questions.filter((q) => answers[q.id] === 'unsure').length;
+  const classified = answered >= MINIMUM_ANSWERED && scored.every((d) => d.raw !== null);
 
-  for (const dim of dimensions) {
-    const r = effectiveRating(dim, ratings);
-    if (r === 'na') {
-      const hasReason = (naReasons[dim.id] ?? '').trim().length >= 5;
-      if (!hasReason) {
-        unassessedIds.push(dim.id);
-        applicableCount += 1;
-      }
-      continue;
-    }
-    applicableCount += 1;
-    if (r === 'unassessed') {
-      unassessedIds.push(dim.id);
-      if (dim.criticalGate) {
-        criticalGaps.push({
-          id: dim.id,
-          name: dim.name,
-          gate: dim.criticalGate,
-          reason: 'Not assessed yet — cannot verify gate.',
-        });
-      }
-      actionPlan.push({
-        id: dim.id,
-        name: dim.name,
-        currentLabel: 'Not assessed',
-        isCritical: Boolean(dim.criticalGate),
-        priority: dim.criticalGate ? 1 : 3,
-        nextAction: `Gather evidence to assess ${dim.name.replace(/^\d+\.\s*/, '')} (target Level 2+).`,
-        actionLink: dim.actionLink,
-        actionLabel: dim.actionLabel,
-      });
-      continue;
-    }
-    assessedCount += 1;
-    scoreSum += r;
-    if (dim.criticalGate && r < 2) {
-      criticalGaps.push({
-        id: dim.id,
-        name: dim.name,
-        gate: dim.criticalGate,
-        reason: `Rated Level ${r} (minimum Level 2 Demonstrated required for release gate).`,
-      });
-    }
-    if (r < 3) {
-      actionPlan.push({
-        id: dim.id,
-        name: dim.name,
-        currentLabel: `Level ${r}`,
-        isCritical: Boolean(dim.criticalGate && r < 2),
-        priority: dim.criticalGate && r < 2 ? 1 : r < 2 ? 2 : 3,
-        nextAction: dim.nextAction,
-        actionLink: dim.actionLink,
-        actionLabel: dim.actionLabel,
-      });
+  const risky = questions.filter((q) => q.critical && (answers[q.id] === 0 || answers[q.id] === 'unsure'));
+  const criticalRisks = risky.map((q) => ({ id: q.id, text: q.text, answer: answers[q.id] === 0 ? 'Not established' : 'Not sure' }));
+
+  let scorePct: number | null = null;
+  let band: ReadinessResult['band'] = null;
+  let capReason: string | null = null;
+  if (classified) {
+    scorePct = Math.round(scored.reduce((sum, d) => sum + d.raw!, 0) / scored.length);
+    const earned = BAND_FLOORS.filter((floor) => scorePct! >= floor).length - 1;
+    // A critical question left blank is unknown too, so skipping it cannot lift the band.
+    const skipped = questions.filter((q) => q.critical && answers[q.id] === undefined).length;
+    const zeros = risky.filter((q) => answers[q.id] === 0).length;
+    const gaps = risky.length + skipped;
+    const cap = zeros >= 2 ? 0 : gaps >= 1 ? 1 : READINESS_BANDS.length - 1;
+    band = READINESS_BANDS[Math.min(earned, cap)];
+    if (cap < earned) {
+      capReason =
+        zeros >= 2
+          ? `${zeros} critical questions are not established.`
+          : `${gaps} critical ${gaps === 1 ? 'question is' : 'questions are'} not established, not sure or unanswered.`;
     }
   }
 
-  actionPlan.sort((a, b) => a.priority - b.priority);
+  const rounded = scored.map((d) => ({ id: d.id, name: d.name, scorePct: d.raw === null ? null : Math.round(d.raw) }));
+  const weakest = rounded
+    .filter((d): d is { id: string; name: string; scorePct: number } => d.scorePct !== null && d.scorePct < 100)
+    .sort((a, b) => a.scorePct - b.scorePct)
+    .slice(0, 3);
+  const nextActions = [
+    ...risky.map((q) => ({ id: q.id, text: q.critical!.action, link: q.dimension.actionLink, label: q.dimension.actionLabel })),
+    ...weakest
+      .filter((w) => !risky.some((q) => q.dimension.id === w.id))
+      .map((w) => {
+        const d = dimensions.find((x) => x.id === w.id)!;
+        return { id: d.id, text: d.nextAction, link: d.actionLink, label: d.actionLabel };
+      }),
+  ].slice(0, 3);
 
-  const coveragePct = applicableCount > 0 ? Math.round((assessedCount / applicableCount) * 100) : 0;
-  const normalizedScorePct = assessedCount > 0 ? Math.round((scoreSum / (assessedCount * 4)) * 100) : null;
-
-  let maturityBand: PracticeReadinessResult['maturityBand'] = 'Not assessed';
-  if (normalizedScorePct !== null) {
-    if (normalizedScorePct < 25) maturityBand = 'Initial';
-    else if (normalizedScorePct < 50) maturityBand = 'Developing';
-    else if (normalizedScorePct < 75) maturityBand = 'Defined';
-    else if (normalizedScorePct < 90) maturityBand = 'Managed';
-    else maturityBand = 'Optimising';
-  }
-
-  return {
-    assessedCount,
-    applicableCount,
-    totalCount: dimensions.length,
-    coveragePct,
-    normalizedScorePct,
-    maturityBand,
-    criticalGaps,
-    unassessedIds,
-    actionPlan,
-  };
+  return { total: questions.length, answered, unsure, dimensions: rounded, classified, scorePct, band, capReason, criticalRisks, weakest, nextActions };
 }

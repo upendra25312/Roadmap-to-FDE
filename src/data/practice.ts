@@ -29,7 +29,7 @@ export const AUDIENCE_JOURNEYS = [
   { audience: 'Practice Director', targetHash: 'operating-model', decision: 'How do we build and scale the capability?' },
   { audience: 'Partner GTM Leader', targetHash: 'ecosystems', decision: 'What offerings and ecosystem opportunities should we pursue?' },
   { audience: 'Chief Architect', targetHash: 'architecture', decision: 'What architecture and engineering standards are needed?' },
-  { audience: 'Delivery Leader', targetHash: 'readiness-roadmap', decision: 'How do we move engagements into production?' },
+  { audience: 'Delivery Leader', targetHash: 'delivery', decision: 'How do we move engagements into production?' },
   { audience: 'Talent Leader', targetHash: 'talent', decision: 'How do we transform existing workforce capabilities?' },
   { audience: 'Security Leader', targetHash: 'architecture', decision: 'How do we establish appropriate safeguards?' },
   { audience: 'Enterprise Buyer', targetHash: 'gtm', decision: 'How do we evaluate an FDE service provider?' },
@@ -493,119 +493,136 @@ export const PRACTICE_KPIS = [
 export const MATURITY_DIMENSIONS: MaturityDimension[] = [
   {
     id: 'strategy',
-    name: '1. Strategy & customer demand',
+    name: 'Strategy and leadership',
     actionLink: '/roadmap/discover/',
     actionLabel: 'Stage 1: Discover',
-    nextAction: 'Document FDE vs. conventional delivery routing criteria and qualify 1–2 workloads with named sponsors.',
-    levels: [
-      'No defined FDE charter; ad-hoc PoC requests.',
-      'Draft positioning and target-problem criteria written.',
-      'At least one qualified engagement scoped with named business owner and baseline.',
-      'Consistent intake triage routing problems to FDE, SaaS or conventional delivery.',
-      'Demand portfolio reviewed quarterly against realised customer outcomes.',
+    nextAction: 'Name an executive sponsor and tie each AI priority to a business outcome.',
+    questions: [
+      { id: 'strategy-1', text: 'A named executive sponsor funds AI work and reviews it at least quarterly.' },
+      { id: 'strategy-2', text: 'AI priorities are tied to named business outcomes, not to tools.' },
     ],
   },
   {
-    id: 'gtm',
-    name: '2. GTM & commercial readiness',
+    id: 'ownership',
+    name: 'Business ownership',
     actionLink: '/resources/presales/',
     actionLabel: 'Pre-sales Toolkit',
-    nextAction: 'Adopt standard qualification gates, SOW exclusions and commercial model trade-offs.',
-    levels: [
-      'No packaged offerings or commercial templates.',
-      'Service catalogue and qualification criteria drafted.',
-      'Standard discovery/pod commercial structures and buyer checklist used on deals.',
-      'Repeatable SOW assumptions, exclusions and ecosystem co-sell alignment.',
-      'Win/loss and contribution margin tracked by offering type.',
+    nextAction: 'Agree acceptance criteria with the business teams who will use the system.',
+    questions: [
+      { id: 'ownership-1', text: 'Every AI use case has a named business owner who is accountable for its outcome.', critical: { action: 'Name a business owner for every AI use case before funding it.' } },
+      { id: 'ownership-2', text: 'Business teams help define acceptance criteria and test the system.' },
     ],
   },
   {
-    id: 'talent',
-    name: '3. Talent & engineering capabilities',
-    actionLink: '/path/assess/',
-    actionLabel: 'Assess & plan (individual)',
-    nextAction: 'Baseline engineer competencies and pair teams on one supervised thin slice, eval and security lab.',
-    levels: [
-      'Relying on individual heroics; no competency baseline.',
-      'Role profiles and learning paths mapped.',
-      'Engineers complete supervised thin-slice, eval and security labs.',
-      'Multi-disciplinary pods pair with customer engineers on live delivery.',
-      'Apprenticeship pipeline, peer code/ADR reviews and verified portfolio evidence.',
+    id: 'data',
+    name: 'Data readiness',
+    actionLink: '/resources/presales/',
+    actionLabel: 'Pre-sales Toolkit',
+    nextAction: 'Record quality, freshness and classification for the data your first use cases need.',
+    questions: [
+      { id: 'data-1', text: 'The data each use case needs is authorised for that use, and access is checked for each user.', critical: { action: 'Get written authorisation for the data and enforce each user’s permissions before building.' } },
+      { id: 'data-2', text: 'Data quality, freshness and classification are known for priority use cases.' },
     ],
   },
   {
-    id: 'foundations',
-    name: '4. Cloud & data foundations',
-    actionLink: '/roadmap/build/',
-    actionLabel: 'Stage 3: Build',
-    nextAction: 'Stand up IaC landing-zone starter and validate query-time permission filtering in staging.',
-    levels: [
-      'Manual environment setup; unverified data permissions.',
-      'Reference landing zone and data-classification intake defined.',
-      'IaC templates and permission-filtered retrieval demonstrated in staging.',
-      'Repeatable multi-environment landing zones and freshness SLAs.',
-      'Automated drift detection, cost tagging and portable model-gateway routing.',
-    ],
-  },
-  {
-    id: 'security',
-    name: '5. Security & governance',
-    criticalGate: 'Authorised data access, security ownership & human approval gates',
+    id: 'platform',
+    name: 'Secure AI platforms',
     actionLink: '/resources/governance/',
-    actionLabel: 'Governance & safety',
-    nextAction: 'Run Week-1 security intake, test query-time ACL denial and add human approval for write tools.',
-    levels: [
-      'Security reviewed only at launch week or bypassed in demos.',
-      'Week-1 security intake and OWASP threat checklist adopted.',
-      'Query-time ACL filtering, secret-store auth and human write-gates tested.',
-      'Automated red-teaming, PII log scrubbing and formal risk sign-off.',
-      'Continuous compliance evidence, NIST AI RMF mapping and audit trails.',
+    actionLabel: 'Governance and safety',
+    nextAction: 'Give teams one shared route to deploy, with logging and cost limits.',
+    questions: [
+      { id: 'platform-1', text: 'Identity, secrets and least-privilege access controls are in place for AI workloads.', critical: { action: 'Put identity, secret storage and least-privilege access in place before any live data.' } },
+      { id: 'platform-2', text: 'Teams deploy through a shared platform with logging and cost limits.' },
     ],
   },
   {
-    id: 'eval-ops',
-    name: '6. Evaluation & operational readiness',
-    criticalGate: 'Evaluation gate, production release owner, rollback & incident response',
-    actionLink: '/roadmap/launch/',
-    actionLabel: 'Stage 4: Launch',
-    nextAction: 'Wire held-out eval cases into CI as a blocking release gate and time a rollback rehearsal.',
-    levels: [
-      'Quality judged by "looks good to me"; no rollback plan.',
-      'Starter 20-case eval matrix and incident note template created.',
-      'CI eval gate blocks bad merges; rollback rehearsed in staging.',
-      'Production quality/cost/latency dashboard and named on-call owner.',
-      'Incidents automatically feed regression suites; client teams run drills solo.',
+    id: 'engineering',
+    name: 'Engineering capabilities',
+    actionLink: '/path/projects/',
+    actionLabel: 'FDE projects and evidence',
+    nextAction: 'Run evaluations in the release pipeline so a failing release is blocked.',
+    questions: [
+      { id: 'engineering-1', text: 'Every AI release has written evaluation criteria and is tested against them before launch.', critical: { action: 'Write evaluation criteria and test the next release against them before launch.' } },
+      { id: 'engineering-2', text: 'Evaluations run automatically and block a failing release.' },
     ],
   },
   {
-    id: 'delivery',
-    name: '7. Delivery management & handover',
-    criticalGate: 'Customer acceptance & Day-2 operational ownership',
+    id: 'responsible',
+    name: 'Responsible AI and security',
+    actionLink: '/resources/governance/',
+    actionLabel: 'Governance and safety',
+    nextAction: 'Assess prompt injection and data leakage for each system and track the findings.',
+    questions: [
+      { id: 'responsible-1', text: 'Where a wrong or irreversible action could cause harm, a person must approve it.', critical: { action: 'Add a human approval step before any action that could cause harm or cannot be undone.' } },
+      { id: 'responsible-2', text: 'AI risks, including prompt injection and data leakage, are assessed and tracked.' },
+    ],
+  },
+  {
+    id: 'operations',
+    name: 'Production operations',
     actionLink: '/roadmap/operate/',
     actionLabel: 'Stage 5: Operate',
-    nextAction: 'Assign named Day-2 owners and gate FDE roll-off on a client-run incident drill.',
-    levels: [
-      'PoCs stall with no path to production or handover.',
-      'Stage gates (Discover → Operate) and RACI defined.',
-      'One engagement completed end-to-end with documented customer acceptance.',
-      'Consistent sales-to-delivery handover and Day-2 runbook drills.',
-      'Predictable cycle times and clean transition to customer/managed operations.',
+    nextAction: 'Monitor quality, cost and incidents, and turn incidents into tests.',
+    questions: [
+      { id: 'operations-1', text: 'Every live AI system has a named operational owner and a rehearsed rollback.', critical: { action: 'Name an operational owner for each live system and rehearse the rollback.' } },
+      { id: 'operations-2', text: 'Quality, cost and incidents are monitored, and incidents become new tests.' },
     ],
   },
   {
-    id: 'reuse',
-    name: '8. Engineering asset reuse',
-    actionLink: '/resources/templates/',
-    actionLabel: 'Starter templates',
-    nextAction: 'Version shared IaC, eval harness and runbook assets with named maintainers and IP boundaries.',
-    levels: [
-      'Every project built from scratch.',
-      'Candidate accelerators (eval harness, IaC, templates) identified.',
-      'Shared templates and starter repos versioned with clear owners.',
-      'Accelerators validated across multiple engagements with IP boundaries.',
-      'Dedicated maintainer backlog and deprecation policy for reusable assets.',
+    id: 'adoption',
+    name: 'Adoption and business value',
+    actionLink: '/roadmap/launch/',
+    actionLabel: 'Stage 4: Launch',
+    nextAction: 'Measure a baseline before the build and compare value against it after launch.',
+    questions: [
+      { id: 'adoption-1', text: 'Users are trained, and their feedback changes the system.' },
+      { id: 'adoption-2', text: 'Value is measured against a baseline taken before the build.' },
     ],
   },
+];
+
+/** Guide-specific adaptation, not a required sequence. */
+export const COE_STAGES = [
+  { name: 'Establish', detail: 'Sponsorship, shared expertise, baseline standards, controlled pilots.', coe: 'The CoE does and approves' },
+  { name: 'Embed', detail: 'Reusable platforms, engineering and evaluation practice, governance built in.', coe: 'The CoE sets guardrails' },
+  { name: 'Scale', detail: 'Teams own delivery, continuous improvement.', coe: 'The CoE advises' },
+];
+
+export const DELIVERY_BRIDGE = [
+  { stage: 'Discover', slug: 'discover', team: 'Frame the problem and take a baseline', support: 'CoE: intake and qualification rules', business: 'Names the owner and the measure' },
+  { stage: 'Prototype', slug: 'prototype', team: 'Test the riskiest assumption', support: 'Platform: sandbox and approved data', business: 'Experts judge the outputs' },
+  { stage: 'Build', slug: 'build', team: 'Engineer, integrate and evaluate', support: 'Platform: identity and pipelines. CoE: reusable patterns', business: 'Sets priorities' },
+  { stage: 'Launch', slug: 'launch', team: 'Harden and rehearse the rollback', support: 'CoE and security: release gate', business: 'Approves the release' },
+  { stage: 'Operate', slug: 'operate', team: 'Monitor, hand over and handle incidents', support: 'Platform: observability. CoE: shares lessons', business: 'Owns the result and adoption' },
+];
+
+const CERT = 'https://learn.microsoft.com/en-us/credentials/certifications/';
+export const CAPABILITY_GROUPS = [
+  { group: 'Strategy and architecture', show: 'A workload choice with a named owner, a baseline and written trade-offs.', projects: ['P06'],
+    learn: [{ label: 'AB-731 AI Transformation Leader', url: `${CERT}ai-transformation-leader/` }, { label: 'AB-100 Solutions Architect Expert', url: `${CERT}agentic-ai-business-solutions-architect/` }] },
+  { group: 'AI engineering', show: 'A grounded application whose evaluations can fail a release.', projects: ['P03', 'P04'],
+    learn: [{ label: 'AI-103 Developer Associate', url: `${CERT}azure-ai-apps-and-agents-developer-associate/` }, { label: 'AI-500 exam, multi-agent', url: `${CERT}exams/ai-500/` }] },
+  { group: 'Platform and operations', show: 'A deployment from code with monitoring and a rehearsed rollback.', projects: ['P05'],
+    learn: [{ label: 'AI-200 Cloud Developer Associate', url: `${CERT}azure-ai-cloud-developer-associate/` }] },
+  { group: 'Governance and value', show: 'Access tests, human approval points and value measured against a baseline.', projects: ['P03', 'P06'],
+    learn: [{ label: 'AB-730 AI Business Professional', url: `${CERT}ai-business-professional/` }] },
+];
+
+export const OTHER_VENDOR_LEARNING = [
+  { label: 'Google Cloud certifications', url: 'https://cloud.google.com/learn/certification', offers: 'Certifications' },
+  { label: 'AWS certifications', url: 'https://aws.amazon.com/certification/', offers: 'Certifications and digital badges' },
+  { label: 'Claude Academy (Anthropic)', url: 'https://academy.claude.com/', offers: 'Free courses' },
+  { label: 'OpenAI Academy', url: 'https://openai.com/academy/', offers: 'Courses, some with a completion certificate' },
+  { label: 'OpenAI API docs', url: 'https://developers.openai.com/api/docs/overview', offers: 'Developer documentation' },
+  { label: 'NVIDIA learning', url: 'https://www.nvidia.com/en-us/learn/', offers: 'Courses and certifications' },
+];
+
+export const STANDARDS = [
+  { name: 'Microsoft Cloud Adoption Framework', url: 'https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/center-of-excellence', kind: 'Voluntary guidance', use: 'Operating model and CoE' },
+  { name: 'Azure Well-Architected Framework', url: 'https://learn.microsoft.com/en-us/azure/well-architected/ai/get-started', kind: 'Voluntary guidance', use: 'Architecture trade-offs' },
+  { name: 'NIST AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework', kind: 'Voluntary framework', use: 'Risk and accountability' },
+  { name: 'OWASP GenAI Top 10', url: 'https://genai.owasp.org/top-10-for-llm-applications-2026/', kind: 'Community risk list', use: 'Security testing' },
+  { name: 'Open FAIR (The Open Group), optional', url: 'https://www.opengroup.org/certifications/openfair', kind: 'Standard with certification', use: 'Putting numbers on cyber risk' },
 ];
 
 export const NINETY_DAY_ROADMAP = [
@@ -755,6 +772,17 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
     scope: 'Voluntary framework; mapping does not constitute regulatory certification.',
     reviewCadence: 'Annually',
   },
+  {
+    id: 'CLM-11',
+    claim: 'An existing Cloud Center of Excellence can take on AI, and an AI CoE should move from central control to an advisory role as adoption matures.',
+    section: 'Section 2: Operating model',
+    classification: 'Verified external fact',
+    publisher: 'Microsoft Learn',
+    url: 'https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/center-of-excellence',
+    verifiedOn: PRACTICE_VERIFIED_ON,
+    scope: 'Guidance, not a required structure. The three maturity stages in this guide are our own adaptation.',
+    reviewCadence: 'Semi-annually',
+  },
 ];
 
 export const PRACTICE_PLAYBOOK_TEMPLATES = [
@@ -800,12 +828,12 @@ ${PRACTICE_RACI.map((r) => `### ${r.decision} (${r.stage})\n- Responsible: ${r.r
     id: 'practice-readiness-blank',
     title: 'Practice Readiness Assessment (Blank)',
     filename: 'fde-practice-readiness-worksheet.md',
-    summary: 'Printable 8-dimension maturity rubric (Levels 0–4) with critical release-gate flags.',
+    summary: 'Printable 16-question readiness worksheet across 8 areas, with critical questions marked.',
     options: { fill: true },
-    content: `# FDE Practice Readiness Assessment Worksheet (v1.0)
-Scale: 0 = Absent | 1 = Planned | 2 = Demonstrated | 3 = Repeatable | 4 = Measured & improving | N/A (rationale required; not allowed for a critical gate)
+    content: `# Enterprise AI Readiness Worksheet (v2.0)
+Scale: 0 = Not established | 1 = Partially established | 2 = Established | 3 = Established and measured | Not sure. An educational self-check, not an audit or certification.
 
-${MATURITY_DIMENSIONS.map((d) => `## ${d.name}${d.criticalGate ? ' [CRITICAL GATE]' : ''}\nLevel 2 Demonstrated target: ${d.levels[2]}\n^ Rating: 0, 1, 2, 3, 4${d.criticalGate ? '' : ', N/A'}\nEvidence / Rationale: ___`).join('\n\n')}`,
+${MATURITY_DIMENSIONS.map((d) => `## ${d.name}\n${d.questions.map((q) => `${q.critical ? '[CRITICAL] ' : ''}${q.text}\n^ Rating: 0, 1, 2, 3, Not sure\nEvidence: ___`).join('\n')}`).join('\n\n')}`,
   },
   {
     id: 'practice-commercial-worksheet',

@@ -62,3 +62,14 @@ https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-500/
 https://learn.microsoft.com/en-us/credentials/certifications/github-copilot/
 https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/
 https://learn.microsoft.com/en-us/credentials/certifications/power-platform-fundamentals/
+https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/center-of-excellence
+https://learn.microsoft.com/en-us/azure/well-architected/ai/get-started
+https://cloud.google.com/learn/certification
+https://aws.amazon.com/certification/
+https://academy.claude.com/
+https://openai.com/academy/
+https://developers.openai.com/api/docs/overview
+https://www.nvidia.com/en-us/learn/
+https://www.opengroup.org/certifications/openfair
+https://www.nist.gov/itl/ai-risk-management-framework
+https://genai.owasp.org/top-10-for-llm-applications-2026/
