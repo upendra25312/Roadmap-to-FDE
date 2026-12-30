@@ -189,7 +189,7 @@ export function buildPdf(title: string, content: string, { fill = false, fieldLi
       // In a form, a "##" section (checks, follow-up) stays whole up to the next blank line.
       if (fill && m[1].length === 2) {
         height = 2;
-        for (let n = i + 1; rows[n]?.trim(); n++) height += /^[~^]/.test(rows[n]) ? 8 : lineHeight(10.5) + 1;
+        for (let n = i + 1; rows[n]?.trim(); n++) height += /^[~^]/.test(rows[n]) ? 8 : /___$/.test(rows[n]) ? lineHeight(10.5) + fieldLines * 7 + 3 : lineHeight(10.5) + 1;
       }
       room(lineHeight(size) + height);
       write(m[2], size, 0, true);

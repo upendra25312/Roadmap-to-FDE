@@ -286,14 +286,14 @@ export default function PracticePage() {
 
         <Disclosure title="Decision rights & RACI across Discover → Operate">
           <p className="muted mb-2 text-xs">
-            Illustrative model assigning one Accountable owner per decision. Actual accountability depends on customer
-            governance and SOW terms.
+            Illustrative model: Responsible does the work, one Accountable owner decides, Consulted is asked before and
+            Informed is told after. Actual accountability depends on customer governance and SOW terms.
           </p>
           <TableBox
             stack
             label="Practice decision rights RACI table"
-            head={['Decision', 'Stage', 'Accountable (1)', 'Consulted']}
-            rows={PRACTICE_RACI.map((r) => [r.decision, r.stage, r.accountable, r.consulted])}
+            head={['Decision', 'Stage', 'Responsible', 'Accountable (1)', 'Consulted', 'Informed']}
+            rows={PRACTICE_RACI.map((r) => [r.decision, r.stage, r.responsible, r.accountable, r.consulted, r.informed])}
           />
         </Disclosure>
       </section>
@@ -497,6 +497,7 @@ export default function PracticePage() {
                     label="PDF"
                     variant="secondary"
                     content={tpl.content}
+                    pdfOptions={'options' in tpl ? tpl.options : undefined}
                     onDownloaded={() => announce(`Downloaded ${tpl.title} as PDF`)}
                   />
                 </div>

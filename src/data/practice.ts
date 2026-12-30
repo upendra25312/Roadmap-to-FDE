@@ -261,16 +261,16 @@ export const PRACTICE_ROLES = [
 ];
 
 export const PRACTICE_RACI = [
-  { decision: 'Business outcome & baseline approval', stage: 'Discover', accountable: 'Business Product Owner (Customer)', consulted: 'Practice Director, FDE Lead' },
-  { decision: 'Data access & classification authorisation', stage: 'Discover', accountable: 'Security / Data Owner (Customer)', consulted: 'Data Engineer, Security Architect' },
-  { decision: 'Architecture & ADR approval', stage: 'Build', accountable: 'Solution Architect', consulted: 'Enterprise Architect, FDE Lead, Cloud Platform Engineer' },
-  { decision: 'Application, retrieval & eval implementation', stage: 'Prototype / Build', accountable: 'FDE Lead', consulted: 'AI / Software Engineer, Data Engineer' },
-  { decision: 'Engagement budget & commercial scope', stage: 'Discover', accountable: 'Practice Director / Sponsor', consulted: 'Delivery Manager' },
-  { decision: 'Residual risk acceptance', stage: 'Launch', accountable: 'Customer Risk / Business Owner', consulted: 'Security Architect, FDE Lead' },
-  { decision: 'Production release gate sign-off', stage: 'Launch', accountable: 'Delivery / Release Owner', consulted: 'SRE Lead, Security Architect, FDE Lead' },
-  { decision: 'Production incident ownership', stage: 'Operate', accountable: 'SRE / Managed Services Lead', consulted: 'FDE Lead (during hypercare)' },
-  { decision: 'Operator adoption & workflow change', stage: 'Launch / Operate', accountable: 'Customer Success / Ops Lead', consulted: 'Business Product Owner' },
-  { decision: 'Day-2 service handover completion', stage: 'Operate', accountable: 'Customer Operational Owner', consulted: 'FDE Lead, SRE Lead' },
+  { decision: 'Business outcome & baseline approval', stage: 'Discover', responsible: 'FDE Lead', accountable: 'Business Product Owner (Customer)', consulted: 'Practice Director, Customer Success / Adoption Lead', informed: 'Delivery Manager, Solution Architect, AI / Software Engineer' },
+  { decision: 'Data access & classification authorisation', stage: 'Discover', responsible: 'Data Engineer', accountable: 'Security / Data Owner (Customer)', consulted: 'Security Architect, Enterprise Architect', informed: 'FDE Lead, Business Product Owner, Delivery Manager' },
+  { decision: 'Architecture & ADR approval', stage: 'Build', responsible: 'FDE Lead', accountable: 'Solution Architect', consulted: 'Enterprise Architect, Cloud Platform Engineer, Security Architect', informed: 'AI / Software Engineer, Data Engineer, SRE / Managed Services Lead' },
+  { decision: 'Application, retrieval & eval implementation', stage: 'Prototype / Build', responsible: 'AI / Software Engineer, Data Engineer', accountable: 'FDE Lead', consulted: 'Solution Architect, Business Product Owner, External Vendor Specialist', informed: 'Security Architect, Delivery Manager' },
+  { decision: 'Engagement budget & commercial scope', stage: 'Discover', responsible: 'Delivery Manager', accountable: 'Practice Director / Sponsor', consulted: 'Business Product Owner, FDE Lead', informed: 'Solution Architect, Enterprise Architect' },
+  { decision: 'Residual risk acceptance', stage: 'Launch', responsible: 'Security Architect', accountable: 'Customer Risk / Business Owner', consulted: 'FDE Lead, Solution Architect', informed: 'Practice Director, Delivery Manager, SRE / Managed Services Lead' },
+  { decision: 'Production release gate sign-off', stage: 'Launch', responsible: 'FDE Lead', accountable: 'Delivery / Release Owner', consulted: 'SRE / Managed Services Lead, Security Architect', informed: 'Business Product Owner, Delivery Manager, Customer Success / Adoption Lead' },
+  { decision: 'Production incident ownership', stage: 'Operate', responsible: 'SRE / Managed Services Lead', accountable: 'SRE / Managed Services Lead', consulted: 'FDE Lead (during hypercare), Cloud Platform Engineer, External Vendor Specialist', informed: 'Business Product Owner, Security Architect, Customer Success / Adoption Lead' },
+  { decision: 'Operator adoption & workflow change', stage: 'Launch / Operate', responsible: 'Customer Success / Adoption Lead', accountable: 'Customer Success / Ops Lead', consulted: 'Business Product Owner, FDE Lead', informed: 'Practice Director, AI / Software Engineer, SRE / Managed Services Lead' },
+  { decision: 'Day-2 service handover completion', stage: 'Operate', responsible: 'FDE Lead, SRE / Managed Services Lead', accountable: 'Customer Operational Owner', consulted: 'Security Architect, Cloud Platform Engineer', informed: 'Business Product Owner, Practice Director, Delivery Manager' },
 ];
 
 export const SERVICE_PORTFOLIO = [
@@ -806,21 +806,20 @@ ${SERVICE_PORTFOLIO.map((s) => `## ${s.name}\n- Buyer: ${s.buyer}\n- Commercial:
     filename: 'fde-operating-model-raci.md',
     summary: 'Decision-rights matrix assigning one Accountable owner per material decision across Discover → Operate.',
     content: `# FDE Operating Model & RACI Matrix (v1.0)
-Note: One Accountable (A) owner per decision in this illustrative model.
+Note: Illustrative model. Responsible does the work; one Accountable owner decides; Consulted is asked before; Informed is told after. Adjust to your customer's governance.
 
-| Decision | Stage | Accountable | Consulted |
-|---|---|---|---|
-${PRACTICE_RACI.map((r) => `| ${r.decision} | ${r.stage} | ${r.accountable} | ${r.consulted} |`).join('\n')}`,
+${PRACTICE_RACI.map((r) => `### ${r.decision} (${r.stage})\n- Responsible: ${r.responsible}\n- Accountable: ${r.accountable}\n- Consulted: ${r.consulted}\n- Informed: ${r.informed}`).join('\n\n')}`,
   },
   {
     id: 'practice-readiness-blank',
     title: 'Practice Readiness Assessment (Blank)',
     filename: 'fde-practice-readiness-worksheet.md',
     summary: 'Printable 8-dimension maturity rubric (Levels 0–4) with critical release-gate flags.',
+    options: { fill: true },
     content: `# FDE Practice Readiness Assessment Worksheet (v1.0)
 Scale: 0 = Absent | 1 = Planned | 2 = Demonstrated | 3 = Repeatable | 4 = Measured & improving | N/A (rationale required; not allowed for a critical gate)
 
-${MATURITY_DIMENSIONS.map((d) => `## ${d.name}${d.criticalGate ? ' [CRITICAL GATE]' : ''}\n- Rating: [ ]\n- Evidence / Rationale: ____________\n- Level 2 Demonstrated target: ${d.levels[2]}`).join('\n\n')}`,
+${MATURITY_DIMENSIONS.map((d) => `## ${d.name}${d.criticalGate ? ' [CRITICAL GATE]' : ''}\nLevel 2 Demonstrated target: ${d.levels[2]}\n^ Rating: 0, 1, 2, 3, 4${d.criticalGate ? '' : ', N/A'}\nEvidence / Rationale: ___`).join('\n\n')}`,
   },
   {
     id: 'practice-commercial-worksheet',
