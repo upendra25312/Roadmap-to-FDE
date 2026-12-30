@@ -277,6 +277,7 @@ export default function PracticePage() {
 
         <Disclosure title={`Role allocation & pod structure (${PRACTICE_ROLES.length} roles)`}>
           <TableBox
+            stack
             label="Practice roles and allocation table"
             head={['Role', 'Group', 'Typical allocation', 'Primary accountability']}
             rows={PRACTICE_ROLES.map((r) => [r.role, r.group, r.allocation, r.owns])}
@@ -289,6 +290,7 @@ export default function PracticePage() {
             governance and SOW terms.
           </p>
           <TableBox
+            stack
             label="Practice decision rights RACI table"
             head={['Decision', 'Stage', 'Accountable (1)', 'Consulted']}
             rows={PRACTICE_RACI.map((r) => [r.decision, r.stage, r.accountable, r.consulted])}
@@ -331,6 +333,7 @@ export default function PracticePage() {
 
         <Disclosure title="Sales qualification go/no-go gate (10 criteria)">
           <TableBox
+            stack
             label="Sales qualification criteria table"
             head={['Criterion', 'Gate timing', 'If missing']}
             rows={QUALIFICATION_GATES.map((q) => [q.criterion, q.required, q.ifMissing])}
@@ -339,6 +342,7 @@ export default function PracticePage() {
 
         <Disclosure title="Commercial models compared (6 structures)">
           <TableBox
+            stack
             label="Commercial models comparison table"
             head={['Model', 'Best for', 'Provider risk', 'Buyer risk', 'Mitigation']}
             rows={COMMERCIAL_MODELS.map((c) => [c.model, c.bestFor, c.providerRisk, c.buyerRisk, c.mitigation])}
@@ -385,6 +389,7 @@ export default function PracticePage() {
 
         <Disclosure title="Microsoft & partner certification mapping (learning vs. programme requirements)">
           <TableBox
+            stack
             label="Certification mapping table"
             head={['Track', 'Code', 'Credential', 'Role fit', 'Programme note', 'Source']}
             rows={PRACTICE_CERTIFICATIONS.map((c) => [
@@ -414,6 +419,7 @@ export default function PracticePage() {
 
         <Disclosure title={`Reusable engineering accelerators (${PRACTICE_ACCELERATORS.length} assets)`}>
           <TableBox
+            stack
             label="Reusable engineering accelerators table"
             head={['Asset', 'Purpose', 'Inputs', 'Limitations', 'Owner & version', 'Status']}
             rows={PRACTICE_ACCELERATORS.map((a) => [
@@ -432,6 +438,7 @@ export default function PracticePage() {
             Framework mapping supports structured review—it does not constitute regulatory compliance certification.
           </p>
           <TableBox
+            stack
             label="Production release gates table"
             head={['Gate', 'NIST AI RMF', 'CAF / WAF', 'OWASP', 'Fail-closed rule']}
             rows={PRODUCTION_RELEASE_GATES.map((g) => [g.gate, g.nist, g.cafWaf, g.owasp, g.failClosed])}
@@ -457,6 +464,7 @@ export default function PracticePage() {
 
         <Disclosure title="Customer-side value realisation framework (7 steps)">
           <TableBox
+            stack
             label="Customer value framework table"
             head={['Step', 'Measurement method', 'Owner', 'Timing']}
             rows={CUSTOMER_VALUE_FRAMEWORK.map((v) => [v.step, v.method, v.owner, v.timing])}
@@ -465,6 +473,7 @@ export default function PracticePage() {
 
         <Disclosure title={`Practice & customer-value KPI scorecard (${PRACTICE_KPIS.length} measures)`}>
           <TableBox
+            stack
             label="Practice and customer value KPIs table"
             head={['KPI', 'Perspective', 'Formula / method', 'Owner', 'Cadence', 'Limitation']}
             rows={PRACTICE_KPIS.map((k) => [k.name, k.side, k.formula, k.owner, k.freq, k.limit])}
