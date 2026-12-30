@@ -145,6 +145,11 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   await page.getByRole('button', { name: 'Show full playbook' }).click();
   await expect(page.locator('#why')).toBeVisible();
   await expect(page.locator('#commercial')).toBeVisible();
+  // The click has to show: the tabs move to the top and the button offers the way back.
+  await expect.poll(async () => (await page.getByRole('tablist').boundingBox())!.y).toBeLessThan(200);
+  await page.getByRole('button', { name: 'Show one section at a time' }).click();
+  await expect(page.locator('#commercial')).toBeHidden();
+  await page.getByRole('button', { name: 'Show full playbook' }).click();
 
   // Unrated gates are not warnings
   const warning = page.getByText('Critical readiness gates cannot be masked');
@@ -221,7 +226,7 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
     }
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const full = page.getByRole('button', { name: 'Show full playbook' });
-    if ((await full.getAttribute('aria-pressed')) === 'false') await full.click();
+    if (await full.isVisible()) await full.click();
     await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations, `axe ${theme}`).toEqual([]);

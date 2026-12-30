@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Boxes, Building2, Handshake, KeyRound, Lock, Target, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, Handshake, KeyRound, Lock, Target, TriangleAlert } from 'lucide-react';
 import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
 import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
@@ -74,6 +74,12 @@ export default function PracticePage() {
     setShowAll(false);
     // keepScroll: the reader and the keyboard focus stay on the tabs.
     navigate({ hash: tab.hashes[0] }, { replace: true, state: { keepScroll: true } });
+  };
+  // The added sections can all be off screen, so bring the tabs to the top to show what changed.
+  const toggleAll = (bar: HTMLElement) => {
+    setShowAll(!showAll);
+    announce(showAll ? 'Showing one section at a time' : `Showing all ${TABS.length} sections`);
+    requestAnimationFrame(() => bar.scrollIntoView({ block: 'start' }));
   };
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = TABS.indexOf(active);
@@ -151,7 +157,7 @@ export default function PracticePage() {
       </section>
 
       {hydrated && (
-        <div className="practice-tablist flex flex-wrap items-center gap-2">
+        <div className="practice-tablist flex scroll-mt-24 flex-wrap items-center gap-2">
           <div role="tablist" aria-label="Playbook sections" onKeyDown={onTabKey} className="flex flex-wrap gap-2">
             {TABS.map((t) => (
               <button
@@ -169,8 +175,9 @@ export default function PracticePage() {
               </button>
             ))}
           </div>
-          <button type="button" aria-pressed={showAll} onClick={() => setShowAll(!showAll)} className="link py-1 text-sm">
-            Show full playbook
+          <button type="button" onClick={(e) => toggleAll(e.currentTarget.parentElement!)} className="btn btn-secondary btn-sm">
+            {showAll ? <ChevronsDownUp aria-hidden="true" className="h-4 w-4" /> : <ChevronsUpDown aria-hidden="true" className="h-4 w-4" />}
+            {showAll ? 'Show one section at a time' : `Show full playbook (all ${TABS.length} sections)`}
           </button>
         </div>
       )}
