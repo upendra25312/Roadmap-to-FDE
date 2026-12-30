@@ -1,6 +1,7 @@
-import { useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Boxes, Building2, Handshake, KeyRound, Lock, Target, TriangleAlert } from 'lucide-react';
+import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
 import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
 import { PracticeOperatingDiagram } from '../components/practice/PracticeOperatingDiagram';
@@ -45,6 +46,15 @@ const TALENT_MOVES: [string, string][] = [
   ['Hire specialist capability', 'Target hard-to-build gaps: hands-on AI evaluation, data permissions, production SRE.'],
   ['Pair & certify with intent', 'Combine partner and cloud learning tracks with peer code review and handover drills. Certifications alone do not prove readiness.'],
 ];
+
+// Same order as OPERATING_MODELS.
+const MODEL_ICONS = [Boxes, Handshake, Building2];
+const MODEL_FACTS = [
+  ['Ownership', KeyRound, 'ownership'],
+  ['IP & data', Lock, 'ipAndData'],
+  ['Fit', Target, 'fit'],
+  ['Limitation', TriangleAlert, 'limit'],
+] as const;
 
 const noSubscribe = () => () => {};
 
@@ -128,8 +138,10 @@ export default function PracticePage() {
           {AUDIENCE_JOURNEYS.map((a) => (
             <li key={a.audience}>
               <Link to={{ hash: a.targetHash }} className="block h-full">
-                <span className="card lift block h-full !p-3.5 text-sm">
-                  <strong className="block">{a.audience}</strong>
+                <span className="card lift block h-full !p-3.5 text-sm hover:border-[var(--accent)]">
+                  <strong className="block text-[var(--accent)]">
+                    <span className="link">{a.audience}</span>&nbsp;<span aria-hidden="true">→</span>
+                  </strong>
                   <span className="muted">{a.decision}</span>
                 </span>
               </Link>
@@ -260,18 +272,50 @@ export default function PracticePage() {
           domain context and Day-2 operations must live—and assign exactly one accountable owner per decision.
         </p>
 
-        <div className="grid gap-3 md:grid-cols-3">
-          {OPERATING_MODELS.map((m) => (
-            <div key={m.name} className="card space-y-2 !p-4 text-sm">
-              <h3 className="!text-base">{m.name}</h3>
+        <ul className="seq grid gap-3 md:grid-cols-3">
+          {OPERATING_MODELS.map((m, i) => (
+            <li
+              key={m.name}
+              data-seq
+              className="card flex flex-col gap-3 !p-4 text-sm"
+              style={{ '--delay': `${i * 0.5}s` } as CSSProperties}
+            >
+              <div className="flex items-center gap-3">
+                <GlowIcon icon={MODEL_ICONS[i]} />
+                <h3 className="!text-base">{m.name}</h3>
+              </div>
               <p>{m.purpose}</p>
-              <p className="muted text-xs"><strong>Ownership:</strong> {m.ownership}</p>
-              <p className="muted text-xs"><strong>IP &amp; data:</strong> {m.ipAndData}</p>
-              <p className="muted text-xs"><strong>Fit:</strong> {m.fit}</p>
-              <p className="muted text-xs"><strong>Limitation:</strong> {m.limit}</p>
-            </div>
+              <div className="flex items-end gap-2 rounded-lg bg-[var(--bg-elevated)] p-2.5 text-xs">
+                <div>
+                  <p className="muted">Builds</p>
+                  <p className="font-semibold">{m.builds}</p>
+                </div>
+                <div aria-hidden="true" className="mb-1.5 flex min-w-8 flex-1 items-center text-[var(--accent)]">
+                  <span className="handover h-0.5 flex-1 bg-current" style={{ '--delay': `${i * 0.5 + 0.2}s` } as CSSProperties} />
+                  <ArrowRight className="-ml-1 h-3.5 w-3.5" />
+                </div>
+                <div className="text-right">
+                  <p className="muted">Runs it after</p>
+                  <p className="font-semibold">{m.runs}</p>
+                </div>
+              </div>
+              <dl className="space-y-2.5 text-xs">
+                {MODEL_FACTS.map(([label, icon, key]) => {
+                  const Icon = icon;
+                  return (
+                    <div key={key} className="relative pl-6">
+                      <dt className="font-semibold">
+                        <Icon aria-hidden="true" className="absolute left-0 top-0.5 h-4 w-4 text-[var(--accent)]" />
+                        {label}
+                      </dt>
+                      <dd className="muted">{m[key]}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </li>
           ))}
-        </div>
+        </ul>
 
         <PracticeOperatingDiagram />
 
@@ -287,7 +331,7 @@ export default function PracticePage() {
         <Disclosure title="Decision rights & RACI across Discover → Operate">
           <p className="muted mb-2 text-xs">
             Illustrative model: Responsible does the work, one Accountable owner decides, Consulted is asked before and
-            Informed is told after. Actual accountability depends on customer governance and SOW terms.
+            Informed is told after. “(Customer)” marks a person the customer names. Actual accountability depends on customer governance and SOW terms.
           </p>
           <TableBox
             stack

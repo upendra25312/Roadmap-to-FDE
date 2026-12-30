@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { MATURITY_DIMENSIONS, PRACTICE_RACI } from '../../src/data/practice';
+import { MATURITY_DIMENSIONS, PRACTICE_RACI, PRACTICE_ROLES } from '../../src/data/practice';
 import {
   DEFAULT_PRACTICE_ECONOMICS,
   computePracticeEconomics,
@@ -273,7 +273,11 @@ test('PRAC-07: readiness says so when an answer cannot be saved', async ({ page 
 });
 
 test('PRAC-08: every RACI decision has all four parts and no role is both informed and involved', () => {
+  const roles = PRACTICE_ROLES.map((r) => r.role);
   for (const row of PRACTICE_RACI) {
+    // One owner: a team role, or one person the customer names.
+    if (!roles.includes(row.accountable)) expect(row.accountable, row.decision).toMatch(/^[^/,&]+ \(Customer\)$/);
+    for (const role of [row.responsible, row.consulted, row.informed].join(', ').split(', ')) expect(roles, row.decision).toContain(role.replace(' (during hypercare)', ''));
     for (const value of [row.responsible, row.accountable, row.consulted, row.informed]) expect(value, row.decision).toBeTruthy();
     const involved = [row.responsible, row.accountable, row.consulted].join(', ').split(', ');
     for (const role of row.informed.split(', ')) expect(involved, row.decision).not.toContain(role);

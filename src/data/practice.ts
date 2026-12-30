@@ -217,6 +217,8 @@ export const PRACTICE_CASE_EVIDENCE = [
 export const OPERATING_MODELS = [
   {
     name: 'Vendor-led FDE',
+    builds: 'Vendor FDEs',
+    runs: 'Customer',
     purpose: 'Accelerate adoption of a platform or frontier model inside strategic customer accounts and feed product gaps back to core R&D.',
     ownership: 'Vendor FDEs lead early build; customer owns data access, security sign-off and Day-2 operations.',
     commercial: 'Often bundled into strategic enterprise agreements or dedicated engineering engagements.',
@@ -226,6 +228,8 @@ export const OPERATING_MODELS = [
   },
   {
     name: 'Partner-led FDE',
+    builds: 'Partner pod',
+    runs: 'Customer',
     purpose: 'Bridge model capabilities with complex enterprise estates, legacy APIs and multi-cloud governance.',
     ownership: 'Consulting partner pod leads integration and evaluation; customer retains business outcome and risk ownership.',
     commercial: 'Fixed-price discovery, dedicated pod retainers, milestone delivery or managed AgentOps.',
@@ -235,6 +239,8 @@ export const OPERATING_MODELS = [
   },
   {
     name: 'Enterprise-led FDE',
+    builds: 'Internal FDE pod',
+    runs: 'Product / SRE teams',
     purpose: 'Establish an internal rapid-deployment unit that embeds with business units to ship and hand over AI systems.',
     ownership: 'Internal FDE pod builds alongside business-unit SMEs, then transfers operations to permanent product or SRE teams.',
     commercial: 'Internal chargeback or central transformation budget funded against measured baseline improvements.',
@@ -262,15 +268,15 @@ export const PRACTICE_ROLES = [
 
 export const PRACTICE_RACI = [
   { decision: 'Business outcome & baseline approval', stage: 'Discover', responsible: 'FDE Lead', accountable: 'Business Product Owner (Customer)', consulted: 'Practice Director, Customer Success / Adoption Lead', informed: 'Delivery Manager, Solution Architect, AI / Software Engineer' },
-  { decision: 'Data access & classification authorisation', stage: 'Discover', responsible: 'Data Engineer', accountable: 'Security / Data Owner (Customer)', consulted: 'Security Architect, Enterprise Architect', informed: 'FDE Lead, Business Product Owner, Delivery Manager' },
+  { decision: 'Data access & classification authorisation', stage: 'Discover', responsible: 'Data Engineer', accountable: 'Data Owner (Customer)', consulted: 'Security Architect, Enterprise Architect', informed: 'FDE Lead, Business Product Owner, Delivery Manager' },
   { decision: 'Architecture & ADR approval', stage: 'Build', responsible: 'FDE Lead', accountable: 'Solution Architect', consulted: 'Enterprise Architect, Cloud Platform Engineer, Security Architect', informed: 'AI / Software Engineer, Data Engineer, SRE / Managed Services Lead' },
   { decision: 'Application, retrieval & eval implementation', stage: 'Prototype / Build', responsible: 'AI / Software Engineer, Data Engineer', accountable: 'FDE Lead', consulted: 'Solution Architect, Business Product Owner, External Vendor Specialist', informed: 'Security Architect, Delivery Manager' },
-  { decision: 'Engagement budget & commercial scope', stage: 'Discover', responsible: 'Delivery Manager', accountable: 'Practice Director / Sponsor', consulted: 'Business Product Owner, FDE Lead', informed: 'Solution Architect, Enterprise Architect' },
-  { decision: 'Residual risk acceptance', stage: 'Launch', responsible: 'Security Architect', accountable: 'Customer Risk / Business Owner', consulted: 'FDE Lead, Solution Architect', informed: 'Practice Director, Delivery Manager, SRE / Managed Services Lead' },
-  { decision: 'Production release gate sign-off', stage: 'Launch', responsible: 'FDE Lead', accountable: 'Delivery / Release Owner', consulted: 'SRE / Managed Services Lead, Security Architect', informed: 'Business Product Owner, Delivery Manager, Customer Success / Adoption Lead' },
+  { decision: 'Engagement budget & commercial scope', stage: 'Discover', responsible: 'Delivery Manager', accountable: 'Practice Director', consulted: 'Business Product Owner, FDE Lead', informed: 'Solution Architect, Enterprise Architect' },
+  { decision: 'Residual risk acceptance', stage: 'Launch', responsible: 'Security Architect', accountable: 'Risk Owner (Customer)', consulted: 'FDE Lead, Solution Architect', informed: 'Practice Director, Delivery Manager, SRE / Managed Services Lead' },
+  { decision: 'Production release gate sign-off', stage: 'Launch', responsible: 'FDE Lead', accountable: 'Release Approver (Customer)', consulted: 'SRE / Managed Services Lead, Security Architect', informed: 'Business Product Owner, Delivery Manager, Customer Success / Adoption Lead' },
   { decision: 'Production incident ownership', stage: 'Operate', responsible: 'SRE / Managed Services Lead', accountable: 'SRE / Managed Services Lead', consulted: 'FDE Lead (during hypercare), Cloud Platform Engineer, External Vendor Specialist', informed: 'Business Product Owner, Security Architect, Customer Success / Adoption Lead' },
-  { decision: 'Operator adoption & workflow change', stage: 'Launch / Operate', responsible: 'Customer Success / Adoption Lead', accountable: 'Customer Success / Ops Lead', consulted: 'Business Product Owner, FDE Lead', informed: 'Practice Director, AI / Software Engineer, SRE / Managed Services Lead' },
-  { decision: 'Day-2 service handover completion', stage: 'Operate', responsible: 'FDE Lead, SRE / Managed Services Lead', accountable: 'Customer Operational Owner', consulted: 'Security Architect, Cloud Platform Engineer', informed: 'Business Product Owner, Practice Director, Delivery Manager' },
+  { decision: 'Operator adoption & workflow change', stage: 'Launch / Operate', responsible: 'Customer Success / Adoption Lead', accountable: 'Operational Owner (Customer)', consulted: 'Business Product Owner, FDE Lead', informed: 'Practice Director, AI / Software Engineer, SRE / Managed Services Lead' },
+  { decision: 'Day-2 service handover completion', stage: 'Operate', responsible: 'FDE Lead, SRE / Managed Services Lead', accountable: 'Operational Owner (Customer)', consulted: 'Security Architect, Cloud Platform Engineer', informed: 'Business Product Owner, Practice Director, Delivery Manager' },
 ];
 
 export const SERVICE_PORTFOLIO = [
@@ -806,7 +812,7 @@ ${SERVICE_PORTFOLIO.map((s) => `## ${s.name}\n- Buyer: ${s.buyer}\n- Commercial:
     filename: 'fde-operating-model-raci.md',
     summary: 'Decision-rights matrix assigning one Accountable owner per material decision across Discover → Operate.',
     content: `# FDE Operating Model & RACI Matrix (v1.0)
-Note: Illustrative model. Responsible does the work; one Accountable owner decides; Consulted is asked before; Informed is told after. Adjust to your customer's governance.
+Note: Illustrative model. Responsible does the work; one Accountable owner decides; Consulted is asked before; Informed is told after. (Customer) marks a person the customer names. Adjust to your customer's governance.
 
 ${PRACTICE_RACI.map((r) => `### ${r.decision} (${r.stage})\n- Responsible: ${r.responsible}\n- Accountable: ${r.accountable}\n- Consulted: ${r.consulted}\n- Informed: ${r.informed}`).join('\n\n')}`,
   },
