@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
 import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
@@ -31,21 +32,53 @@ import {
 import { useItemFocus } from '../hooks/useItemFocus';
 import { Entry, Facts, TableBox } from './path/shared';
 
-const SECTION_LINKS: [string, string][] = [
-  ['why', '1. Why FDE'],
-  ['ecosystems', '2. Ecosystems'],
-  ['operating-model', '3. Operating model'],
-  ['gtm', '4. GTM & services'],
-  ['talent', '5. Talent & certs'],
-  ['architecture', '6. Architecture & governance'],
-  ['commercial', '7. Commercial & KPIs'],
-  ['readiness-roadmap', '8. Readiness & 90-day plan'],
-  ['evidence-register', 'Evidence register'],
+const TABS = [
+  { id: 'overview', label: 'Overview & Ecosystems', hashes: ['why', 'ecosystems'] },
+  { id: 'operating', label: 'Operating Model', hashes: ['operating-model'] },
+  { id: 'gtm', label: 'GTM & Talent', hashes: ['gtm', 'talent'] },
+  { id: 'arch-comm', label: 'Architecture & Commercial', hashes: ['architecture', 'commercial'] },
+  { id: 'readiness', label: 'Readiness & Evidence', hashes: ['readiness-roadmap', 'readiness', 'evidence-register'] },
 ];
+
+const TALENT_MOVES: [string, string][] = [
+  ['Build internal talent', 'Reskill architects and engineers through supervised thin-slice, eval and security labs.'],
+  ['Hire specialist capability', 'Target hard-to-build gaps: hands-on AI evaluation, data permissions, production SRE.'],
+  ['Pair & certify with intent', 'Combine partner and cloud learning tracks with peer code review and handover drills. Certifications alone do not prove readiness.'],
+];
+
+const noSubscribe = () => () => {};
 
 export default function PracticePage() {
   const { announce } = useApp();
   useItemFocus();
+
+  // False in the prerendered HTML, so readers without JavaScript get every section and no dead tabs.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const [showAll, setShowAll] = useState(false);
+  // The address decides the tab, so links, search, Back and reload all agree.
+  const active = TABS.find((t) => t.hashes.includes(hash.slice(1))) ?? TABS[0];
+
+  const select = (tab: (typeof TABS)[number]) => {
+    setShowAll(false);
+    // keepScroll: the reader and the keyboard focus stay on the tabs.
+    navigate({ hash: tab.hashes[0] }, { replace: true, state: { keepScroll: true } });
+  };
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.indexOf(active);
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const tab = TABS[(next + TABS.length) % TABS.length];
+    select(tab);
+    document.getElementById(`tab-${tab.id}`)?.focus();
+  };
+  const panel = (id: string) => ({
+    id: `panel-${id}`,
+    className: 'practice-panel space-y-12',
+    ...(hydrated && { role: 'tabpanel', 'aria-labelledby': `tab-${id}`, hidden: !showAll && active.id !== id }),
+  });
 
   return (
     <article className="space-y-12">
@@ -59,19 +92,12 @@ export default function PracticePage() {
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to={{ hash: 'readiness' }} className="btn btn-primary">
-            Assess your practice readiness <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            Assess readiness <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
           <Link to={{ hash: 'operating-model' }} className="btn btn-secondary">
-            Explore the operating model
+            Operating model
           </Link>
         </div>
-        <nav aria-label="On this page" className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
-          {SECTION_LINKS.map(([id, label]) => (
-            <Link key={id} to={{ hash: id }} className="link">
-              {label}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       {/* How to read this playbook */}
@@ -98,13 +124,46 @@ export default function PracticePage() {
           5-minute strategic review, or a full implementation study with RACI, economics and release gates. Reading
           durations are design targets, not measured usability results.
         </p>
-        <TableBox
-          label="Audience decisions table"
-          head={['Audience', 'Primary decision']}
-          rows={AUDIENCE_JOURNEYS.map((a) => [a.audience, a.decision])}
-        />
+        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {AUDIENCE_JOURNEYS.map((a) => (
+            <li key={a.audience}>
+              <Link to={{ hash: a.targetHash }} className="block h-full">
+                <span className="card lift block h-full !p-3.5 text-sm">
+                  <strong className="block">{a.audience}</strong>
+                  <span className="muted">{a.decision}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
+      {hydrated && (
+        <div className="practice-tablist flex flex-wrap items-center gap-2">
+          <div role="tablist" aria-label="Playbook sections" onKeyDown={onTabKey} className="flex flex-wrap gap-2">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                id={`tab-${t.id}`}
+                type="button"
+                role="tab"
+                aria-selected={active.id === t.id}
+                aria-controls={`panel-${t.id}`}
+                tabIndex={active.id === t.id ? 0 : -1}
+                onClick={() => select(t)}
+                className="btn btn-secondary btn-sm aria-selected:!border-[var(--accent)] aria-selected:!bg-[var(--accent-soft)]"
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" aria-pressed={showAll} onClick={() => setShowAll(!showAll)} className="link py-1 text-sm">
+            Show full playbook
+          </button>
+        </div>
+      )}
+
+      <div {...panel('overview')}>
       {/* Section 1: Why build an enterprise FDE practice? */}
       <section id="why" tabIndex={-1} aria-labelledby="why-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="why-h">1. Why build an enterprise FDE practice?</h2>
@@ -138,13 +197,13 @@ export default function PracticePage() {
           {PRACTICE_VERIFIED_ON}; entries marked Not confirmed could not be checked.
         </p>
         <div className="space-y-2">
-          {PRACTICE_ECOSYSTEMS.map((eco, idx) => (
+          {PRACTICE_ECOSYSTEMS.map((eco) => (
             <Entry
               key={eco.id}
               id={`eco-${eco.id}`}
               title={eco.name}
               note={eco.classification}
-              defaultOpen={idx === 0}
+             
             >
               <Facts
                 items={[
@@ -189,6 +248,9 @@ export default function PracticePage() {
         </Disclosure>
       </section>
 
+      </div>
+
+      <div {...panel('operating')}>
       {/* Section 3: Operating model and organizational design */}
       <section id="operating-model" tabIndex={-1} aria-labelledby="op-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="op-h">3. Operating model and organisational design</h2>
@@ -233,6 +295,9 @@ export default function PracticePage() {
         </Disclosure>
       </section>
 
+      </div>
+
+      <div {...panel('gtm')}>
       {/* Section 4: GTM and service portfolio */}
       <section id="gtm" tabIndex={-1} aria-labelledby="gtm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="gtm-h">4. GTM and service portfolio</h2>
@@ -242,8 +307,8 @@ export default function PracticePage() {
         </p>
 
         <div className="space-y-2">
-          {SERVICE_PORTFOLIO.map((svc, idx) => (
-            <Entry key={svc.id} id={svc.id} title={svc.name} note={svc.commercial} defaultOpen={idx === 0}>
+          {SERVICE_PORTFOLIO.map((svc) => (
+            <Entry key={svc.id} id={svc.id} title={svc.name} note={svc.commercial}>
               <Facts
                 items={[
                   ['Target buyer', svc.buyer],
@@ -302,6 +367,14 @@ export default function PracticePage() {
           certification counts alone. Non-engineering roles drive discovery and adoption, but do not replace hands-on
           software and evaluation engineers.
         </p>
+        <div className="grid gap-3 md:grid-cols-3">
+          {TALENT_MOVES.map(([title, text]) => (
+            <div key={title} className="card !p-4 text-sm">
+              <h3 className="!text-base">{title}</h3>
+              <p className="muted">{text}</p>
+            </div>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-3 text-sm">
           <Link to="/path/roles/" className="btn btn-secondary btn-sm">15 Role transitions</Link>
           <Link to="/path/assess/" className="btn btn-secondary btn-sm">16-Competency assessment</Link>
@@ -325,6 +398,9 @@ export default function PracticePage() {
         </Disclosure>
       </section>
 
+      </div>
+
+      <div {...panel('arch-comm')}>
       {/* Section 6: Architecture, delivery and governance */}
       <section id="architecture" tabIndex={-1} aria-labelledby="arch-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="arch-h">6. Architecture, delivery and governance</h2>
@@ -409,6 +485,7 @@ export default function PracticePage() {
                     filename={tpl.filename}
                     pdfTitle={tpl.title}
                     label="PDF"
+                    variant="secondary"
                     content={tpl.content}
                     onDownloaded={() => announce(`Downloaded ${tpl.title} as PDF`)}
                   />
@@ -419,6 +496,9 @@ export default function PracticePage() {
         </div>
       </section>
 
+      </div>
+
+      <div {...panel('readiness')}>
       {/* Section 8: Practice readiness and 90-day roadmap */}
       <section id="readiness-roadmap" tabIndex={-1} aria-labelledby="rr-h" className="space-y-6 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="rr-h">8. Practice readiness and 90-day roadmap</h2>
@@ -434,12 +514,16 @@ export default function PracticePage() {
               <div key={phase.phase} className="card space-y-2 !p-4 text-sm">
                 <h4 className="font-semibold text-[var(--accent)]">{phase.phase}</h4>
                 <p><strong>Owner:</strong> {phase.owner}</p>
-                <p className="muted text-xs"><strong>Entry:</strong> {phase.entry}</p>
                 <p className="muted"><strong>Deliverables:</strong> {phase.deliverables}</p>
-                <p className="muted text-xs"><strong>Dependencies:</strong> {phase.dependencies}</p>
                 <p className="muted"><strong>Exit gate:</strong> {phase.exit}</p>
-                <p className="muted text-xs"><strong>Risk &amp; mitigation:</strong> {phase.risk} → {phase.mitigation}</p>
-                <p className="text-xs"><strong>Review decision:</strong> {phase.decision}</p>
+                <Disclosure title="Go deeper">
+                  <div className="space-y-2 text-xs">
+                    <p className="muted"><strong>Entry:</strong> {phase.entry}</p>
+                    <p className="muted"><strong>Dependencies:</strong> {phase.dependencies}</p>
+                    <p className="muted"><strong>Risk &amp; mitigation:</strong> {phase.risk} → {phase.mitigation}</p>
+                    <p><strong>Review decision:</strong> {phase.decision}</p>
+                  </div>
+                </Disclosure>
               </div>
             ))}
           </div>
@@ -467,6 +551,7 @@ export default function PracticePage() {
           ])}
         />
       </section>
+      </div>
     </article>
   );
 }

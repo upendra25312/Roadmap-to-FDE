@@ -63,6 +63,11 @@ export function PracticeReadinessAssessment() {
     [ratings, naReasons],
   );
 
+  // An unrated gate is not a failed one: only a low rating is shown as a warning.
+  const failedCritical = result.criticalGaps.filter((g) => g.reason.startsWith('Rated Level'));
+  const unratedCritical = result.criticalGaps.length - failedCritical.length;
+  const criticalCount = MATURITY_DIMENSIONS.filter((d) => d.criticalGate).length;
+
   const exportMarkdown = useMemo(() => {
     const lines = [
       '# Enterprise FDE Practice Readiness Summary',
@@ -118,7 +123,7 @@ export function PracticeReadinessAssessment() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <DownloadButton filename="fde-practice-readiness.md" content={exportMarkdown} label="Export summary" />
+            <DownloadButton filename="fde-practice-readiness.md" content={exportMarkdown} label="Export summary" variant="secondary" />
             <button type="button" onClick={reset} className="btn btn-secondary btn-sm">
               <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" /> Reset
             </button>
@@ -139,29 +144,37 @@ export function PracticeReadinessAssessment() {
             </p>
           </div>
           <div>
-            <p className="muted text-xs">Critical release gates open</p>
+            <p className="muted text-xs">Critical release gates</p>
             <p className="font-mono text-base font-bold">
-              <Badge tone={result.criticalGaps.length === 0 && result.assessedCount > 0 ? 'info' : 'warn'}>
-                {result.criticalGaps.length} open
-              </Badge>
+              {failedCritical.length > 0 ? (
+                <Badge tone="warn">{failedCritical.length} below L2</Badge>
+              ) : unratedCritical > 0 ? (
+                <Badge tone="neutral">{criticalCount - unratedCritical} of {criticalCount} rated</Badge>
+              ) : (
+                <Badge tone="info">All {criticalCount} passed (L2+)</Badge>
+              )}
             </p>
           </div>
         </div>
 
-        {result.criticalGaps.length > 0 && (
+        {failedCritical.length > 0 ? (
           <div role="status" className="rounded-lg border border-[var(--status-warn)] p-3 text-sm">
             <p className="flex items-center gap-2 font-semibold text-[var(--status-warn)]">
               <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
               Critical readiness gates cannot be masked by aggregate maturity
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">
-              {result.criticalGaps.map((gap) => (
+              {failedCritical.map((gap) => (
                 <li key={gap.id}>
                   <strong>{gap.name}</strong> ({gap.gate}): {gap.reason}
                 </li>
               ))}
             </ul>
           </div>
+        ) : unratedCritical > 0 && (
+          <p className="muted rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
+            Rate the {criticalCount} critical gates (Security, Eval &amp; Ops, and Delivery) to verify baseline readiness.
+          </p>
         )}
 
         <div className="space-y-3">

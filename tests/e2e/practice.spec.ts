@@ -83,6 +83,10 @@ test.describe('PRAC-04: without JavaScript', () => {
     await expect(page.locator('h1')).toContainText('Build an enterprise FDE practice.');
     await expect(page.getByText('Claim-to-source evidence register')).toBeVisible();
     await expect(page.getByText('Proposed 90-day implementation roadmap')).toBeVisible();
+    for (const id of ['why', 'ecosystems', 'operating-model', 'gtm', 'talent', 'architecture', 'commercial', 'readiness']) {
+      await expect(page.locator(`#${id}`), id).toBeVisible();
+    }
+    await expect(page.getByRole('tab')).toHaveCount(0);
   });
 });
 
@@ -108,6 +112,52 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   await expect(page).toHaveURL(/\/practice\/$/);
   await expect(page.locator('h1')).toContainText('Build an enterprise FDE practice.');
 
+  // Tabs: one panel at a time, by click and by keyboard
+  await expect(page.locator('#why')).toBeVisible();
+  await expect(page.locator('#operating-model')).toBeHidden();
+  await page.getByRole('tab', { name: 'Operating Model' }).click();
+  await expect(page.locator('#operating-model')).toBeVisible();
+  await expect(page.locator('#why')).toBeHidden();
+  await expect(page).toHaveURL(/#operating-model$/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'GTM & Talent' })).toBeFocused();
+  await expect(page.locator('#gtm')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.locator('#readiness')).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(page.locator('#why')).toBeVisible();
+
+  // Audience card opens the right tab and moves to the section
+  await page.getByRole('link', { name: /^Talent Leader/ }).click();
+  await expect(page).toHaveURL(/#talent$/);
+  await expect(page.locator('#talent')).toBeFocused();
+  await expect(page.locator('#talent')).toBeInViewport();
+
+  // Deep link loads straight into its tab; full view and print show everything
+  await page.goto('./practice/#readiness');
+  await expect(page.locator('#readiness')).toBeInViewport();
+  await expect(page.getByRole('tab', { name: 'Readiness & Evidence' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#why')).toBeHidden();
+  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' });
+  await expect(page.locator('#why')).toBeVisible();
+  await page.emulateMedia({ media: 'screen', reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Show full playbook' }).click();
+  await expect(page.locator('#why')).toBeVisible();
+  await expect(page.locator('#commercial')).toBeVisible();
+
+  // Unrated gates are not warnings
+  const warning = page.getByText('Critical readiness gates cannot be masked');
+  const prompt = page.getByText(/Rate the 3 critical gates/);
+  await expect(warning).toHaveCount(0);
+  await expect(prompt).toBeVisible();
+  await page.locator('#mat-reuse').selectOption('1');
+  await expect(warning).toHaveCount(0);
+  await page.locator('#mat-security').selectOption('1');
+  await expect(warning).toBeVisible();
+  await expect(page.getByText('1 below L2')).toBeVisible();
+  await page.locator('#readiness').getByRole('button', { name: 'Reset' }).click();
+  await expect(prompt).toBeVisible();
+
   // Architecture pattern switcher
   await page.getByRole('button', { name: /Tool-using workflow agent/i }).click();
   await expect(page.getByText('4. Human approval gate')).toBeVisible();
@@ -128,6 +178,7 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   await expect(page.getByText(/Prioritised improvement plan/i)).toBeVisible();
   await page.reload();
   await expect(page.getByText('1 / 8 (13%)')).toBeVisible();
+  await page.getByRole('button', { name: 'Show full playbook' }).click();
   await page.locator('#readiness').getByRole('button', { name: 'Reset' }).click();
   await expect(page.getByText('0 / 8 (0%)')).toBeVisible();
 
@@ -154,6 +205,8 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
       await page.reload();
     }
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const full = page.getByRole('button', { name: 'Show full playbook' });
+    if ((await full.getAttribute('aria-pressed')) === 'false') await full.click();
     await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations, `axe ${theme}`).toEqual([]);
@@ -165,9 +218,9 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
 test('PRAC-05: readiness answers survive a second tab and a damaged saved value', async ({ context, page }) => {
   const key = 'fde_practice_readiness_v1';
   const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).ratings, key);
-  await page.goto('./practice/');
+  await page.goto('./practice/#readiness');
   const other = await context.newPage();
-  await other.goto('./practice/');
+  await other.goto('./practice/#readiness');
   await page.locator('#mat-security').selectOption('3');
   await expect(other.locator('#mat-security')).toHaveValue('3');
   await other.locator('#mat-reuse').selectOption('2');

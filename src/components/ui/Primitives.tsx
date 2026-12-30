@@ -105,6 +105,7 @@ export function DownloadButton({
   pdfTitle,
   pdfOptions,
   onDownloaded,
+  variant = 'primary',
 }: {
   filename: string;
   content: string;
@@ -114,6 +115,7 @@ export function DownloadButton({
   pdfTitle?: string;
   pdfOptions?: PdfOptions;
   onDownloaded?: () => void;
+  variant?: 'primary' | 'secondary';
 }) {
   const [failed, setFailed] = useState(false);
   const handleDownload = async () => {
@@ -145,7 +147,7 @@ export function DownloadButton({
     <button
       type="button"
       onClick={handleDownload}
-      className="btn btn-primary btn-sm"
+      className={`btn btn-${variant} btn-sm`}
     >
       <Download className="h-3.5 w-3.5" />
       {failed ? 'Download failed' : label}

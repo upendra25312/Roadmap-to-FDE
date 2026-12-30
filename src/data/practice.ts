@@ -25,14 +25,14 @@ export interface PracticeEvidenceClaim {
 export const PRACTICE_VERIFIED_ON = PRACTICE_CHECKED_ON;
 
 export const AUDIENCE_JOURNEYS = [
-  { audience: 'CIO / CTO', decision: 'Should we establish or engage an FDE practice?' },
-  { audience: 'Practice Director', decision: 'How do we build and scale the capability?' },
-  { audience: 'Partner GTM Leader', decision: 'What offerings and ecosystem opportunities should we pursue?' },
-  { audience: 'Chief Architect', decision: 'What architecture and engineering standards are needed?' },
-  { audience: 'Delivery Leader', decision: 'How do we move engagements into production?' },
-  { audience: 'Talent Leader', decision: 'How do we transform existing workforce capabilities?' },
-  { audience: 'Security Leader', decision: 'How do we establish appropriate safeguards?' },
-  { audience: 'Enterprise Buyer', decision: 'How do we evaluate an FDE service provider?' },
+  { audience: 'CIO / CTO', targetHash: 'why', decision: 'Should we establish or engage an FDE practice?' },
+  { audience: 'Practice Director', targetHash: 'operating-model', decision: 'How do we build and scale the capability?' },
+  { audience: 'Partner GTM Leader', targetHash: 'ecosystems', decision: 'What offerings and ecosystem opportunities should we pursue?' },
+  { audience: 'Chief Architect', targetHash: 'architecture', decision: 'What architecture and engineering standards are needed?' },
+  { audience: 'Delivery Leader', targetHash: 'readiness-roadmap', decision: 'How do we move engagements into production?' },
+  { audience: 'Talent Leader', targetHash: 'talent', decision: 'How do we transform existing workforce capabilities?' },
+  { audience: 'Security Leader', targetHash: 'architecture', decision: 'How do we establish appropriate safeguards?' },
+  { audience: 'Enterprise Buyer', targetHash: 'gtm', decision: 'How do we evaluate an FDE service provider?' },
 ];
 
 export const DELIVERY_MODEL_COMPARISON = [

@@ -306,3 +306,11 @@ svg.tile-icon { padding: 0.2rem; }
 @media print, (forced-colors: active) { .grad-text { background: none; -webkit-text-fill-color: currentColor; } }
 main h2 { padding-bottom: 0.3rem; background: var(--grad) left bottom / 3rem 3px no-repeat; }
 main h2.text-center { background-position: center bottom; }
+
+/* Printing /practice/ gives every tab. In a layer so it can beat the reset's [hidden] rule. */
+@layer base {
+  @media print {
+    .practice-panel[hidden] { display: block !important; }
+    .practice-tablist { display: none !important; }
+  }
+}

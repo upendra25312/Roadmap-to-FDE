@@ -80,7 +80,7 @@ export function PracticeEconomicsCalculator() {
         </div>
         <div className="flex flex-wrap gap-2">
           {result.valid && (
-            <DownloadButton filename="fde-practice-economics.md" content={exportMarkdown} label="Export snapshot" />
+            <DownloadButton filename="fde-practice-economics.md" content={exportMarkdown} label="Export snapshot" variant="secondary" />
           )}
           <button type="button" onClick={reset} className="btn btn-secondary btn-sm">
             <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" /> Reset sample assumptions
