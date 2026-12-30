@@ -6,20 +6,38 @@ import {
   computeUtilizationSensitivity,
   type PracticeEconomicsInput,
 } from '../../lib/practice';
-import { Badge, DownloadButton } from '../ui/Primitives';
+import { DownloadButton } from '../ui/Primitives';
 
-const FIELDS: { key: keyof PracticeEconomicsInput; label: string; step?: string; max?: number }[] = [
-  { key: 'pods', label: 'Delivery pods', step: '1' },
-  { key: 'peoplePerPod', label: 'People per pod', step: '1' },
-  { key: 'monthlyHoursPerPerson', label: 'Monthly available hours / person', step: '8' },
-  { key: 'utilizationPct', label: 'Billable utilisation (%)', step: '1', max: 100 },
-  { key: 'billingRateUsd', label: 'Blended billing rate ($/hr, illustrative)', step: '10' },
-  { key: 'loadedCostPerHourUsd', label: 'Loaded personnel cost ($/hr, illustrative)', step: '5' },
-  { key: 'directDeliveryExpensesUsd', label: 'Direct delivery expenses ($/mo)', step: '500' },
-  { key: 'fundedCloudAndModelUsd', label: 'Practice-funded cloud & model usage ($/mo)', step: '500' },
-  { key: 'otherAttributableCostsUsd', label: 'Other attributable costs ($/mo)', step: '500' },
-  { key: 'passThroughExpensesUsd', label: 'Pass-through costs ($/mo, excl. margin)', step: '500' },
+type Field = { key: keyof PracticeEconomicsInput; label: string; step?: string; max?: number };
+
+const GROUPS: { title: string; fields: Field[] }[] = [
+  {
+    title: 'Team',
+    fields: [
+      { key: 'pods', label: 'Delivery pods', step: '1' },
+      { key: 'peoplePerPod', label: 'People per pod', step: '1' },
+      { key: 'monthlyHoursPerPerson', label: 'Hours per person a month', step: '8' },
+      { key: 'utilizationPct', label: 'Billable time (%)', step: '1', max: 100 },
+    ],
+  },
+  {
+    title: 'Price and pay, per hour',
+    fields: [
+      { key: 'billingRateUsd', label: 'Rate you bill ($, sample)', step: '10' },
+      { key: 'loadedCostPerHourUsd', label: 'Full cost of a person ($, sample)', step: '5' },
+    ],
+  },
+  {
+    title: 'Other costs, per month',
+    fields: [
+      { key: 'directDeliveryExpensesUsd', label: 'Delivery expenses ($)', step: '500' },
+      { key: 'fundedCloudAndModelUsd', label: 'Cloud and model use you pay for ($)', step: '500' },
+      { key: 'otherAttributableCostsUsd', label: 'Other costs of the practice ($)', step: '500' },
+      { key: 'passThroughExpensesUsd', label: 'Costs billed on to the customer ($)', step: '500' },
+    ],
+  },
 ];
+const FIELDS = GROUPS.flatMap((g) => g.fields);
 
 const usd = (n: number) =>
   n < 0 ? `-$${Math.round(Math.abs(n)).toLocaleString('en-US')}` : `$${Math.round(n).toLocaleString('en-US')}`;
@@ -43,7 +61,8 @@ export function PracticeEconomicsCalculator() {
 
   const result = useMemo(() => computePracticeEconomics(parsed), [parsed]);
   const sensitivity = useMemo(
-    () => (result.valid ? computeUtilizationSensitivity(parsed) : []),
+    // The reader's own figure gets a row too, so there is always one marked "yours".
+    () => (result.valid ? computeUtilizationSensitivity(parsed, [...new Set([55, 65, 72, 80, 85, parsed.utilizationPct])].sort((a, b) => a - b)) : []),
     [parsed, result.valid],
   );
 
@@ -88,25 +107,54 @@ export function PracticeEconomicsCalculator() {
         </div>
       </div>
 
-      <p className="muted text-sm">
-        Starting values are illustrative planning assumptions, not industry rate benchmarks. Customer-side value
-        realisation is tracked separately below and never combined with provider revenue.
-      </p>
+      <p className="muted text-sm">These are sample figures, not market rates. Change them to yours.</p>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {FIELDS.map(({ key, label, step, max }) => (
-          <label key={key} className="grid grid-cols-1 gap-1 text-xs">
-            <span className="muted font-medium">{label}</span>
-            <input
-              type="number"
-              min={0}
-              max={max}
-              step={step ?? '1'}
-              value={text[key]}
-              onChange={(e) => setText((prev) => ({ ...prev, [key]: e.target.value }))}
-              className="field font-mono text-xs"
-            />
-          </label>
+      {result.valid && (
+        <p aria-live="polite" className={`rounded-lg border-2 p-4 text-lg ${result.contributionUsd >= 0 ? 'border-[var(--accent)]' : 'border-[var(--status-risk)]'}`}>
+          <strong>
+            You {result.contributionUsd >= 0 ? 'keep' : 'lose'} {usd(Math.abs(result.contributionUsd))} a month
+            {result.contributionMarginPct !== null && ` (${result.contributionMarginPct.toFixed(1)}% margin)`}.
+          </strong>{' '}
+          {result.breakEvenUtilizationPct === null
+            ? 'Break-even cannot be worked out without hours and a billing rate.'
+            : result.breakEvenFeasible
+              ? `You break even when ${result.breakEvenUtilizationPct.toFixed(1)}% of available hours are billed.`
+              : `You cannot break even: it would take ${result.breakEvenUtilizationPct.toFixed(1)}% of available hours.`}
+        </p>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        {GROUPS.map((group) => (
+          <fieldset key={group.title} className="space-y-3 rounded-lg border border-[var(--border-subtle)] p-3">
+            <legend className="px-1 text-sm font-semibold">{group.title}</legend>
+            {group.fields.map(({ key, label, step, max }) => (
+              <div key={key} className="space-y-1">
+                <label className="grid grid-cols-1 gap-1 text-xs">
+                  <span className="muted font-medium">{label}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={max}
+                    step={step ?? '1'}
+                    value={text[key]}
+                    onChange={(e) => setText((prev) => ({ ...prev, [key]: e.target.value }))}
+                    className="field font-mono text-xs"
+                  />
+                </label>
+                {key === 'utilizationPct' && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={Number(text[key]) || 0}
+                    aria-label="Billable time slider"
+                    onChange={(e) => setText((prev) => ({ ...prev, [key]: e.target.value }))}
+                    className="h-6 w-full accent-[var(--accent)]"
+                  />
+                )}
+              </div>
+            ))}
+          </fieldset>
         ))}
       </div>
 
@@ -120,8 +168,8 @@ export function PracticeEconomicsCalculator() {
           </ul>
         </div>
       ) : (
-        <div aria-live="polite" className="space-y-4 border-t border-[var(--border-subtle)] pt-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4 border-t border-[var(--border-subtle)] pt-4">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
               <p className="muted text-xs">Available capacity</p>
               <p className="font-mono text-base font-bold">{result.availableCapacityHours.toLocaleString('en-US')} hrs</p>
@@ -130,59 +178,36 @@ export function PracticeEconomicsCalculator() {
             <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
               <p className="muted text-xs">Services revenue</p>
               <p className="font-mono text-base font-bold">{usd(result.servicesRevenueUsd)} / mo</p>
-              <p className="muted text-xs">
-                Total invoice w/ pass-through: {usd(result.totalClientInvoiceUsd)}
-              </p>
+              {result.passThroughExpensesUsd > 0 && (
+                <p className="muted text-xs">Invoice with costs billed on: {usd(result.totalClientInvoiceUsd)}</p>
+              )}
             </div>
             <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
-              <p className="muted text-xs">Total included delivery cost</p>
+              <p className="muted text-xs">Delivery cost</p>
               <p className="font-mono text-base font-bold">{usd(result.totalIncludedCostUsd)} / mo</p>
               <p className="muted text-xs">
-                Personnel {usd(result.personnelCostUsd)} + direct {usd(result.includedDirectCostsUsd)}
+                People {usd(result.personnelCostUsd)} + other {usd(result.includedDirectCostsUsd)}
               </p>
-            </div>
-            <div className="rounded-lg bg-[var(--bg-elevated)] p-3">
-              <p className="muted text-xs">Practice contribution</p>
-              <p className="font-mono text-base font-bold">{usd(result.contributionUsd)} / mo</p>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                <Badge tone={result.contributionUsd >= 0 ? 'info' : 'risk'}>
-                  {result.contributionMarginPct === null
-                    ? 'N/A margin'
-                    : `${result.contributionMarginPct.toFixed(1)}% contribution`}
-                </Badge>
-              </div>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
-            <p>
-              <strong>Break-even utilisation:</strong>{' '}
-              {result.breakEvenUtilizationPct === null ? (
-                <span>Undefined (zero available capacity or billing rate).</span>
-              ) : (
-                <>
-                  <span className="font-mono font-semibold">{result.breakEvenUtilizationPct.toFixed(1)}%</span>{' '}
-                  {!result.breakEvenFeasible && (
-                    <Badge tone="risk">Infeasible (&gt;100% utilisation required under these assumptions)</Badge>
-                  )}
-                </>
-              )}
+          <details className="rounded-lg border border-[var(--border-subtle)]">
+            <summary className="px-3 py-2 text-sm font-semibold">How this is calculated</summary>
+            <p className="muted border-t border-[var(--border-subtle)] px-3 py-2 text-xs">
+              What you keep (contribution) = services revenue − people cost − other costs of the practice. Costs billed on
+              to the customer ({usd(result.passThroughExpensesUsd)} a month) count in neither. This is not accounting
+              gross margin or operating profit: company overheads are left out.
             </p>
-            <p className="muted mt-1 text-xs">
-              Accounting note: Contribution = Services revenue − (Loaded personnel cost + included direct delivery
-              expenses). Pass-through costs ({usd(result.passThroughExpensesUsd)}/mo) are excluded from both revenue
-              and contribution margin. Not GAAP gross margin or operating profit (corporate G&amp;A excluded).
-            </p>
-          </div>
+          </details>
 
           <div role="region" aria-label="Utilisation sensitivity table" tabIndex={0} className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[var(--bg-elevated)]">
                 <tr>
-                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Utilisation</span><span className="sm:hidden">Util.</span></th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Billable time</span><span className="sm:hidden">Time</span></th>
                   <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Services revenue</span><span className="sm:hidden">Revenue</span></th>
-                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold">Contribution</th>
-                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Contribution margin</span><span className="sm:hidden">Margin</span></th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold">You keep</th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Margin</span><span className="sm:hidden">Margin</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -193,9 +218,13 @@ export function PracticeEconomicsCalculator() {
                       row.utilizationPct === parsed.utilizationPct ? 'bg-[var(--accent-soft)] font-semibold' : ''
                     }`}
                   >
-                    <th scope="row" className="px-1 py-2 sm:px-3 font-mono">{row.utilizationPct}%</th>
+                    <th scope="row" className="px-1 py-2 sm:px-3 font-mono">
+                      {row.utilizationPct}%{row.utilizationPct === parsed.utilizationPct && <span className="block font-sans font-normal">yours</span>}
+                    </th>
                     <td className="px-1 py-2 sm:px-3 font-mono">{usd(row.servicesRevenueUsd)}</td>
-                    <td className="px-1 py-2 sm:px-3 font-mono">{usd(row.contributionUsd)}</td>
+                    <td className={`px-1 py-2 sm:px-3 font-mono ${row.contributionUsd < 0 ? 'text-[var(--status-risk)]' : ''}`}>
+                      {usd(row.contributionUsd)}{row.contributionUsd < 0 && <span className="block font-sans">loss</span>}
+                    </td>
                     <td className="px-1 py-2 sm:px-3 font-mono">
                       {row.contributionMarginPct === null ? 'N/A' : `${row.contributionMarginPct.toFixed(1)}%`}
                     </td>

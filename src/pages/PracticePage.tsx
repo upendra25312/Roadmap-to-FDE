@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, Handshake, KeyRound, Lock, Target, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Award, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, ClipboardCheck, Code2, GraduationCap, Hammer, Handshake, KeyRound, Lock, Route, ShieldCheck, Target, TriangleAlert, UserPlus, Users } from 'lucide-react';
+import { Flow } from '../components/Flow';
 import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
 import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
@@ -33,6 +34,14 @@ import {
 import { useItemFocus } from '../hooks/useItemFocus';
 import { Entry, Facts, TableBox } from './path/shared';
 
+// Grouped in the order an engagement usually runs; the last group supports the others.
+const SERVICE_GROUPS = [
+  { title: 'Start', ids: ['svc-discovery', 'svc-prototype'] },
+  { title: 'Build and launch', ids: ['svc-agentic', 'svc-pilot-prod', 'svc-modernisation'] },
+  { title: 'Run', ids: ['svc-agentops'] },
+  { title: 'Foundations and skills', ids: ['svc-landing-zone', 'svc-enablement'], note: 'These support the services above. A landing zone alone is not a complete FDE engagement.' },
+];
+
 const TABS = [
   { id: 'overview', label: 'Overview & Ecosystems', hashes: ['why', 'ecosystems'] },
   { id: 'operating', label: 'Operating Model', hashes: ['operating-model'] },
@@ -41,10 +50,22 @@ const TABS = [
   { id: 'readiness', label: 'Readiness & Evidence', hashes: ['readiness-roadmap', 'readiness', 'evidence-register'] },
 ];
 
-const TALENT_MOVES: [string, string][] = [
-  ['Build internal talent', 'Reskill architects and engineers through supervised thin-slice, eval and security labs.'],
-  ['Hire specialist capability', 'Target hard-to-build gaps: hands-on AI evaluation, data permissions, production SRE.'],
-  ['Pair & certify with intent', 'Combine partner and cloud learning tracks with peer code review and handover drills. Certifications alone do not prove readiness.'],
+const TALENT_MOVES = [
+  { icon: GraduationCap, title: 'Reskill your people', text: 'Architects and engineers learn through supervised end-to-end builds, evaluation and security labs.' },
+  { icon: UserPlus, title: 'Hire the gaps', text: 'Go outside for skills that are hard to build: hands-on AI evaluation, data permissions, production SRE.' },
+];
+
+const TALENT_PROOF = [
+  { icon: Users, label: '1. Pair on real work', detail: 'Supervised, on a small end-to-end build.' },
+  { icon: Code2, label: '2. Peer code review', detail: 'Another engineer checks the work.' },
+  { icon: ShieldCheck, label: '3. Handover drill', detail: 'The receiving team runs it unaided.' },
+];
+
+const TALENT_PATH = [
+  { icon: Route, label: '1. Find your role', detail: '15 role transitions', to: '/path/roles/' },
+  { icon: ClipboardCheck, label: '2. Check your skills', detail: '16-competency assessment', to: '/path/assess/' },
+  { icon: Hammer, label: '3. Build proof', detail: '6 evidence projects', to: '/path/projects/' },
+  { icon: Award, label: '4. Pick credentials', detail: 'Full certification registry', to: '/path/credentials/' },
 ];
 
 // Same order as OPERATING_MODELS.
@@ -117,20 +138,11 @@ export default function PracticePage() {
       </header>
 
       {/* How to read this playbook */}
-      <div className="grid gap-3 text-xs sm:grid-cols-3">
-        <div className="card !p-3.5">
-          <strong className="block">Verified external facts</strong>
-          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}.</span>
-        </div>
-        <div className="card !p-3.5">
-          <strong className="block">Proposed reference models</strong>
-          <span className="muted">Operating model, RACI, GTM &amp; release gates — not industry standards.</span>
-        </div>
-        <div className="card !p-3.5">
-          <strong className="block">Illustrative assumptions</strong>
-          <span className="muted">Pricing &amp; economics inputs are editable planning samples only.</span>
-        </div>
-      </div>
+      <p className="muted prose-width text-sm">
+        Vendor facts are sourced and dated (<Link to="#evidence-register" className="link">see the sources</Link>). The
+        operating model, RACI, go-to-market and release gates are my proposals, not industry standards. Prices and costs
+        are sample figures you can change.
+      </p>
 
       {/* Audience decision guide */}
       <section aria-labelledby="audience-h" className="space-y-3">
@@ -354,34 +366,43 @@ export default function PracticePage() {
       <div {...panel('gtm')}>
       {/* Section 4: GTM and service portfolio */}
       <section id="gtm" tabIndex={-1} aria-labelledby="gtm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="gtm-h">4. GTM and service portfolio</h2>
+        <h2 id="gtm-h">4. Services to offer (go-to-market)</h2>
         <p className="prose-width">
-          <strong>Why it matters:</strong> Packaging FDE into gated offerings prevents unowned PoCs. An Enterprise AI
-          Landing Zone alone is foundational infrastructure—not a complete business-outcome FDE engagement.
+          <strong>Why it matters:</strong> A service with clear entry checks stops proofs of concept that nobody owns.
+          These eight are a proposed menu. Open one to see who buys it and what it delivers.
         </p>
 
-        <div className="space-y-2">
-          {SERVICE_PORTFOLIO.map((svc) => (
-            <Entry key={svc.id} id={svc.id} title={svc.name} note={svc.commercial}>
-              <Facts
-                items={[
-                  ['Target buyer', svc.buyer],
-                  ['Buying trigger', svc.trigger],
-                  ['Value proposition', svc.valueProp],
-                  ['Qualify when', svc.qualify],
-                  ['Disqualify when', svc.disqualify],
-                  ['Prerequisites', svc.prerequisites],
-                  ['Customer duties', svc.customerResponsibilities],
-                  ['Exclusions', svc.exclusions],
-                  ['Deliverables', svc.deliverables],
-                  ['Acceptance', svc.acceptance],
-                  ['Primary risk', svc.risk],
-                ]}
-              />
-            </Entry>
-          ))}
-        </div>
+        {SERVICE_GROUPS.map((group) => (
+          <div key={group.title} className="space-y-2">
+            <h3>{group.title}</h3>
+            {group.note && <p className="muted text-sm">{group.note}</p>}
+            {SERVICE_PORTFOLIO.filter((svc) => group.ids.includes(svc.id)).map((svc) => (
+              <Entry
+                key={svc.id}
+                id={svc.id}
+                title={svc.name}
+                note={<>{svc.commercial}<span className="mt-1 block text-[var(--text-primary)]">Use when {svc.trigger}</span></>}
+              >
+                  <Facts
+                    items={[
+                      ['Target buyer', svc.buyer],
+                      ['Value proposition', svc.valueProp],
+                      ['Qualify when', svc.qualify],
+                      ['Disqualify when', svc.disqualify],
+                      ['Prerequisites', svc.prerequisites],
+                      ['Customer duties', svc.customerResponsibilities],
+                      ['Exclusions', svc.exclusions],
+                      ['Deliverables', svc.deliverables],
+                      ['Acceptance', svc.acceptance],
+                      ['Primary risk', svc.risk],
+                    ]}
+                  />
+              </Entry>
+            ))}
+          </div>
+        ))}
 
+        <h3>Tools for deciding</h3>
         <Disclosure title="Sales qualification go/no-go gate (10 criteria)">
           <TableBox
             stack
@@ -409,7 +430,7 @@ export default function PracticePage() {
         </Disclosure>
 
         <p className="text-sm">
-          Reuse existing Discovery Questionnaire &amp; SOW starters in the{' '}
+          For discovery questions and statement-of-work (SOW) starters, see the{' '}
           <Link to="/resources/presales/" className="link">Pre-sales Toolkit</Link> and{' '}
           <Link to="/resources/templates/" className="link">Templates</Link>.
         </p>
@@ -417,25 +438,33 @@ export default function PracticePage() {
 
       {/* Section 5: Talent and engineering capabilities */}
       <section id="talent" tabIndex={-1} aria-labelledby="talent-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="talent-h">5. Talent and engineering capabilities</h2>
+        <h2 id="talent-h">5. Build the team: reskill, hire or both</h2>
         <p className="prose-width">
-          <strong>Next action:</strong> Build capacity through supervised pairing on real thin slices, not
-          certification counts alone. Non-engineering roles drive discovery and adoption, but do not replace hands-on
-          software and evaluation engineers.
+          <strong>What to decide:</strong> which skills to grow in your own people and which to hire. Non-engineering
+          roles drive discovery and adoption, but they do not replace hands-on software and evaluation engineers.
         </p>
-        <div className="grid gap-3 md:grid-cols-3">
-          {TALENT_MOVES.map(([title, text]) => (
-            <div key={title} className="card !p-4 text-sm">
-              <h3 className="!text-base">{title}</h3>
-              <p className="muted">{text}</p>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          {TALENT_MOVES.map((move) => (
+            <div key={move.title} className="card lift flex items-start gap-3 !p-4 text-sm">
+              <GlowIcon icon={move.icon} size={2.5} />
+              <div>
+                <h3 className="!text-base">{move.title}</h3>
+                <p className="muted">{move.text}</p>
+              </div>
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap gap-3 text-sm">
-          <Link to="/path/roles/" className="btn btn-secondary btn-sm">15 Role transitions</Link>
-          <Link to="/path/assess/" className="btn btn-secondary btn-sm">16-Competency assessment</Link>
-          <Link to="/path/projects/" className="btn btn-secondary btn-sm">6 Evidence projects</Link>
-          <Link to="/path/credentials/" className="btn btn-secondary btn-sm">Full certification registry</Link>
+
+        <div className="card lifecycle space-y-3 !p-4">
+          <h3 className="!text-base">Prove it, whichever you choose</h3>
+          <Flow label="How to prove capability" steps={TALENT_PROOF} />
+          <p className="muted text-sm">Add partner and cloud learning tracks alongside. Certifications alone do not prove readiness.</p>
+        </div>
+
+        <div className="lifecycle space-y-3">
+          <h3 className="!text-base">Where to start</h3>
+          <Flow label="Where to start" steps={TALENT_PATH} />
         </div>
 
         <Disclosure title="Microsoft & partner certification mapping (learning vs. programme requirements)">
@@ -507,8 +536,8 @@ export default function PracticePage() {
       <section id="commercial" tabIndex={-1} aria-labelledby="comm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="comm-h">7. Commercial model and performance</h2>
         <p className="prose-width">
-          <strong>Financial boundary:</strong> Keep provider-side practice economics strictly separate from
-          customer-side value realisation. Pass-through costs are excluded from contribution margin.
+          <strong>Two separate sums:</strong> what your practice earns is worked out here. The value your customer gets
+          is tracked separately, below, and is never added to your revenue.
         </p>
 
         <PracticeEconomicsCalculator />
