@@ -14,12 +14,12 @@ export const PUBLIC_GUIDES = {
   aws: { label: 'Amazon: AWS Forward Deployed Engineering announcement (30 June 2026)', url: 'https://www.aboutamazon.com/news/aws/aws-1-billion-forward-deployed-ai-engineers' },
 };
 
-export const ROLE_COLUMNS = ['Question', 'Forward Deployed Engineer', 'Solutions architect', 'Sales engineer', 'Consultant'];
+export const ROLE_COLUMNS = ['Question', 'Forward Deployed Engineer', 'Software engineer', 'AI engineer', 'Solutions architect', 'Sales engineer', 'Consultant'];
 export const ROLE_ROWS = [
-  ['Main output', 'Software running where the customer works', 'Designs and proofs of concept', 'Demos that help close a sale', 'Recommendations and plans'],
-  ['After signature', 'Stays until it works in daily use', 'Often advises, rarely operates', 'Usually hands off', 'As far as the statement of work says'],
-  ['Production code', 'Yes', 'Sometimes', 'Rarely', 'Varies'],
-  ['Feedback to a product team', 'Part of the job', 'Informal', 'Feature requests', 'Usually no channel'],
+  ['Main output', 'Software running where the customer works', 'Features and services in a product', 'Model, retrieval and evaluation features', 'Designs and proofs of concept', 'Demos that help close a sale', 'Advice and plans'],
+  ['After signature', 'Stays until it works in daily use', 'Rarely tied to one customer’s contract', 'Depends on product or customer work', 'Often advises, rarely operates', 'Usually hands off', 'As far as the statement of work says'],
+  ['Production code', 'Yes', 'Yes', 'Usually', 'Sometimes', 'Rarely', 'Varies'],
+  ['Feedback to a product team', 'Part of the job', 'Often part of that team', 'Varies', 'Informal', 'Feature requests', 'Usually no channel'],
 ];
 
 export interface StageGate {

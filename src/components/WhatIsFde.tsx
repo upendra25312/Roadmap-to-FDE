@@ -53,8 +53,8 @@ export function WhatIsFde() {
         <p className="muted text-sm">Job titles differ between companies. This is how this guide uses the term.</p>
       </div>
       <div className="min-w-0 lg:col-span-2">
-        <Disclosure title="FDE, solutions architect, sales engineer or consultant?">
-          <TableBox label="How the roles usually differ" head={ROLE_COLUMNS} rows={ROLE_ROWS} />
+        <Disclosure title="How does an FDE differ from nearby roles?">
+          <TableBox label="How the roles usually differ" head={ROLE_COLUMNS} rows={ROLE_ROWS} stack />
           <p className="muted mt-2 text-sm">Typical patterns, not rules: the same title covers different work at different employers.</p>
           <p className="mt-2 text-sm">
             Vendors are building whole organisations around the role: AWS <a href={PUBLIC_GUIDES.aws.url} target="_blank" rel="noreferrer" className="link">announced one on 30 June 2026</a>. Specialist variants exist, so read each posting.

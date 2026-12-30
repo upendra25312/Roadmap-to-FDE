@@ -156,7 +156,7 @@ test.describe('readiness content in the browser', () => {
     test.slow();
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('./');
-    await page.getByText('FDE, solutions architect, sales engineer or consultant?').click();
+    await page.getByText('How does an FDE differ from nearby roles?').click();
     await expect(page.getByRole('region', { name: 'How the roles usually differ' })).toBeVisible();
     await page.goto('./path/break-in/');
     await expect(page.getByRole('heading', { level: 1, name: 'Break into FDE' })).toBeVisible();
