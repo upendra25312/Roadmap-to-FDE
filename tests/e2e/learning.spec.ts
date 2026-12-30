@@ -225,4 +225,9 @@ test('the worked example links to the Pre-sales Toolkit and names Azure services
   await page.goto('./example/');
   await expect(page.locator('main').getByRole('link', { name: 'Pre-sales Toolkit' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'One way to build this on Azure' }).getByRole('row')).toHaveCount(7);
+  await page.setViewportSize({ width: 320, height: 800 });
+  const results = page.getByRole('region', { name: 'Thin slice results on synthetic cases' });
+  expect(await results.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  const links = page.locator('main a[href*="learn.microsoft.com"], main a[href*="/resources/presales/"], main a[href*="/roadmap/"]');
+  for (const link of await links.all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(24);
 });

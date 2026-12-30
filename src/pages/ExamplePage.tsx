@@ -92,7 +92,7 @@ function Prototype() {
           </li>
         ))}
       </ul>
-      <Table label="Thin slice results on synthetic cases" head={['Case', 'Category', 'Question', 'Expected', 'Result']} rows={report.results.map((r) => [r.id, r.category, r.question, r.expected, r.passed ? 'Pass' : `Fail: ${r.actual}`])} />
+      <TableBox stack label="Thin slice results on synthetic cases" head={['Case', 'Category', 'Question', 'Expected', 'Result']} rows={report.results.map((r) => [r.id, r.category, r.question, r.expected, r.passed ? 'Pass' : `Fail: ${r.actual}`])} />
       <List title="Feedback to look for when an agent tries it" items={['Do they trust a draft without opening the source?', 'Is the escalation reason useful, or just noise?', 'What did they need that the draft did not have?']} />
       <List title="Cost and open assumptions" items={['Estimate with the calculator using your own prices; do not reuse sample figures.', 'Unresolved: retrieval quality on real documents, document ownership, and approval to use ticket history.']} />
       <List title="Decision: reframe and retest" items={['The sensitive paraphrase in EX-10 is a release-blocking miss. Fix routing and rerun control tests before advancing this design.', 'EX-09 also shows keyword matching misses ordinary wording. Test retrieval on representative documents, and evaluate generated answers separately.', 'Stop if documents have no owner who will keep them current.']} />
@@ -118,7 +118,9 @@ function Build() {
       <Table label="Boundaries" head={['Part', 'Does', 'Does not']} rows={[['Frontend', 'Shows the draft, sources and escalation reason', 'Hold credentials or decide access'], ['Backend', 'Authenticates the agent, applies policy, logs the request', 'Trust account ids sent by the browser'], ['Retrieval', 'Returns only documents this agent may read for this account', 'Rely on the model to hide anything'], ['Tools', 'Read ticket data; propose a note', 'Send replies or change accounts']]} />
       <h3>One way to build this on Azure</h3>
       <p className="muted prose-width">A proposal for discussion, not something this example deployed. Microsoft pages read <span className="whitespace-nowrap">{EXAMPLE_AZURE_CHECKED_ON}</span>.</p>
-      <TableBox stack label="One way to build this on Azure" head={['Part', 'Azure service to propose', 'Your application still has to']} rows={AZURE_ROWS} />
+      <div className="[&_a]:inline-block [&_a]:py-1">
+        <TableBox stack label="One way to build this on Azure" head={['Part', 'Azure service to propose', 'Your application still has to']} rows={AZURE_ROWS} />
+      </div>
       <h3>Identity and authorisation</h3>
       <Flow steps={[
         { icon: KeyRound, label: 'Sign in', detail: 'The agent signs in; the backend validates the token.' },
@@ -216,7 +218,7 @@ export default function ExamplePage() {
           <li><strong>Illustrative design:</strong> authenticated backend, retrieval, model drafting, rollout and operating report.</li>
           <li><strong>Not implemented:</strong> production authentication, model calls, tool actions and customer deployment.</li>
         </ul>
-        <p>See this same engagement written up as pre-sales documents: <Link to="/resources/presales/" className="link">Pre-sales Toolkit</Link>.</p>
+        <p>See this same engagement written up as pre-sales documents: <Link to="/resources/presales/" className="link inline-block py-1">Pre-sales Toolkit</Link>.</p>
       </div>
       <nav aria-label="Stages in the example" className="flex flex-wrap gap-2">
         {STAGES.map((s) => (
@@ -232,7 +234,7 @@ export default function ExamplePage() {
             <p className="prose-width"><strong>Problem:</strong> {beat.problem} <strong>Constraint:</strong> {beat.constraint} <strong>Decision:</strong> {beat.decision}</p>
             <Detail />
             <p className="prose-width"><strong>Next action:</strong> {beat.next}</p>
-            <Link to={stagePath(stage.id)} className="link">Do this stage yourself: {stage.name}</Link>
+            <Link to={stagePath(stage.id)} className="link inline-block py-1">Do this stage yourself: {stage.name}</Link>
           </section>
         );
       })}
