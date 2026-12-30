@@ -9,6 +9,7 @@ try {
   const { TOOLS } = await load('/src/data/tools.ts');
   const { CREDENTIALS, JOBS } = await load('/src/data/path/evidence.ts');
   const { ECOSYSTEMS } = await load('/src/data/ecosystems/index.ts');
+  const { PRACTICE_ECOSYSTEMS, PRACTICE_EVIDENCE_REGISTER } = await load('/src/data/practice.ts');
   const tomorrow = Date.now() + 86_400_000;
   for (const [name, value] of Object.entries(dates)) {
     const time = Date.parse(value);
@@ -23,6 +24,8 @@ try {
     for (const stage of Object.values(eco.stages)) for (const s of [...stage.core, ...stage.scaleOut]) link(`${eco.label} service ${s.name}`, s.learnUrl);
     for (const [id, tool] of Object.entries(eco.tools)) link(`${eco.label} tool ${id}`, tool.docs);
   }
+  for (const eco of PRACTICE_ECOSYSTEMS) link(`Practice ecosystem ${eco.id}`, eco.url);
+  for (const clm of PRACTICE_EVIDENCE_REGISTER) link(`Practice claim ${clm.id}`, clm.url);
 } finally {
   await server.close();
 }

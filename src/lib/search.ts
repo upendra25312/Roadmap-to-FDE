@@ -11,6 +11,7 @@ import { AZURE_GOTCHAS, FRONTIER_BADGE, PRACTICE_LINKS, PURVIEW_PATH, STAGE_AZUR
 import { PRESALES_ARTIFACTS } from '../data/presales';
 import { COMPETENCIES, PATHWAYS, ROLES } from '../data/path/model';
 import { CREDENTIALS, INTERVIEWS, PROJECTS } from '../data/path/evidence';
+import { PRACTICE_ECOSYSTEMS, PRACTICE_PLAYBOOK_TEMPLATES, SERVICE_PORTFOLIO } from '../data/practice';
 
 export function buildSearchIndex(): SearchDocument[] {
   const docs: SearchDocument[] = [];
@@ -185,6 +186,41 @@ function cloudDocs(): SearchDocument[] {
       }
     }
   }
+
+  for (const eco of PRACTICE_ECOSYSTEMS) {
+    docs.push({
+      id: `practice-eco-${eco.id}`,
+      kind: 'page',
+      title: `${eco.name} FDE ecosystem`,
+      subtitle: eco.partnerMechanism,
+      keywords: `${eco.modelSummary} ${eco.engineeringFocus} practice`,
+      route: '/practice/',
+      hash: 'ecosystems',
+    });
+  }
+  for (const svc of SERVICE_PORTFOLIO) {
+    docs.push({
+      id: `practice-${svc.id}`,
+      kind: 'page',
+      title: svc.name,
+      subtitle: svc.buyer,
+      keywords: `${svc.trigger} ${svc.deliverables} ${svc.commercial} practice GTM`,
+      route: '/practice/',
+      hash: 'gtm',
+    });
+  }
+  for (const tpl of PRACTICE_PLAYBOOK_TEMPLATES) {
+    docs.push({
+      id: `practice-tpl-${tpl.id}`,
+      kind: 'template',
+      title: tpl.title,
+      subtitle: tpl.summary,
+      keywords: `${tpl.filename} practice playbook`,
+      route: '/practice/',
+      hash: 'commercial',
+    });
+  }
+
   return docs;
 }
 

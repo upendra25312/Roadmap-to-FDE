@@ -7,6 +7,7 @@ import { TOTAL_CHECKPOINTS, stagePath } from '../../data/stages';
 const PORTFOLIO = 'https://portfolio.upendrakumar.com/';
 const NAV_LINKS = [
   { to: '/roadmap/', label: 'Roadmap' },
+  { to: '/practice/', label: 'Practice' },
   { to: '/path/', label: 'Your path' },
   { to: '/example/', label: 'Worked example' },
   { to: '/resources/', label: 'Resources' },
@@ -14,7 +15,7 @@ const NAV_LINKS = [
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 text-[0.9375rem] font-medium ${
+  `flex min-h-11 items-center whitespace-nowrap rounded-md px-2 text-sm font-medium xl:px-2.5 xl:text-[0.9375rem] ${
     isActive ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'muted hover:text-[var(--text-primary)]'
   }`;
 

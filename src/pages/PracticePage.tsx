@@ -1,0 +1,472 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
+import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
+import { PracticeOperatingDiagram } from '../components/practice/PracticeOperatingDiagram';
+import { PracticeReadinessAssessment } from '../components/practice/PracticeReadinessAssessment';
+import { Badge, CopyButton, Disclosure, DownloadButton, ExternalLink } from '../components/ui/Primitives';
+import { useApp } from '../context/app';
+import {
+  AUDIENCE_JOURNEYS,
+  BUYER_EVALUATION_CHECKLIST,
+  COMMERCIAL_MODELS,
+  CUSTOMER_VALUE_FRAMEWORK,
+  DELIVERY_MODEL_COMPARISON,
+  NINETY_DAY_ROADMAP,
+  OPERATING_MODELS,
+  PRACTICE_ACCELERATORS,
+  PRACTICE_CASE_EVIDENCE,
+  PRACTICE_CERTIFICATIONS,
+  PRACTICE_ECOSYSTEMS,
+  PRACTICE_EVIDENCE_REGISTER,
+  PRACTICE_KPIS,
+  PRACTICE_PLAYBOOK_TEMPLATES,
+  PRACTICE_RACI,
+  PRACTICE_ROLES,
+  PRACTICE_VERIFIED_ON,
+  PRODUCTION_RELEASE_GATES,
+  QUALIFICATION_GATES,
+  SERVICE_PORTFOLIO,
+} from '../data/practice';
+import { useItemFocus } from '../hooks/useItemFocus';
+import { Entry, Facts, TableBox } from './path/shared';
+
+const SECTION_LINKS: [string, string][] = [
+  ['why', '1. Why FDE'],
+  ['ecosystems', '2. Ecosystems'],
+  ['operating-model', '3. Operating model'],
+  ['gtm', '4. GTM & services'],
+  ['talent', '5. Talent & certs'],
+  ['architecture', '6. Architecture & governance'],
+  ['commercial', '7. Commercial & KPIs'],
+  ['readiness-roadmap', '8. Readiness & 90-day plan'],
+  ['evidence-register', 'Evidence register'],
+];
+
+export default function PracticePage() {
+  const { announce } = useApp();
+  useItemFocus();
+
+  return (
+    <article className="space-y-12">
+      {/* Executive overview (30-second journey) */}
+      <header className="hero page-hero space-y-4">
+        <p className="text-sm font-medium text-[var(--accent)]">Enterprise AI Delivery Playbook</p>
+        <h1 className="max-w-[26ch]">Build an enterprise <span className="grad-text">FDE practice.</span></h1>
+        <p className="muted prose-width text-lg">
+          A practical guide for technology leaders building the teams, engineering capabilities and operating models
+          needed to take enterprise AI into production.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to={{ hash: 'readiness' }} className="btn btn-primary">
+            Assess your practice readiness <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+          <Link to={{ hash: 'operating-model' }} className="btn btn-secondary">
+            Explore the operating model
+          </Link>
+        </div>
+        <nav aria-label="On this page" className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
+          {SECTION_LINKS.map(([id, label]) => (
+            <Link key={id} to={{ hash: id }} className="link">
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+      {/* How to read this playbook */}
+      <div className="grid gap-3 text-xs sm:grid-cols-3">
+        <div className="card !p-3.5">
+          <strong className="block">Verified external facts</strong>
+          <span className="muted">Vendor programmes &amp; docs checked {PRACTICE_VERIFIED_ON}.</span>
+        </div>
+        <div className="card !p-3.5">
+          <strong className="block">Proposed reference models</strong>
+          <span className="muted">Operating model, RACI, GTM &amp; release gates — not industry standards.</span>
+        </div>
+        <div className="card !p-3.5">
+          <strong className="block">Illustrative assumptions</strong>
+          <span className="muted">Pricing &amp; economics inputs are editable planning samples only.</span>
+        </div>
+      </div>
+
+      {/* Audience decision guide */}
+      <section aria-labelledby="audience-h" className="space-y-3">
+        <h2 id="audience-h">Who this playbook serves</h2>
+        <p className="muted prose-width text-sm">
+          Written by <Link to="/about/" className="link">Upendra Kumar</Link> for a 30-second executive scan, a
+          5-minute strategic review, or a full implementation study with RACI, economics and release gates. Reading
+          durations are design targets, not measured usability results.
+        </p>
+        <TableBox
+          label="Audience decisions table"
+          head={['Audience', 'Primary decision']}
+          rows={AUDIENCE_JOURNEYS.map((a) => [a.audience, a.decision])}
+        />
+      </section>
+
+      {/* Section 1: Why build an enterprise FDE practice? */}
+      <section id="why" tabIndex={-1} aria-labelledby="why-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="why-h">1. Why build an enterprise FDE practice?</h2>
+        <p className="prose-width">
+          <strong>Key decision:</strong> Use FDE only where ambiguous workflows, messy enterprise data and missing
+          Day-2 ownership stall conventional delivery. When requirements are stable or packaged SaaS covers 80%+ of
+          the workflow, simpler delivery models cost less and carry lower risk.
+        </p>
+        <TableBox
+          label="When FDE fits versus other delivery models"
+          head={['Delivery model', 'Where it fits', 'Where it fails', 'Ownership & trade-off']}
+          rows={DELIVERY_MODEL_COMPARISON.map((d) => [
+            d.model,
+            d.fits,
+            d.fails,
+            <>
+              <span className="block">{d.ownership}</span>
+              <span className="muted block text-xs">{d.tradeOff}</span>
+            </>,
+          ])}
+        />
+      </section>
+
+      {/* Section 2: Market intelligence and vendor ecosystems */}
+      <section id="ecosystems" tabIndex={-1} aria-labelledby="eco-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="eco-h">2. Market intelligence and vendor ecosystems</h2>
+        <p className="muted prose-width text-sm">
+          <strong>What is changing:</strong> Major cloud and model providers are formalising partner FDE programmes.
+          Keep the core operating model vendor-neutral, and separate platform usage, individual credentials,
+          organisation-level specialisations, co-sell eligibility and marketplace listings. Last verified{' '}
+          {PRACTICE_VERIFIED_ON}.
+        </p>
+        <div className="space-y-2">
+          {PRACTICE_ECOSYSTEMS.map((eco, idx) => (
+            <Entry
+              key={eco.id}
+              id={`eco-${eco.id}`}
+              title={eco.name}
+              note={eco.classification}
+              defaultOpen={idx === 0}
+            >
+              <Facts
+                items={[
+                  ['Documented approach', eco.modelSummary],
+                  ['Partner mechanism', eco.partnerMechanism],
+                  ['Individual vs. org', eco.individualVsOrg],
+                  ['Engineering focus', eco.engineeringFocus],
+                  ['Commercial notes', eco.commercialImplications],
+                  ['Restrictions', eco.restrictions],
+                  ['Verified on', eco.verifiedOn],
+                ]}
+              />
+              <p>
+                <ExternalLink href={eco.url}>Official source for {eco.name}</ExternalLink>
+              </p>
+            </Entry>
+          ))}
+        </div>
+
+        <Disclosure title="Case evidence: announced partner & alliance programmes">
+          <p className="muted mb-3 text-xs">
+            An announced programme or marketplace listing is not proof of customer production outcomes or guaranteed
+            procurement demand.
+          </p>
+          <div className="space-y-3">
+            {PRACTICE_CASE_EVIDENCE.map((c) => (
+              <div key={c.partner} className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong>{c.partner}</strong>
+                  <Badge tone="neutral">{c.classification}</Badge>
+                </div>
+                <p className="mt-1">{c.objective}</p>
+                <p className="muted mt-1 text-xs">
+                  <strong>Scope:</strong> {c.scope} · <strong>Limitation:</strong> {c.limitation}
+                </p>
+                <p className="mt-1 text-xs">
+                  <ExternalLink href={c.url}>Primary announcement / source</ExternalLink>
+                </p>
+              </div>
+            ))}
+          </div>
+        </Disclosure>
+      </section>
+
+      {/* Section 3: Operating model and organizational design */}
+      <section id="operating-model" tabIndex={-1} aria-labelledby="op-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="op-h">3. Operating model and organisational design</h2>
+        <p className="prose-width">
+          <strong>Key decision:</strong> Pick Vendor-led, Partner-led or Enterprise-led FDE based on where IP,
+          domain context and Day-2 operations must live—and assign exactly one accountable owner per decision.
+        </p>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {OPERATING_MODELS.map((m) => (
+            <div key={m.name} className="card space-y-2 !p-4 text-sm">
+              <h3 className="!text-base">{m.name}</h3>
+              <p>{m.purpose}</p>
+              <p className="muted text-xs"><strong>Ownership:</strong> {m.ownership}</p>
+              <p className="muted text-xs"><strong>IP &amp; data:</strong> {m.ipAndData}</p>
+              <p className="muted text-xs"><strong>Fit:</strong> {m.fit}</p>
+              <p className="muted text-xs"><strong>Limitation:</strong> {m.limit}</p>
+            </div>
+          ))}
+        </div>
+
+        <PracticeOperatingDiagram />
+
+        <Disclosure title={`Role allocation & pod structure (${PRACTICE_ROLES.length} roles)`}>
+          <TableBox
+            label="Practice roles and allocation table"
+            head={['Role', 'Group', 'Typical allocation', 'Primary accountability']}
+            rows={PRACTICE_ROLES.map((r) => [r.role, r.group, r.allocation, r.owns])}
+          />
+        </Disclosure>
+
+        <Disclosure title="Decision rights & RACI across Discover → Operate">
+          <p className="muted mb-2 text-xs">
+            Illustrative model assigning one Accountable owner per decision. Actual accountability depends on customer
+            governance and SOW terms.
+          </p>
+          <TableBox
+            label="Practice decision rights RACI table"
+            head={['Decision', 'Stage', 'Accountable (1)', 'Consulted']}
+            rows={PRACTICE_RACI.map((r) => [r.decision, r.stage, r.accountable, r.consulted])}
+          />
+        </Disclosure>
+      </section>
+
+      {/* Section 4: GTM and service portfolio */}
+      <section id="gtm" tabIndex={-1} aria-labelledby="gtm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="gtm-h">4. GTM and service portfolio</h2>
+        <p className="prose-width">
+          <strong>Why it matters:</strong> Packaging FDE into gated offerings prevents unowned PoCs. An Enterprise AI
+          Landing Zone alone is foundational infrastructure—not a complete business-outcome FDE engagement.
+        </p>
+
+        <div className="space-y-2">
+          {SERVICE_PORTFOLIO.map((svc, idx) => (
+            <Entry key={svc.id} id={svc.id} title={svc.name} note={svc.commercial} defaultOpen={idx === 0}>
+              <Facts
+                items={[
+                  ['Target buyer', svc.buyer],
+                  ['Buying trigger', svc.trigger],
+                  ['Value proposition', svc.valueProp],
+                  ['Qualify when', svc.qualify],
+                  ['Disqualify when', svc.disqualify],
+                  ['Prerequisites', svc.prerequisites],
+                  ['Customer duties', svc.customerResponsibilities],
+                  ['Exclusions', svc.exclusions],
+                  ['Deliverables', svc.deliverables],
+                  ['Acceptance', svc.acceptance],
+                  ['Primary risk', svc.risk],
+                ]}
+              />
+            </Entry>
+          ))}
+        </div>
+
+        <Disclosure title="Sales qualification go/no-go gate (10 criteria)">
+          <TableBox
+            label="Sales qualification criteria table"
+            head={['Criterion', 'Gate timing', 'If missing']}
+            rows={QUALIFICATION_GATES.map((q) => [q.criterion, q.required, q.ifMissing])}
+          />
+        </Disclosure>
+
+        <Disclosure title="Commercial models compared (6 structures)">
+          <TableBox
+            label="Commercial models comparison table"
+            head={['Model', 'Best for', 'Provider risk', 'Buyer risk', 'Mitigation']}
+            rows={COMMERCIAL_MODELS.map((c) => [c.model, c.bestFor, c.providerRisk, c.buyerRisk, c.mitigation])}
+          />
+        </Disclosure>
+
+        <Disclosure title="Buyer-side evaluation checklist (10 questions for FDE providers)">
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm">
+            {BUYER_EVALUATION_CHECKLIST.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
+        </Disclosure>
+
+        <p className="text-sm">
+          Reuse existing Discovery Questionnaire &amp; SOW starters in the{' '}
+          <Link to="/resources/presales/" className="link">Pre-sales Toolkit</Link> and{' '}
+          <Link to="/resources/templates/" className="link">Templates</Link>.
+        </p>
+      </section>
+
+      {/* Section 5: Talent and engineering capabilities */}
+      <section id="talent" tabIndex={-1} aria-labelledby="talent-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="talent-h">5. Talent and engineering capabilities</h2>
+        <p className="prose-width">
+          <strong>Next action:</strong> Build capacity through supervised pairing on real thin slices, not
+          certification counts alone. Non-engineering roles drive discovery and adoption, but do not replace hands-on
+          software and evaluation engineers.
+        </p>
+        <div className="flex flex-wrap gap-3 text-sm">
+          <Link to="/path/roles/" className="btn btn-secondary btn-sm">15 Role transitions</Link>
+          <Link to="/path/assess/" className="btn btn-secondary btn-sm">16-Competency assessment</Link>
+          <Link to="/path/projects/" className="btn btn-secondary btn-sm">6 Evidence projects</Link>
+          <Link to="/path/credentials/" className="btn btn-secondary btn-sm">Full certification registry</Link>
+        </div>
+
+        <Disclosure title="Microsoft & partner certification mapping (learning vs. programme requirements)">
+          <TableBox
+            label="Certification mapping table"
+            head={['Track', 'Code', 'Credential', 'Role fit', 'Programme note', 'Source']}
+            rows={PRACTICE_CERTIFICATIONS.map((c) => [
+              c.group,
+              c.code,
+              c.name,
+              c.roleFit,
+              c.partnerNote,
+              <ExternalLink key={`${c.code}-src`} href={c.url}>{c.issuer}</ExternalLink>,
+            ])}
+          />
+        </Disclosure>
+      </section>
+
+      {/* Section 6: Architecture, delivery and governance */}
+      <section id="architecture" tabIndex={-1} aria-labelledby="arch-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="arch-h">6. Architecture, delivery and governance</h2>
+        <p className="prose-width">
+          <strong>Architecture principle:</strong> Start with the simplest design that meets security and evaluation
+          requirements. Treat multi-agent orchestration, MCP and RAG as earned complexity—not defaults.
+        </p>
+
+        <PracticeArchitectureDiagrams />
+
+        <Disclosure title={`Reusable engineering accelerators (${PRACTICE_ACCELERATORS.length} assets)`}>
+          <TableBox
+            label="Reusable engineering accelerators table"
+            head={['Asset', 'Purpose', 'Inputs', 'Limitations', 'Owner & version', 'Status']}
+            rows={PRACTICE_ACCELERATORS.map((a) => [
+              a.asset,
+              a.purpose,
+              a.inputs,
+              a.limits,
+              `${a.owner} · ${a.version}`,
+              a.status,
+            ])}
+          />
+        </Disclosure>
+
+        <Disclosure title={`Production release gates (${PRODUCTION_RELEASE_GATES.length} gates mapped to NIST / CAF / WAF / OWASP)`}>
+          <p className="muted mb-2 text-xs">
+            Framework mapping supports structured review—it does not constitute regulatory compliance certification.
+          </p>
+          <TableBox
+            label="Production release gates table"
+            head={['Gate', 'NIST AI RMF', 'CAF / WAF', 'OWASP', 'Fail-closed rule']}
+            rows={PRODUCTION_RELEASE_GATES.map((g) => [g.gate, g.nist, g.cafWaf, g.owasp, g.failClosed])}
+          />
+        </Disclosure>
+
+        <p className="text-sm">
+          Explore interactive threat controls on{' '}
+          <Link to="/resources/governance/" className="link">Governance &amp; safety</Link> and trust boundaries in the{' '}
+          <Link to="/example/#build" className="link">worked example</Link>.
+        </p>
+      </section>
+
+      {/* Section 7: Commercial model, calculator and KPIs */}
+      <section id="commercial" tabIndex={-1} aria-labelledby="comm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="comm-h">7. Commercial model and performance</h2>
+        <p className="prose-width">
+          <strong>Financial boundary:</strong> Keep provider-side practice economics strictly separate from
+          customer-side value realisation. Pass-through costs are excluded from contribution margin.
+        </p>
+
+        <PracticeEconomicsCalculator />
+
+        <Disclosure title="Customer-side value realisation framework (7 steps)">
+          <TableBox
+            label="Customer value framework table"
+            head={['Step', 'Measurement method', 'Owner', 'Timing']}
+            rows={CUSTOMER_VALUE_FRAMEWORK.map((v) => [v.step, v.method, v.owner, v.timing])}
+          />
+        </Disclosure>
+
+        <Disclosure title={`Practice & customer-value KPI scorecard (${PRACTICE_KPIS.length} measures)`}>
+          <TableBox
+            label="Practice and customer value KPIs table"
+            head={['KPI', 'Perspective', 'Formula / method', 'Owner', 'Cadence', 'Limitation']}
+            rows={PRACTICE_KPIS.map((k) => [k.name, k.side, k.formula, k.owner, k.freq, k.limit])}
+          />
+        </Disclosure>
+
+        <div className="space-y-2">
+          <h3 className="!text-base">Original practice playbook starters ({PRACTICE_PLAYBOOK_TEMPLATES.length} downloads)</h3>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {PRACTICE_PLAYBOOK_TEMPLATES.map((tpl) => (
+              <li key={tpl.id} className="card flex flex-col justify-between gap-3 !p-4 text-sm">
+                <div>
+                  <p className="font-semibold">{tpl.title}</p>
+                  <p className="muted text-xs">{tpl.summary}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <CopyButton text={tpl.content} onCopied={() => announce(`Copied ${tpl.filename}`)} />
+                  <DownloadButton
+                    filename={tpl.filename}
+                    pdfTitle={tpl.title}
+                    label="PDF"
+                    content={tpl.content}
+                    onDownloaded={() => announce(`Downloaded ${tpl.title} as PDF`)}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Section 8: Practice readiness and 90-day roadmap */}
+      <section id="readiness-roadmap" tabIndex={-1} aria-labelledby="rr-h" className="space-y-6 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="rr-h">8. Practice readiness and 90-day roadmap</h2>
+        <PracticeReadinessAssessment />
+
+        <div className="space-y-3">
+          <h3 className="!text-lg">Proposed 90-day implementation roadmap</h3>
+          <p className="muted prose-width text-xs">
+            Planning structure only—does not guarantee production deployment or commercial success within 90 days.
+          </p>
+          <div className="grid gap-3 lg:grid-cols-3">
+            {NINETY_DAY_ROADMAP.map((phase) => (
+              <div key={phase.phase} className="card space-y-2 !p-4 text-sm">
+                <h4 className="font-semibold text-[var(--accent)]">{phase.phase}</h4>
+                <p><strong>Owner:</strong> {phase.owner}</p>
+                <p className="muted text-xs"><strong>Entry:</strong> {phase.entry}</p>
+                <p className="muted"><strong>Deliverables:</strong> {phase.deliverables}</p>
+                <p className="muted text-xs"><strong>Dependencies:</strong> {phase.dependencies}</p>
+                <p className="muted"><strong>Exit gate:</strong> {phase.exit}</p>
+                <p className="muted text-xs"><strong>Risk &amp; mitigation:</strong> {phase.risk} → {phase.mitigation}</p>
+                <p className="text-xs"><strong>Review decision:</strong> {phase.decision}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Claim-to-source evidence register */}
+      <section id="evidence-register" tabIndex={-1} aria-labelledby="ev-h" className="space-y-3 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
+        <h2 id="ev-h">Claim-to-source evidence register</h2>
+        <p className="muted prose-width text-sm">
+          Material external claims are separated from proposed reference models and checked against primary sources.
+        </p>
+        <TableBox
+          label="Evidence register table"
+          head={['ID', 'Classification', 'Claim & scope', 'Publisher & source', 'Verified / cadence']}
+          rows={PRACTICE_EVIDENCE_REGISTER.map((c) => [
+            c.id,
+            c.classification,
+            <>
+              <span className="block">{c.claim}</span>
+              <span className="muted block text-xs">Scope: {c.scope} · Reviewer: {c.reviewer}</span>
+            </>,
+            <ExternalLink key={c.id} href={c.url}>{c.publisher}</ExternalLink>,
+            `${c.verifiedOn} · ${c.reviewCadence}`,
+          ])}
+        />
+      </section>
+    </article>
+  );
+}

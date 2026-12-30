@@ -26,6 +26,7 @@ import CareerPage from './pages/CareerPage';
 import AboutPage from './pages/AboutPage';
 import PresalesPage from './pages/PresalesPage';
 import ExercisePage from './pages/ExercisePage';
+import PracticePage from './pages/PracticePage';
 import PathPage from './pages/path/PathPage';
 import AssessPage from './pages/path/AssessPage';
 import RolesPage from './pages/path/RolesPage';
@@ -185,6 +186,7 @@ export function AppShell() {
             <Route path="/resources/lessons" element={<LessonsPage />} />
             <Route path="/resources/calculator" element={<CalculatorPage />} />
             <Route path="/resources/career" element={<CareerPage />} />
+            <Route path="/practice" element={<PracticePage />} />
             <Route path="/path" element={<PathPage />} />
             <Route path="/path/assess" element={<AssessPage />} />
             <Route path="/path/roles" element={<RolesPage />} />
