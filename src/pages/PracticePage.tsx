@@ -33,13 +33,16 @@ import {
 import { useItemFocus } from '../hooks/useItemFocus';
 import { Entry, Facts, TableBox } from './path/shared';
 
-// Grouped in the order an engagement usually runs; the last group supports the others.
+// The same stage names as the operating model; the last group supports the others.
 const SERVICE_GROUPS = [
-  { title: 'Start', ids: ['svc-discovery', 'svc-prototype'] },
-  { title: 'Build and launch', ids: ['svc-agentic', 'svc-pilot-prod', 'svc-modernisation'] },
-  { title: 'Run', ids: ['svc-agentops'] },
-  { title: 'Foundations and skills', ids: ['svc-landing-zone', 'svc-enablement'], note: 'These support the services above. A landing zone alone is not a complete FDE engagement.' },
+  { title: 'Discover', ids: ['svc-discovery'] },
+  { title: 'Prototype', ids: ['svc-prototype'] },
+  { title: 'Build', ids: ['svc-agentic', 'svc-modernisation'] },
+  { title: 'Launch', ids: ['svc-pilot-prod'] },
+  { title: 'Operate', ids: ['svc-agentops'] },
+  { title: 'Supports every stage', ids: ['svc-landing-zone', 'svc-enablement'], note: 'These support the services above. A landing zone alone is not a complete FDE engagement.' },
 ];
+const SERVICES = SERVICE_GROUPS.flatMap((g) => g.ids.map((id) => SERVICE_PORTFOLIO.find((svc) => svc.id === id)!));
 
 const TABS = [
   { id: 'overview', label: 'Overview & Ecosystems', hashes: ['why', 'ecosystems'] },
@@ -314,15 +317,22 @@ export default function PracticePage() {
       <div {...panel('gtm')}>
       {/* Section 4: GTM and service portfolio */}
       <section id="gtm" tabIndex={-1} aria-labelledby="gtm-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="gtm-h">4. Services to offer (go-to-market)</h2>
+        <h2 id="gtm-h">4. What should you sell, and when?</h2>
         <p className="prose-width">
-          <strong>Why it matters:</strong> A service with clear entry checks stops proofs of concept that nobody owns.
-          These eight are a proposed menu. Open one to see who buys it and what it delivers.
+          <strong>For the services firm:</strong> start from what the customer says. These eight services are a
+          proposed menu. A pod is a small delivery team.
         </p>
+        <TableBox
+          stack
+          label="Which service to offer"
+          head={['If the customer says', 'Offer', 'Billed as', 'What they receive']}
+          rows={SERVICES.map((svc) => [svc.says, svc.name, svc.commercial, svc.deliverables])}
+        />
 
+        <h3>The services, by stage</h3>
         {SERVICE_GROUPS.map((group) => (
           <div key={group.title} className="space-y-2">
-            <h3>{group.title}</h3>
+            <h4 className="font-semibold">{group.title}</h4>
             {group.note && <p className="muted text-sm">{group.note}</p>}
             {SERVICE_PORTFOLIO.filter((svc) => group.ids.includes(svc.id)).map((svc) => (
               <Entry
@@ -331,6 +341,8 @@ export default function PracticePage() {
                 title={svc.name}
                 note={<>{svc.commercial}<span className="mt-1 block text-[var(--text-primary)]">Use when {svc.trigger}</span></>}
               >
+                <Facts items={[['Deliverables', svc.deliverables], ['Acceptance', svc.acceptance]]} />
+                <Disclosure title="Buyer, fit and risks">
                   <Facts
                     items={[
                       ['Target buyer', svc.buyer],
@@ -340,11 +352,10 @@ export default function PracticePage() {
                       ['Prerequisites', svc.prerequisites],
                       ['Customer duties', svc.customerResponsibilities],
                       ['Exclusions', svc.exclusions],
-                      ['Deliverables', svc.deliverables],
-                      ['Acceptance', svc.acceptance],
                       ['Primary risk', svc.risk],
                     ]}
                   />
+                </Disclosure>
               </Entry>
             ))}
           </div>
@@ -352,12 +363,20 @@ export default function PracticePage() {
 
         <h3>Tools for deciding</h3>
         <Disclosure title="Sales qualification go/no-go gate (10 criteria)">
-          <TableBox
-            stack
-            label="Sales qualification criteria table"
-            head={['Criterion', 'Gate timing', 'If missing']}
-            rows={QUALIFICATION_GATES.map((q) => [q.criterion, q.required, q.ifMissing])}
-          />
+          {[
+            ['Prototype', 'Stop: do not start the prototype without these'],
+            ['Build', 'Fix before Build starts'],
+          ].map(([before, title]) => (
+            <div key={before} className="mt-3 space-y-2">
+              <h4 className="font-semibold">{title}</h4>
+              <TableBox
+                stack
+                label={title}
+                head={['Criterion', 'If missing']}
+                rows={QUALIFICATION_GATES.filter((q) => q.before === before).map((q) => [q.criterion, q.ifMissing])}
+              />
+            </div>
+          ))}
         </Disclosure>
 
         <Disclosure title="Commercial models compared (6 structures)">
@@ -369,7 +388,7 @@ export default function PracticePage() {
           />
         </Disclosure>
 
-        <Disclosure title="Buyer-side evaluation checklist (10 questions for FDE providers)">
+        <Disclosure title="If you are the customer: 10 questions to ask a provider">
           <ol className="list-decimal space-y-1.5 pl-5 text-sm">
             {BUYER_EVALUATION_CHECKLIST.map((item) => (
               <li key={item}>{item}</li>

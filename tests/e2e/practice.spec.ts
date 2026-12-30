@@ -200,7 +200,7 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   const tables = await page.locator('.practice-panel [role="region"]:has(> table[role="table"])').evaluateAll((els) =>
     els.map((e) => ({ name: e.getAttribute('aria-label'), cell: getComputedStyle(e.querySelector('td')!).display, sideways: e.scrollWidth - e.clientWidth })),
   );
-  expect(tables).toHaveLength(15);
+  expect(tables).toHaveLength(17);
   expect(tables.filter((t) => t.cell !== 'block' || t.sideways > 0)).toEqual([]);
   // The calculator's short numeric table stays a table and still fits.
   expect(await page.getByRole('region', { name: 'Utilisation sensitivity table' }).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
