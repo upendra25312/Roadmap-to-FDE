@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Award, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, ClipboardCheck, Code2, GraduationCap, Hammer, Handshake, KeyRound, Lock, Route, ShieldCheck, Target, TriangleAlert, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Award, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleX, ClipboardCheck, Code2, GraduationCap, Hammer, Handshake, KeyRound, Lock, Route, ShieldCheck, Target, TriangleAlert, UserPlus, Users } from 'lucide-react';
 import { Flow } from '../components/Flow';
 import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
@@ -48,6 +48,11 @@ const TABS = [
   { id: 'gtm', label: 'GTM & Talent', hashes: ['gtm', 'talent'] },
   { id: 'arch-comm', label: 'Architecture & Commercial', hashes: ['architecture', 'commercial'] },
   { id: 'readiness', label: 'Readiness & Evidence', hashes: ['readiness-roadmap', 'readiness', 'evidence-register'] },
+];
+
+const FDE_TEST = [
+  { icon: CircleCheck, title: 'Yes, if', text: 'The workflow is unclear, the data is messy and someone will own the system afterwards.' },
+  { icon: CircleX, title: 'No, if', text: 'The requirements are stable or a packaged product does most of the job. Simpler models cost less and carry lower risk.' },
 ];
 
 const TALENT_MOVES = [
@@ -195,28 +200,36 @@ export default function PracticePage() {
       )}
 
       <div {...panel('overview')}>
-      {/* Section 1: Why build an enterprise FDE practice? */}
+      {/* Section 1: when to use FDE */}
       <section id="why" tabIndex={-1} aria-labelledby="why-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="why-h">1. Why build an enterprise FDE practice?</h2>
-        <p className="prose-width">
-          <strong>Key decision:</strong> Use FDE only where ambiguous workflows, messy enterprise data and missing
-          Day-2 ownership stall conventional delivery. When requirements are stable or packaged SaaS covers 80%+ of
-          the workflow, simpler delivery models cost less and carry lower risk.
-        </p>
-        <TableBox
-          stack
-          label="When FDE fits versus other delivery models"
-          head={['Delivery model', 'Where it fits', 'Where it fails', 'Ownership & trade-off']}
-          rows={DELIVERY_MODEL_COMPARISON.map((d) => [
-            d.model,
-            d.fits,
-            d.fails,
-            <>
-              <span className="block">{d.ownership}</span>
-              <span className="muted block text-xs">{d.tradeOff}</span>
-            </>,
-          ])}
-        />
+        <h2 id="why-h">1. Do you need forward deployed engineering?</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FDE_TEST.map((t) => (
+            <div key={t.title} className="card flex items-start gap-3 !p-4 text-sm">
+              <GlowIcon icon={t.icon} size={2.5} />
+              <div>
+                <h3 className="!text-base">{t.title}</h3>
+                <p className="muted">{t.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="[&_tbody_tr:first-child]:bg-[var(--accent-soft)]">
+          <TableBox
+            stack
+            label="Which delivery model fits your situation"
+            head={['If your situation is', 'Use', 'Watch out for']}
+            rows={DELIVERY_MODEL_COMPARISON.map((d) => [d.when, <strong>{d.model}</strong>, d.watch])}
+          />
+        </div>
+        <Disclosure title={`Full comparison of the ${DELIVERY_MODEL_COMPARISON.length} delivery models`}>
+          <TableBox
+            stack
+            label="Delivery models compared in full"
+            head={['Delivery model', 'Where it fits', 'Where it fails', 'Who owns the result', 'Trade-off']}
+            rows={DELIVERY_MODEL_COMPARISON.map((d) => [d.model, d.fits, d.fails, d.ownership, d.tradeOff])}
+          />
+        </Disclosure>
       </section>
 
       {/* Section 2: Market intelligence and vendor ecosystems */}
