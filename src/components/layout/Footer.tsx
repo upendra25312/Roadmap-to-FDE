@@ -10,7 +10,7 @@ export function Footer() {
           <span className="block font-medium text-[var(--text-primary)]">Written by Upendra Kumar</span>
           Azure Cloud &amp; AI Transformation Architect · Microsoft Certified Trainer
         </p>
-        <p className="flex flex-wrap gap-x-5 gap-y-2">
+        <p className="flex flex-wrap gap-x-5 gap-y-1 [&_a]:inline-block [&_a]:py-1">
           <Link to="/about/" className="link">About and sources</Link>
           <ExternalLink href="https://portfolio.upendrakumar.com/">Portfolio</ExternalLink>
           <ExternalLink href="https://portfolio.upendrakumar.com/blog.html">Insights: Upendra Portfolio Pulse</ExternalLink>
