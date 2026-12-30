@@ -204,7 +204,7 @@ export function PracticeEconomicsCalculator() {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[var(--bg-elevated)]">
                 <tr>
-                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Billable time</span><span className="sm:hidden">Time</span></th>
+                  <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Billable time</span><span className="sm:hidden">Billed</span></th>
                   <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Services revenue</span><span className="sm:hidden">Revenue</span></th>
                   <th scope="col" className="px-1 py-2 sm:px-3 font-semibold">You keep</th>
                   <th scope="col" className="px-1 py-2 sm:px-3 font-semibold"><span className="max-sm:hidden">Margin</span><span className="sm:hidden">Margin</span></th>
