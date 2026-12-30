@@ -124,7 +124,7 @@ export default function PracticePage() {
           5-minute strategic review, or a full implementation study with RACI, economics and release gates. Reading
           durations are design targets, not measured usability results.
         </p>
-        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {AUDIENCE_JOURNEYS.map((a) => (
             <li key={a.audience}>
               <Link to={{ hash: a.targetHash }} className="block h-full">
