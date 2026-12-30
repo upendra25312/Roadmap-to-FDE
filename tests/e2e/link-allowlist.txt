@@ -53,3 +53,5 @@ https://learn.microsoft.com/en-us/microsoftteams/privacy/intelligent-recap
 https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/
 
 https://partner.microsoft.com/en-US/partnership/specialization/frontier-partner
+https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry-to-accelerate-enterprise-agentic-ai-adoption-302953789.html
+https://techcommunity.microsoft.com/blog/specialization-blog/now-live-earn-the-frontier-partner-specialization/4560493
