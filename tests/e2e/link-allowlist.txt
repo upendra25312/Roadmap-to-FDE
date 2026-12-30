@@ -56,3 +56,9 @@ https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-en
 https://techcommunity.microsoft.com/blog/specialization-blog/now-live-earn-the-frontier-partner-specialization/4560493
 https://www.databricks.com/partners/partner-program
 https://aws.amazon.com/blogs/apn/aws-forward-deployed-engineering-competency/
+https://learn.microsoft.com/en-us/credentials/certifications/ai-business-professional/
+https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-cloud-developer-associate/
+https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-500/
+https://learn.microsoft.com/en-us/credentials/certifications/github-copilot/
+https://learn.microsoft.com/en-us/credentials/certifications/fabric-analytics-engineer-associate/
+https://learn.microsoft.com/en-us/credentials/certifications/power-platform-fundamentals/

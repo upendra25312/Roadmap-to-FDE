@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Award, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleX, ClipboardCheck, Code2, GraduationCap, Hammer, Route, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleX, Code2, ShieldCheck, Users } from 'lucide-react';
 import { Flow } from '../components/Flow';
 import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
@@ -57,22 +57,20 @@ const FDE_TEST = [
   { icon: CircleX, title: 'No, if', text: 'The requirements are stable or a packaged product does most of the job. Simpler models cost less and carry lower risk.' },
 ];
 
-const TALENT_MOVES = [
-  { icon: GraduationCap, title: 'Reskill your people', text: 'Architects and engineers learn through supervised end-to-end builds, evaluation and security labs.' },
-  { icon: UserPlus, title: 'Hire the gaps', text: 'Go outside for skills that are hard to build: hands-on AI evaluation, data permissions, production SRE.' },
+// Skill, reskill or hire, who to start from, and what counts as proof.
+const TALENT_SKILLS = [
+  ['Application code, retrieval and tool contracts', 'Reskill', 'Software engineers', 'A working thin slice that passes peer review.'],
+  ['Cloud platform, identity and infrastructure as code', 'Reskill', 'Cloud engineers and architects', 'An environment deployed from code, with sign-in and permissions tested.'],
+  ['Problem framing and customer alignment', 'Reskill', 'Solution architects and consultants', 'A discovery brief the business owner signs.'],
+  ['Automated AI evaluation', 'Hire first', 'Engineers who have run evaluations on live AI systems', 'An evaluation set that blocks a bad release.'],
+  ['Data permissions and pipelines', 'Hire first', 'Data engineers with access-control experience', 'A test showing users cannot retrieve what they may not see.'],
+  ['Production reliability and incidents', 'Hire first', 'Site reliability engineers with on-call experience', 'A rollback and an incident drill, both rehearsed.'],
 ];
 
 const TALENT_PROOF = [
-  { icon: Users, label: '1. Pair on real work', detail: 'Supervised, on a small end-to-end build.' },
-  { icon: Code2, label: '2. Peer code review', detail: 'Another engineer checks the work.' },
-  { icon: ShieldCheck, label: '3. Handover drill', detail: 'The receiving team runs it unaided.' },
-];
-
-const TALENT_PATH = [
-  { icon: Route, label: '1. Find your role', detail: '15 role transitions', to: '/path/roles/' },
-  { icon: ClipboardCheck, label: '2. Check your skills', detail: '16-competency assessment', to: '/path/assess/' },
-  { icon: Hammer, label: '3. Build proof', detail: '6 evidence projects', to: '/path/projects/' },
-  { icon: Award, label: '4. Pick credentials', detail: 'Full certification registry', to: '/path/credentials/' },
+  { icon: Users, label: '1. Pair on real work', detail: 'Passes when they deliver part of a small end-to-end build.' },
+  { icon: Code2, label: '2. Peer code review', detail: 'Passes when the tests pass and review comments are closed.' },
+  { icon: ShieldCheck, label: '3. Handover drill', detail: 'Passes when the receiving team deploys and rolls back unaided.' },
 ];
 
 const noSubscribe = () => () => {};
@@ -407,21 +405,17 @@ export default function PracticePage() {
       <section id="talent" tabIndex={-1} aria-labelledby="talent-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="talent-h">5. Build the team: reskill, hire or both</h2>
         <p className="prose-width">
-          <strong>What to decide:</strong> which skills to grow in your own people and which to hire. Non-engineering
-          roles drive discovery and adoption, but they do not replace hands-on software and evaluation engineers.
+          <strong>What to decide:</strong> which skills to grow in your own people and which to hire. Start from this
+          split, then adjust it to the people you already have. Discovery and adoption roles matter, but they do not
+          replace software and evaluation engineers.
         </p>
 
-        <div className="grid gap-3 md:grid-cols-2">
-          {TALENT_MOVES.map((move) => (
-            <div key={move.title} className="card lift flex items-start gap-3 !p-4 text-sm">
-              <GlowIcon icon={move.icon} size={2.5} />
-              <div>
-                <h3 className="!text-base">{move.title}</h3>
-                <p className="muted">{move.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <TableBox
+          stack
+          label="Which skills to reskill or hire"
+          head={['Skill', 'Reskill or hire', 'Start from', 'How they prove it']}
+          rows={TALENT_SKILLS}
+        />
 
         <div className="card lifecycle space-y-3 !p-4">
           <h3 className="!text-base">Prove it, whichever you choose</h3>
@@ -429,26 +423,28 @@ export default function PracticePage() {
           <p className="muted text-sm">Add partner and cloud learning tracks alongside. Certifications alone do not prove readiness.</p>
         </div>
 
-        <div className="lifecycle space-y-3">
-          <h3 className="!text-base">Where to start</h3>
-          <Flow label="Where to start" steps={TALENT_PATH} />
-        </div>
-
-        <Disclosure title="Microsoft & partner certification mapping (learning vs. programme requirements)">
+        <Disclosure title="Certifications: who each suits and what partner programmes need">
+          <p className="muted text-sm">
+            Microsoft’s Frontier Partner specialization also needs five Frontier Transformation Engineer badges.
+          </p>
           <TableBox
             stack
             label="Certification mapping table"
-            head={['Track', 'Code', 'Credential', 'Role fit', 'Programme note', 'Source']}
+            head={['Certification', 'Who it suits', 'Needed for a partner programme?']}
             rows={PRACTICE_CERTIFICATIONS.map((c) => [
-              c.group,
-              c.code,
-              c.name,
-              c.roleFit,
-              c.partnerNote,
-              <ExternalLink key={`${c.code}-src`} href={c.url}>{c.issuer}</ExternalLink>,
+              <ExternalLink key={c.code} href={c.url}>{`${c.code}: ${c.name}`}</ExternalLink>,
+              c.suits,
+              c.partner,
             ])}
           />
         </Disclosure>
+
+        <p className="text-sm">
+          Learning the role yourself? <Link to="/path/roles/" className="link">Find your role</Link>,{' '}
+          <Link to="/path/assess/" className="link">check your skills</Link>,{' '}
+          <Link to="/path/projects/" className="link">build proof</Link> and{' '}
+          <Link to="/path/credentials/" className="link">pick credentials</Link>.
+        </p>
       </section>
 
       </div>
