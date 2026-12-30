@@ -173,6 +173,7 @@ export default function PracticePage() {
           the workflow, simpler delivery models cost less and carry lower risk.
         </p>
         <TableBox
+          stack
           label="When FDE fits versus other delivery models"
           head={['Delivery model', 'Where it fits', 'Where it fails', 'Ownership & trade-off']}
           rows={DELIVERY_MODEL_COMPARISON.map((d) => [
@@ -537,6 +538,7 @@ export default function PracticePage() {
           Material external claims are separated from proposed reference models and checked against primary sources.
         </p>
         <TableBox
+          stack
           label="Evidence register table"
           head={['ID', 'Classification', 'Claim & scope', 'Publisher & source', 'Verified / cadence']}
           rows={PRACTICE_EVIDENCE_REGISTER.map((c) => [

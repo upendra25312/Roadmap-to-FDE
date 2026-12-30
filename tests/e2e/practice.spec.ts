@@ -185,6 +185,17 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   // Zero outbound network requests during interactive use
   expect(externalRequests).toEqual([]);
 
+  // Phone: links are tall enough to tap, and the two wide tables stack instead of squeezing
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('details').evaluateAll((els) => els.forEach((e) => ((e as HTMLDetailsElement).open = true)));
+  const short = await page.locator('.practice-panel a.link:visible').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 24).map((e) => e.textContent));
+  expect(short).toEqual([]);
+  for (const name of ['When FDE fits versus other delivery models', 'Evidence register table']) {
+    const region = page.getByRole('region', { name });
+    await expect(region.getByRole('cell').first()).toHaveCSS('display', 'block');
+    expect(await region.evaluate((e) => e.scrollWidth - e.clientWidth), name).toBeLessThanOrEqual(0);
+  }
+
   // 6 representative viewports + single-line select height check
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });

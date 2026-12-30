@@ -30,19 +30,20 @@ export function PathLayout({ title, lead, children }: { title: string; lead: Rea
 }
 
 /** A wide table that scrolls inside its own box, reachable by keyboard. */
-export function TableBox({ label, head, rows }: { label: string; head: string[]; rows: ReactNode[][] }) {
+/* `stack` turns each row into a labelled card on phones. The roles keep it a table once CSS changes its display. */
+export function TableBox({ label, head, rows, stack }: { label: string; head: string[]; rows: ReactNode[][]; stack?: boolean }) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className="relative cursor-auto overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
-      <table className="w-full border-collapse text-left text-xs sm:text-sm">
+      <table role="table" className={`w-full border-collapse text-left text-xs sm:text-sm${stack ? ' stack-table' : ''}`}>
         <thead>
-          <tr>{head.map((h) => <th key={h} scope="col" className="border-b border-[var(--border-subtle)] px-1.5 py-2 sm:px-3 align-bottom font-semibold">{h}</th>)}</tr>
+          <tr role="row">{head.map((h) => <th key={h} role="columnheader" scope="col" className="border-b border-[var(--border-subtle)] px-1.5 py-2 sm:px-3 align-bottom font-semibold">{h}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-[var(--border-subtle)] last:border-0">
+            <tr key={i} role="row" className="border-b border-[var(--border-subtle)] last:border-0">
               {row.map((cell, k) => (k === 0
-                ? <th key={k} scope="row" className="px-1.5 py-2 sm:px-3 align-top font-medium">{cell}</th>
-                : <td key={k} className="px-1.5 py-2 sm:px-3 align-top">{cell}</td>))}
+                ? <th key={k} role="rowheader" scope="row" className="px-1.5 py-2 sm:px-3 align-top font-medium">{cell}</th>
+                : <td key={k} role="cell" data-label={head[k]} className="px-1.5 py-2 sm:px-3 align-top">{cell}</td>))}
             </tr>
           ))}
         </tbody>

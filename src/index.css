@@ -307,6 +307,20 @@ svg.tile-icon { padding: 0.2rem; }
 main h2 { padding-bottom: 0.3rem; background: var(--grad) left bottom / 3rem 3px no-repeat; }
 main h2.text-center { background-position: center bottom; }
 
+/* Practice playbook: links tall enough to tap. */
+.practice-panel a.link { display: inline-block; padding-block: 0.3125rem; }
+
+/* Tables that would be unreadably narrow on a phone become one card per row. */
+@media screen and (max-width: 639px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table th, .stack-table td { display: block; }
+  .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack-table tr { padding: 0.75rem; }
+  .stack-table th, .stack-table td { padding: 0; }
+  .stack-table th[scope='row'] { font-size: 0.875rem; font-weight: 600; }
+  .stack-table td { margin-top: 0.5rem; }
+  .stack-table td::before { content: attr(data-label); display: block; font-weight: 600; color: var(--text-secondary); }
+}
+
 /* Printing /practice/ gives every tab. In a layer so it can beat the reset's [hidden] rule. */
 @layer base {
   @media print {
