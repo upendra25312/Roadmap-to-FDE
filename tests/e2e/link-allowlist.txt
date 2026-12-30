@@ -73,3 +73,10 @@ https://www.nvidia.com/en-us/learn/
 https://www.opengroup.org/certifications/openfair
 https://www.nist.gov/itl/ai-risk-management-framework
 https://genai.owasp.org/top-10-for-llm-applications-2026/
+https://learn.microsoft.com/en-us/entra/identity-platform/scenario-protected-web-api-overview
+https://learn.microsoft.com/en-us/azure/app-service/overview
+https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search
+https://learn.microsoft.com/en-us/azure/foundry/concepts/foundry-models-overview
+https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+https://learn.microsoft.com/en-us/azure/key-vault/general/overview
+https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview

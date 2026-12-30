@@ -220,3 +220,9 @@ test('every stage picture lights up in order, and stays still with motion off', 
     expect(await names(), stage.slug).toEqual(Array(count).fill('none'));
   }
 });
+
+test('the worked example links to the Pre-sales Toolkit and names Azure services', async ({ page }) => {
+  await page.goto('./example/');
+  await expect(page.locator('main').getByRole('link', { name: 'Pre-sales Toolkit' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'One way to build this on Azure' }).getByRole('row')).toHaveCount(7);
+});

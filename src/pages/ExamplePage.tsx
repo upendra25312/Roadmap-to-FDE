@@ -4,9 +4,11 @@ import { DecisionTree } from '../components/DecisionTree';
 import { Flow } from '../components/Flow';
 import { ArchitectureExplorer, ControlPlayground, SolutionChoice } from '../components/DecisionExercises';
 import { Link } from 'react-router-dom';
-import { PageHeader } from '../components/ui/Primitives';
+import { ExternalLink, PageHeader } from '../components/ui/Primitives';
+import { TableBox } from './path/shared';
 import { STAGES, stagePath } from '../data/stages';
 import { EXAMPLE_BEATS, EXAMPLE_WEEK } from '../data/stageExample';
+import { EXAMPLE_AZURE_CHECKED_ON } from '../data/verification';
 import { BLOCKING, CASES, EVAL_DATE, evaluate } from '../example/thinSlice';
 import type { StageId } from '../types/roadmap';
 
@@ -98,11 +100,25 @@ function Prototype() {
   );
 }
 
+const LEARN = 'https://learn.microsoft.com/en-us/';
+const azure = (name: string, path: string) => <ExternalLink href={LEARN + path}>{name}</ExternalLink>;
+const AZURE_ROWS: ReactNode[][] = [
+  ['Agent sign-in', azure('Microsoft Entra ID', 'entra/identity-platform/scenario-protected-web-api-overview'), 'Check the token in the backend and decide which accounts the agent may serve'],
+  ['Frontend and backend', <>{azure('Azure App Service', 'azure/app-service/overview')} or {azure('Azure Container Apps', 'azure/container-apps/overview')}</>, 'Keep access rules and policy in the backend'],
+  ['Retrieval', azure('Azure AI Search', 'azure/search/search-security-trimming-for-azure-search'), 'With security filters, apply the agent’s filter on every query and keep permissions current'],
+  ['Drafting model', azure('A model deployed in Microsoft Foundry', 'azure/foundry/concepts/foundry-models-overview'), 'Evaluate the generated answers on your own cases'],
+  ['Secrets', <>{azure('Managed identities', 'entra/identity/managed-identities-azure-resources/overview')} and {azure('Azure Key Vault', 'azure/key-vault/general/overview')}</>, 'Grant each identity only what it needs'],
+  ['Logs and traces', azure('Application Insights', 'azure/azure-monitor/app/app-insights-overview'), 'Instrument the code and keep customer text out of logs unless approved'],
+];
+
 function Build() {
   return (
     <>
       <ArchitectureExplorer />
       <Table label="Boundaries" head={['Part', 'Does', 'Does not']} rows={[['Frontend', 'Shows the draft, sources and escalation reason', 'Hold credentials or decide access'], ['Backend', 'Authenticates the agent, applies policy, logs the request', 'Trust account ids sent by the browser'], ['Retrieval', 'Returns only documents this agent may read for this account', 'Rely on the model to hide anything'], ['Tools', 'Read ticket data; propose a note', 'Send replies or change accounts']]} />
+      <h3>One way to build this on Azure</h3>
+      <p className="muted prose-width">A proposal for discussion, not something this example deployed. Microsoft pages read {EXAMPLE_AZURE_CHECKED_ON}.</p>
+      <TableBox stack label="One way to build this on Azure" head={['Part', 'Azure service to propose', 'Your application still has to']} rows={AZURE_ROWS} />
       <h3>Identity and authorisation</h3>
       <Flow steps={[
         { icon: KeyRound, label: 'Sign in', detail: 'The agent signs in; the backend validates the token.' },
@@ -200,6 +216,7 @@ export default function ExamplePage() {
           <li><strong>Illustrative design:</strong> authenticated backend, retrieval, model drafting, rollout and operating report.</li>
           <li><strong>Not implemented:</strong> production authentication, model calls, tool actions and customer deployment.</li>
         </ul>
+        <p>See this same engagement written up as pre-sales documents: <Link to="/resources/presales/" className="link">Pre-sales Toolkit</Link>.</p>
       </div>
       <nav aria-label="Stages in the example" className="flex flex-wrap gap-2">
         {STAGES.map((s) => (
