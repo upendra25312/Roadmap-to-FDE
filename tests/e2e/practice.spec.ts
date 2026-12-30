@@ -200,7 +200,7 @@ test('PRAC-03: /practice/ renders, persists readiness, switches architectures an
   const tables = await page.locator('.practice-panel [role="region"]:has(> table[role="table"])').evaluateAll((els) =>
     els.map((e) => ({ name: e.getAttribute('aria-label'), cell: getComputedStyle(e.querySelector('td')!).display, sideways: e.scrollWidth - e.clientWidth })),
   );
-  expect(tables).toHaveLength(13);
+  expect(tables).toHaveLength(15);
   expect(tables.filter((t) => t.cell !== 'block' || t.sideways > 0)).toEqual([]);
   // The calculator's short numeric table stays a table and still fits.
   expect(await page.getByRole('region', { name: 'Utilisation sensitivity table' }).evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
@@ -280,8 +280,8 @@ test('PRAC-07: readiness says so when an answer cannot be saved', async ({ page 
 test('PRAC-08: every RACI decision has all four parts and no role is both informed and involved', () => {
   const roles = PRACTICE_ROLES.map((r) => r.role);
   for (const row of PRACTICE_RACI) {
-    // One owner: a team role, or one person the customer names.
-    if (!roles.includes(row.accountable)) expect(row.accountable, row.decision).toMatch(/^[^/,&]+ \(Customer\)$/);
+    // One owner, and everyone who owns a decision is in the role list.
+    expect(roles, row.decision).toContain(row.accountable.replace(' (Customer)', ''));
     for (const role of [row.responsible, row.consulted, row.informed].join(', ').split(', ')) expect(roles, row.decision).toContain(role.replace(' (during hypercare)', ''));
     for (const value of [row.responsible, row.accountable, row.consulted, row.informed]) expect(value, row.decision).toBeTruthy();
     const involved = [row.responsible, row.accountable, row.consulted].join(', ').split(', ');

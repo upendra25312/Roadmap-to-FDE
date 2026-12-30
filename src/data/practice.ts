@@ -178,18 +178,9 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
 
 export const OPERATING_MODELS = [
   {
-    name: 'Vendor-led FDE',
-    builds: 'Vendor FDEs',
-    runs: 'Customer',
-    purpose: 'Accelerate adoption of a platform or frontier model inside strategic customer accounts and feed product gaps back to core R&D.',
-    ownership: 'Vendor FDEs lead early build; customer owns data access, security sign-off and Day-2 operations.',
-    commercial: 'Often bundled into strategic enterprise agreements or dedicated engineering engagements.',
-    ipAndData: 'Strict contractual boundary needed so customer failure logs do not train vendor products without consent.',
-    fit: 'New or rapidly evolving platforms where core product engineers are essential.',
-    limit: 'Risk of vendor lock-in and knowledge departure if customer engineers do not pair from week one.',
-  },
-  {
     name: 'Partner-led FDE',
+    you: 'A services firm delivering for clients',
+    watch: 'Dependency drags on unless handover drills are in the contract',
     builds: 'Partner pod',
     runs: 'Customer',
     purpose: 'Bridge model capabilities with complex enterprise estates, legacy APIs and multi-cloud governance.',
@@ -201,6 +192,8 @@ export const OPERATING_MODELS = [
   },
   {
     name: 'Enterprise-led FDE',
+    you: 'An enterprise building your own capability',
+    watch: 'Without executive backing, engineers get pulled into ticket support',
     builds: 'Internal FDE pod',
     runs: 'Product / SRE teams',
     purpose: 'Establish an internal rapid-deployment unit that embeds with business units to ship and hand over AI systems.',
@@ -210,6 +203,19 @@ export const OPERATING_MODELS = [
     fit: 'Large enterprises with repeated AI demand across business units and strict data-residency rules.',
     limit: 'Requires executive air-cover so FDEs are not pulled into permanent business-as-usual ticket support.',
   },
+  {
+    name: 'Vendor-led FDE',
+    you: 'A platform or model vendor',
+    watch: 'Lock-in, unless customer engineers pair from week one',
+    builds: 'Vendor FDEs',
+    runs: 'Customer',
+    purpose: 'Accelerate adoption of a platform or frontier model inside strategic customer accounts and feed product gaps back to core R&D.',
+    ownership: 'Vendor FDEs lead early build; customer owns data access, security sign-off and Day-2 operations.',
+    commercial: 'Often bundled into strategic enterprise agreements or dedicated engineering engagements.',
+    ipAndData: 'Strict contractual boundary needed so customer failure logs do not train vendor products without consent.',
+    fit: 'New or rapidly evolving platforms where core product engineers are essential.',
+    limit: 'Risk of vendor lock-in and knowledge departure if customer engineers do not pair from week one.',
+  },
 ];
 
 export const PRACTICE_ROLES = [
@@ -218,6 +224,10 @@ export const PRACTICE_ROLES = [
   { role: 'AI / Software Engineer', group: 'Dedicated pod', allocation: '1–2 per pod', owns: 'Application code, retrieval, tool contracts, automated evaluation.' },
   { role: 'Data Engineer', group: 'Dedicated pod (or shared)', allocation: 'As data complexity requires', owns: 'Pipelines, data quality, permission metadata, freshness SLAs.' },
   { role: 'Business Product Owner', group: 'Customer-provided', allocation: 'Named from day 1', owns: 'Outcome metric, priority calls, UAT sign-off, adoption.' },
+  { role: 'Data Owner', group: 'Customer-provided', allocation: 'Named before data access', owns: 'Data access and classification authorisation.' },
+  { role: 'Risk Owner', group: 'Customer-provided', allocation: 'Named before launch', owns: 'Residual risk acceptance.' },
+  { role: 'Release Approver', group: 'Customer-provided', allocation: 'Named before launch', owns: 'Production release gate sign-off.' },
+  { role: 'Operational Owner', group: 'Customer-provided', allocation: 'Named before launch', owns: 'Operator adoption, workflow change and Day-2 handover sign-off.' },
   { role: 'Enterprise Architect', group: 'Shared specialist', allocation: 'Governance & target state', owns: 'Enterprise standards, cross-system alignment, portfolio governance.' },
   { role: 'Solution Architect', group: 'Shared specialist', allocation: 'Design & gate reviews', owns: 'Workload ADRs, integration boundaries, non-functional trade-offs.' },
   { role: 'Cloud Platform Engineer', group: 'Shared specialist', allocation: 'Landing zone & CI/CD', owns: 'Terraform IaC, identity/networking, container runtime.' },
@@ -774,7 +784,7 @@ ${SERVICE_PORTFOLIO.map((s) => `## ${s.name}\n- Buyer: ${s.buyer}\n- Commercial:
     filename: 'fde-operating-model-raci.md',
     summary: 'Decision-rights matrix assigning one Accountable owner per material decision across Discover → Operate.',
     content: `# FDE Operating Model & RACI Matrix (v1.0)
-Note: Illustrative model. Responsible does the work; one Accountable owner decides; Consulted is asked before; Informed is told after. (Customer) marks a person the customer names. Adjust to your customer's governance.
+Note: Illustrative model. Responsible does the work; one Accountable owner decides; Consulted is asked before; Informed is told after. (Customer) marks a person the customer names. This version assumes a partner-led engagement: your SRE / Managed Services Lead owns incidents only if the customer buys managed operations from you. Adjust to your customer's governance.
 
 ${PRACTICE_RACI.map((r) => `### ${r.decision} (${r.stage})\n- Responsible: ${r.responsible}\n- Accountable: ${r.accountable}\n- Consulted: ${r.consulted}\n- Informed: ${r.informed}`).join('\n\n')}`,
   },

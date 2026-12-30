@@ -273,7 +273,6 @@ svg.tile-icon { padding: 0.2rem; }
 
 /* Operating models: the hand-over line draws once, from the builder to the operator. */
 @media (prefers-reduced-motion: no-preference) {
-  .handover { transform-origin: left; animation: rail-x 0.7s ease var(--delay, 0s) backwards; }
 }
 
 /* Practice lifecycle: one pass, once seen. Icons arrive in turn as the bar fills. The text never hides. */

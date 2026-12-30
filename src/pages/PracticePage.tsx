@@ -1,6 +1,6 @@
-import { useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from 'react';
+import { useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Award, Boxes, Building2, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleX, ClipboardCheck, Code2, GraduationCap, Hammer, Handshake, KeyRound, Lock, Route, ShieldCheck, Target, TriangleAlert, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, Award, ChevronsDownUp, ChevronsUpDown, CircleCheck, CircleX, ClipboardCheck, Code2, GraduationCap, Hammer, Route, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import { Flow } from '../components/Flow';
 import { GlowIcon } from '../components/GlowIcon';
 import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArchitectureDiagrams';
@@ -71,15 +71,6 @@ const TALENT_PATH = [
   { icon: Hammer, label: '3. Build proof', detail: '6 evidence projects', to: '/path/projects/' },
   { icon: Award, label: '4. Pick credentials', detail: 'Full certification registry', to: '/path/credentials/' },
 ];
-
-// Same order as OPERATING_MODELS.
-const MODEL_ICONS = [Boxes, Handshake, Building2];
-const MODEL_FACTS = [
-  ['Ownership', KeyRound, 'ownership'],
-  ['IP & data', Lock, 'ipAndData'],
-  ['Fit', Target, 'fit'],
-  ['Limitation', TriangleAlert, 'limit'],
-] as const;
 
 const noSubscribe = () => () => {};
 
@@ -266,62 +257,32 @@ export default function PracticePage() {
       </div>
 
       <div {...panel('operating')}>
-      {/* Section 3: Operating model and organizational design */}
+      {/* Section 3: operating model */}
       <section id="operating-model" tabIndex={-1} aria-labelledby="op-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="op-h">3. Operating model and organisational design</h2>
+        <h2 id="op-h">3. Who builds it, who runs it and who decides?</h2>
         <p className="prose-width">
-          <strong>Key decision:</strong> Pick Vendor-led, Partner-led or Enterprise-led FDE based on where IP,
-          domain context and Day-2 operations must live—and assign exactly one accountable owner per decision.
+          <strong>Key decision:</strong> choose who builds the system and who runs it afterwards. Then give every
+          decision exactly one accountable owner.
         </p>
 
-        <ul className="seq grid gap-3 md:grid-cols-3">
-          {OPERATING_MODELS.map((m, i) => (
-            <li
-              key={m.name}
-              data-seq
-              className="card flex flex-col gap-3 !p-4 text-sm"
-              style={{ '--delay': `${i * 0.5}s` } as CSSProperties}
-            >
-              <div className="flex items-center gap-3">
-                <GlowIcon icon={MODEL_ICONS[i]} />
-                <h3 className="!text-base">{m.name}</h3>
-              </div>
-              <p>{m.purpose}</p>
-              <div className="flex items-end gap-2 rounded-lg bg-[var(--bg-elevated)] p-2.5 text-xs">
-                <div>
-                  <p className="muted">Builds</p>
-                  <p className="font-semibold">{m.builds}</p>
-                </div>
-                <div aria-hidden="true" className="mb-1.5 flex min-w-8 flex-1 items-center text-[var(--accent)]">
-                  <span className="handover h-0.5 flex-1 bg-current" style={{ '--delay': `${i * 0.5 + 0.2}s` } as CSSProperties} />
-                  <ArrowRight className="-ml-1 h-3.5 w-3.5" />
-                </div>
-                <div className="text-right">
-                  <p className="muted">Runs it after</p>
-                  <p className="font-semibold">{m.runs}</p>
-                </div>
-              </div>
-              <dl className="space-y-2.5 text-xs">
-                {MODEL_FACTS.map(([label, icon, key]) => {
-                  const Icon = icon;
-                  return (
-                    <div key={key} className="relative pl-6">
-                      <dt className="font-semibold">
-                        <Icon aria-hidden="true" className="absolute left-0 top-0.5 h-4 w-4 text-[var(--accent)]" />
-                        {label}
-                      </dt>
-                      <dd className="muted">{m[key]}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </li>
-          ))}
-        </ul>
+        <TableBox
+          stack
+          label="Which operating model fits you"
+          head={['If you are', 'Model', 'Builds', 'Runs it after', 'Watch out for']}
+          rows={OPERATING_MODELS.map((m) => [m.you, <strong>{m.name}</strong>, m.builds, m.runs, m.watch])}
+        />
+        <Disclosure title={`Full comparison of the ${OPERATING_MODELS.length} operating models`}>
+          <TableBox
+            stack
+            label="Operating models compared in full"
+            head={['Model', 'Purpose', 'Ownership', 'IP and data', 'Where it fits', 'Limitation']}
+            rows={OPERATING_MODELS.map((m) => [m.name, m.purpose, m.ownership, m.ipAndData, m.fit, m.limit])}
+          />
+        </Disclosure>
 
         <PracticeOperatingDiagram />
 
-        <Disclosure title={`Role allocation & pod structure (${PRACTICE_ROLES.length} roles)`}>
+        <Disclosure title={`Roles (${PRACTICE_ROLES.length})`}>
           <TableBox
             stack
             label="Practice roles and allocation table"
@@ -334,6 +295,10 @@ export default function PracticePage() {
           <p className="muted mb-2 text-xs">
             Illustrative model: Responsible does the work, one Accountable owner decides, Consulted is asked before and
             Informed is told after. “(Customer)” marks a person the customer names. Actual accountability depends on customer governance and SOW terms.
+          </p>
+          <p className="muted mb-2 text-xs">
+            This version assumes a partner-led engagement. Your SRE / Managed Services Lead owns incidents only if the
+            customer buys managed operations from you. Otherwise the customer’s operations team takes this over at handover.
           </p>
           <TableBox
             stack
