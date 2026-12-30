@@ -95,14 +95,13 @@ export const DELIVERY_MODEL_COMPARISON = [
 export interface PracticeEcosystem {
   id: string;
   name: string;
-  modelSummary: string;
-  partnerMechanism: string;
-  individualVsOrg: string;
-  engineeringFocus: string;
-  commercialImplications: string;
-  restrictions: string;
-  classification: EvidenceClassification;
+  join: string;
+  firm: string;
+  people: string;
+  summary: string;
+  limit: string;
   url: string;
+  also?: { label: string; url: string };
   verifiedOn: string;
 }
 
@@ -110,119 +109,70 @@ export const PRACTICE_ECOSYSTEMS: PracticeEcosystem[] = [
   {
     id: 'microsoft',
     name: 'Microsoft',
-    modelSummary: 'Partner-led Frontier Transformation: the Frontier Partner specialization validates partners who design, build, deploy, govern and secure AI agents across the Microsoft stack.',
-    partnerMechanism: 'Frontier Partner specialization, applied for in Partner Center.',
-    individualVsOrg: 'Individual: Frontier Transformation Engineer badge. Organisation: four prerequisite specializations, five badge holders, three DP-600 certification holders and a third-party audit.',
-    engineeringFocus: 'Delivery capability across design, build, deploy, govern, secure and operate.',
-    commercialImplications: 'The specialization validates capability; it does not by itself guarantee demand.',
-    restrictions: 'Requirements must be met under one Partner Global Account, as announced on 30 September 2026.',
-    classification: 'Official program requirement',
+    join: 'Yes. Enrol in Partner Center',
+    firm: 'Four earlier specialisations and a third-party audit',
+    people: 'Five Frontier Transformation Engineer badges and three DP-600 certifications',
+    summary: 'The Frontier Partner specialization is for firms that design, build, deploy, govern and secure AI agents on Microsoft platforms.',
+    limit: 'All requirements must be met under one Partner Global Account (announced 30 September 2026). Holding it does not guarantee customer demand.',
     url: 'https://techcommunity.microsoft.com/blog/specialization-blog/now-live-earn-the-frontier-partner-specialization/4560493',
+    also: { label: 'Example: Persistent Systems announced an FDE programme with Microsoft', url: 'https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry-to-accelerate-enterprise-agentic-ai-adoption-302953789.html' },
     verifiedOn: PRACTICE_VERIFIED_ON,
   },
   {
     id: 'aws',
     name: 'AWS',
-    modelSummary: 'Formalised AWS Forward Deployed Engineering (FDE) Competency for Services Partners deploying production agentic AI.',
-    partnerMechanism: 'AWS Partner Network (APN) FDE Competency Specialization (Services Partners).',
-    individualVsOrg: 'Individual: AWS Partner FDE credentials via AWS Skill Builder hands-on assessments. Organisation: Advanced or Premier APN tier + AWS AI Competency + AWS Data Competency + audited customer deployments.',
-    engineeringFocus: '45–90 day pilot-to-production sprints using Amazon Bedrock AgentCore, custom harnesses and AI observability.',
-    commercialImplications: 'Signals audited production track record to buyers; requires prior investment in two prerequisite competencies.',
-    restrictions: 'Restricted to Advanced/Premier APN Services Partners with verified production customer references.',
-    classification: 'Official program requirement',
-    url: 'https://aws.amazon.com/partners/programs/specializations/forward-deployed-engineering/',
+    join: 'Yes, from the Advanced or Premier tier',
+    firm: 'AWS AI and Data Competencies, plus proven customer work',
+    people: 'AWS Partner FDE credentials, earned in AWS Skill Builder',
+    summary: 'The AWS Forward Deployed Engineering Competency is for Services Partners putting agentic AI into production. Engagements are designed to take 45 to 90 days.',
+    limit: 'Two earlier competencies come first, so plan for that groundwork.',
+    url: 'https://aws.amazon.com/blogs/apn/aws-forward-deployed-engineering-competency/',
     verifiedOn: PRACTICE_VERIFIED_ON,
   },
   {
     id: 'google-cloud',
     name: 'Google Cloud',
-    modelSummary: 'Partner-ecosystem delivery of the "agentic enterprise" combining Gemini models, Vertex AI, A2A and MCP protocols.',
-    partnerMechanism: 'Google Cloud Partner Advantage, agentic AI competencies and partner innovation co-investment.',
-    individualVsOrg: 'Individual: Professional Machine Learning Engineer and Professional Agentic Architect tracks. Organisation: Partner tier and validated customer architecture.',
-    engineeringFocus: 'Interoperable multi-agent protocols (A2A, MCP), BigQuery/Workspace grounding and native Gemini integration on partner data platforms.',
-    commercialImplications: 'Emphasises cross-system agent interoperability; buyers still need explicit portability tests if switching models.',
-    restrictions: 'Partner co-investment and early model access programmes depend on partner tier and regional availability.',
-    classification: 'Announced program',
+    join: 'Yes, through Google Cloud Partner Network',
+    firm: 'Not stated',
+    people: 'Not stated',
+    summary: 'Google Cloud announced a new partner programme, and teams of its own forward deployed engineers who work with global consulting firms.',
+    limit: 'Those engineers go to a subset of global partners. The announcement does not say how partners are chosen.',
     url: 'https://cloud.google.com/blog/topics/partners/how-google-cloud-partner-ecosystem-is-building-the-agentic-enterprise',
     verifiedOn: PRACTICE_VERIFIED_ON,
   },
   {
     id: 'openai',
     name: 'OpenAI',
-    modelSummary: 'Direct OpenAI FDE teams embed with strategic customers, alongside the OpenAI Deployment Company and Frontier Alliance Partners.',
-    partnerMechanism: 'Multi-year Frontier Alliance partnerships with global consultancies (BCG, McKinsey / QuantumBlack, Accenture, Capgemini) plus OpenAI Deployment Company.',
-    individualVsOrg: 'No open public third-party FDE partner certification; OpenAI Academy badges are explicitly not formal certifications.',
-    engineeringFocus: 'Turning frontier model capabilities and the Frontier platform into reliable workflows with evaluation harnesses and CRM/data integration.',
-    commercialImplications: 'Alliance partners build dedicated practice groups using co-developed FDE playbooks; smaller boutiques cannot join the founding alliance directly.',
-    restrictions: 'Frontier Alliance is a closed set of named global consulting alliances; direct OpenAI FDE engagement is reserved for strategic accounts.',
-    classification: 'Announced partnership',
+    join: 'No open application: four named consultancies',
+    firm: 'Not published',
+    people: 'Teams certified on OpenAI technology',
+    summary: 'OpenAI announced multi-year Frontier Alliances with BCG, McKinsey, Accenture and Capgemini, and separately runs the OpenAI Deployment Company.',
+    limit: 'Other firms are not offered a way to apply. The announcement says to contact your OpenAI team.',
     url: 'https://openai.com/index/frontier-alliance-partners/',
     verifiedOn: PRACTICE_VERIFIED_ON,
   },
   {
     id: 'anthropic',
     name: 'Anthropic',
-    modelSummary: 'Claude Partner Network (Services Track) pairing model engineering with GSI delivery alliances.',
-    partnerMechanism: 'Claude Partner Network (e.g., alliance with DXC Technology).',
-    individualVsOrg: 'Claude certifications (Associate, Developer, Architect) are restricted to organisations enrolled in the Claude Partner Network.',
-    engineeringFocus: 'Integrating Claude into regulated, legacy IT estates (e.g., DXC OASIS managed-services orchestration and security initiatives).',
-    commercialImplications: 'Strong emphasis on regulated industries and code-assisted delivery; certification access is gated by partner membership.',
-    restrictions: 'Claude Partner Network membership required for official Claude certifications.',
-    classification: 'Announced partnership',
+    join: 'Yes. Free and open to any firm bringing Claude to market',
+    firm: 'Membership of the Claude Partner Network',
+    people: 'Claude certifications, open to member organisations only',
+    summary: 'The Claude Partner Network is Anthropic\u2019s programme for organisations bringing Claude to market.',
+    limit: 'The announcement does not say what a firm needs to appear in the partner directory.',
     url: 'https://www.anthropic.com/news/claude-partner-network',
     verifiedOn: PRACTICE_VERIFIED_ON,
   },
   {
     id: 'databricks',
     name: 'Databricks',
-    modelSummary: 'Data-first FDE model embedding engineers directly on the Databricks Data + AI Platform.',
-    partnerMechanism: 'Databricks Forward Deployed Engineering & Professional Services plus Consulting Partner ecosystem.',
-    individualVsOrg: 'Individual: Databricks Certified Generative AI Engineer Associate. Organisation: Databricks Partner tiers and joint cloud alliances (e.g., native Gemini on Databricks).',
-    engineeringFocus: 'Data and AI engineering on the customer\'s Databricks platform.',
-    commercialImplications: 'Best suited when data quality and governance are the primary bottleneck; presupposes lakehouse adoption.',
-    restrictions: 'Customer engagements assume Databricks Data + AI Platform as the core data and governance plane.',
-    classification: 'Verified external fact',
-    url: 'https://www.databricks.com/forward-deployed-engineering',
+    join: 'Yes, as a consulting and system integrator partner',
+    firm: 'Signed agreements to start; Gold adds a specialisation, certified people and customer stories',
+    people: 'No certification named',
+    summary: 'Databricks sells its own forward deployed engineering and works with partners where needed.',
+    limit: 'Work assumes the customer uses the Databricks platform.',
+    url: 'https://www.databricks.com/partners/partner-program',
+    also: { label: 'Databricks forward deployed engineering', url: 'https://www.databricks.com/forward-deployed-engineering' },
     verifiedOn: PRACTICE_VERIFIED_ON,
-  },
-];
-
-export const PRACTICE_CASE_EVIDENCE = [
-  {
-    partner: 'Persistent Systems + Microsoft Foundry',
-    model: 'Partner-led FDE',
-    objective: 'Announced FDE programme integrated with Microsoft Foundry, Copilot Studio, Agent Framework and GitHub to move pilots into governed production.',
-    scope: 'Embedded engineering teams addressing HR, finance, supply chain and customer-service workflow friction.',
-    classification: 'Announced program' as EvidenceClassification,
-    limitation: 'Press announcement of programme launch; does not constitute independent audit of customer production outcomes.',
-    url: 'https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry-to-accelerate-enterprise-agentic-ai-adoption-302953789.html',
-  },
-  {
-    partner: 'AWS FDE Competency Launch Partners (PwC, Caylent, NTT Data, SoftwareOne)',
-    model: 'Partner-led FDE',
-    objective: 'Validated Services Partners delivering 45–90 day production agentic AI sprints on Amazon Bedrock AgentCore.',
-    scope: 'Requires prior AWS AI + Data Competencies, Skill Builder FDE credentials and audited customer deployments.',
-    classification: 'Official program requirement' as EvidenceClassification,
-    limitation: 'Competency badge verifies baseline audited delivery at assessment time; individual engagement outcomes still depend on buyer scope.',
-    url: 'https://aws.amazon.com/blogs/apn/aws-forward-deployed-engineering-competency/',
-  },
-  {
-    partner: 'OpenAI + Frontier Alliance (BCG, McKinsey, Accenture, Capgemini)',
-    model: 'Hybrid vendor + GSI FDE',
-    objective: 'Co-delivering OpenAI Frontier platform deployments by pairing OpenAI FDEs with GSI change management and systems integration.',
-    scope: 'Workflow redesign, CRM/data integration and certified practice groups.',
-    classification: 'Announced partnership' as EvidenceClassification,
-    limitation: 'Multi-year alliance announcement; commercial terms and realised customer ROI are not publicly disclosed.',
-    url: 'https://openai.com/index/frontier-alliance-partners/',
-  },
-  {
-    partner: 'DXC Technology + Anthropic',
-    model: 'Partner-led FDE',
-    objective: 'Training Claude-certified FDEs to deploy Claude and DXC OASIS inside regulated banking, insurance, aviation and public-sector estates.',
-    scope: 'Legacy estate integration, AI-assisted engineering and Project Glasswing security collaboration.',
-    classification: 'Announced partnership' as EvidenceClassification,
-    limitation: 'Vendor-reported engineering velocity gains on internal platforms; customer-specific production metrics are not independently audited.',
-    url: 'https://www.anthropic.com/news/dxc-anthropic-alliance',
   },
 ];
 
@@ -690,24 +640,24 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
   },
   {
     id: 'CLM-02',
-    claim: 'AWS Forward Deployed Engineering Competency requires Advanced or Premier APN tier, AWS AI and Data Competencies, Skill Builder FDE credentials and audited production deployments.',
+    claim: 'AWS Forward Deployed Engineering Competency requires Advanced or Premier APN tier, AWS AI and Data Competencies and Skill Builder FDE credentials; partners are assessed on proven customer engagements.',
     section: 'Section 2: Vendor ecosystems',
     classification: 'Official program requirement',
     publisher: 'Amazon Web Services',
-    url: 'https://aws.amazon.com/partners/programs/specializations/forward-deployed-engineering/',
+    url: 'https://aws.amazon.com/blogs/apn/aws-forward-deployed-engineering-competency/',
     verifiedOn: PRACTICE_VERIFIED_ON,
     scope: 'AWS Services Partners.',
     reviewCadence: 'Quarterly',
   },
   {
     id: 'CLM-03',
-    claim: 'Google Cloud partner ecosystem supports the agentic enterprise via Partner Advantage, Gemini/Vertex AI, A2A and MCP protocols.',
+    claim: 'Google Cloud announced the Google Cloud Partner Network and new teams of Google forward deployed engineers working with global consulting firms.',
     section: 'Section 2: Vendor ecosystems',
     classification: 'Announced program',
     publisher: 'Google Cloud',
     url: 'https://cloud.google.com/blog/topics/partners/how-google-cloud-partner-ecosystem-is-building-the-agentic-enterprise',
     verifiedOn: PRACTICE_VERIFIED_ON,
-    scope: 'Partner tier and regional availability apply.',
+    scope: 'Embedded engineers go to a subset of global partners.',
     reviewCadence: 'Quarterly',
   },
   {
@@ -746,7 +696,7 @@ export const PRACTICE_EVIDENCE_REGISTER: PracticeEvidenceClaim[] = [
   {
     id: 'CLM-07',
     claim: 'Persistent Systems launched an FDE programme integrated with Microsoft Foundry, Copilot Studio, Agent Framework and GitHub.',
-    section: 'Section 2: Case evidence',
+    section: 'Section 2: Vendor ecosystems',
     classification: 'Announced program',
     publisher: 'Persistent Systems',
     url: 'https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry-to-accelerate-enterprise-agentic-ai-adoption-302953789.html',

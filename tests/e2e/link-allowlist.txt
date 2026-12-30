@@ -54,3 +54,5 @@ https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-archi
 
 https://www.prnewswire.com/news-releases/persistent-launches-forward-deployed-engineering-program-integrated-with-microsoft-foundry-to-accelerate-enterprise-agentic-ai-adoption-302953789.html
 https://techcommunity.microsoft.com/blog/specialization-blog/now-live-earn-the-frontier-partner-specialization/4560493
+https://www.databricks.com/partners/partner-program
+https://aws.amazon.com/blogs/apn/aws-forward-deployed-engineering-competency/

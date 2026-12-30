@@ -7,7 +7,7 @@ import { PracticeArchitectureDiagrams } from '../components/practice/PracticeArc
 import { PracticeEconomicsCalculator } from '../components/practice/PracticeEconomicsCalculator';
 import { PracticeOperatingDiagram } from '../components/practice/PracticeOperatingDiagram';
 import { PracticeReadinessAssessment } from '../components/practice/PracticeReadinessAssessment';
-import { Badge, CopyButton, Disclosure, DownloadButton, ExternalLink } from '../components/ui/Primitives';
+import { CopyButton, Disclosure, DownloadButton, ExternalLink } from '../components/ui/Primitives';
 import { useApp } from '../context/app';
 import {
   AUDIENCE_JOURNEYS,
@@ -18,7 +18,6 @@ import {
   NINETY_DAY_ROADMAP,
   OPERATING_MODELS,
   PRACTICE_ACCELERATORS,
-  PRACTICE_CASE_EVIDENCE,
   PRACTICE_CERTIFICATIONS,
   PRACTICE_ECOSYSTEMS,
   PRACTICE_EVIDENCE_REGISTER,
@@ -232,65 +231,36 @@ export default function PracticePage() {
         </Disclosure>
       </section>
 
-      {/* Section 2: Market intelligence and vendor ecosystems */}
+      {/* Section 2: partner programmes */}
       <section id="ecosystems" tabIndex={-1} aria-labelledby="eco-h" className="space-y-4 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
-        <h2 id="eco-h">2. Market intelligence and vendor ecosystems</h2>
-        <p className="muted prose-width text-sm">
-          <strong>What is changing:</strong> Major cloud and model providers are formalising partner FDE programmes.
-          Keep the core operating model vendor-neutral, and separate platform usage, individual credentials,
-          organisation-level specialisations, co-sell eligibility and marketplace listings. Last verified{' '}
-          {PRACTICE_VERIFIED_ON}.
+        <h2 id="eco-h">2. Which partner programmes can you join?</h2>
+        <p className="prose-width">
+          <strong>My advice:</strong> start with the platform your customers already run, and keep your operating model
+          vendor-neutral. No programme or listing guarantees demand. Checked {PRACTICE_VERIFIED_ON}.
         </p>
+        <TableBox
+          stack
+          label="Vendor partner programmes compared"
+          head={['Vendor', 'Can a services firm join?', 'What the firm needs', 'What people need']}
+          rows={PRACTICE_ECOSYSTEMS.map((eco) => [eco.name, eco.join, eco.firm, eco.people])}
+        />
+        <h3 className="!text-base">Details and official sources</h3>
         <div className="space-y-2">
           {PRACTICE_ECOSYSTEMS.map((eco) => (
-            <Entry
-              key={eco.id}
-              id={`eco-${eco.id}`}
-              title={eco.name}
-              note={eco.classification}
-             
-            >
-              <Facts
-                items={[
-                  ['Documented approach', eco.modelSummary],
-                  ['Partner mechanism', eco.partnerMechanism],
-                  ['Individual vs. org', eco.individualVsOrg],
-                  ['Engineering focus', eco.engineeringFocus],
-                  ['Commercial notes', eco.commercialImplications],
-                  ['Restrictions', eco.restrictions],
-                  ['Verified on', eco.verifiedOn],
-                ]}
-              />
+            <Entry key={eco.id} id={`eco-${eco.id}`} title={eco.name}>
+              <p>{eco.summary}</p>
+              <p className="muted">{eco.limit}</p>
               <p>
                 <ExternalLink href={eco.url}>Official source for {eco.name}</ExternalLink>
               </p>
+              {eco.also && (
+                <p>
+                  <ExternalLink href={eco.also.url}>{eco.also.label}</ExternalLink>
+                </p>
+              )}
             </Entry>
           ))}
         </div>
-
-        <Disclosure title="Case evidence: announced partner & alliance programmes">
-          <p className="muted mb-3 text-xs">
-            An announced programme or marketplace listing is not proof of customer production outcomes or guaranteed
-            procurement demand.
-          </p>
-          <div className="space-y-3">
-            {PRACTICE_CASE_EVIDENCE.map((c) => (
-              <div key={c.partner} className="rounded-lg border border-[var(--border-subtle)] p-3 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <strong>{c.partner}</strong>
-                  <Badge tone="neutral">{c.classification}</Badge>
-                </div>
-                <p className="mt-1">{c.objective}</p>
-                <p className="muted mt-1 text-xs">
-                  <strong>Scope:</strong> {c.scope} · <strong>Limitation:</strong> {c.limitation}
-                </p>
-                <p className="mt-1 text-xs">
-                  <ExternalLink href={c.url}>Primary announcement / source</ExternalLink>
-                </p>
-              </div>
-            ))}
-          </div>
-        </Disclosure>
       </section>
 
       </div>
