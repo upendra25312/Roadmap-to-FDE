@@ -544,7 +544,7 @@ export default function PracticePage() {
       <section id="evidence-register" tabIndex={-1} aria-labelledby="ev-h" className="space-y-3 scroll-mt-24 border-t border-[var(--border-subtle)] pt-8">
         <h2 id="ev-h">Claim-to-source evidence register</h2>
         <p className="muted prose-width text-sm">
-          Material external claims are separated from proposed reference models and checked against primary sources.
+          Material external claims are separated from proposed reference models and checked against primary sources, unless marked Not confirmed.
         </p>
         <Disclosure title={`Show the register (${PRACTICE_EVIDENCE_REGISTER.length} claims)`}>
           <TableBox
