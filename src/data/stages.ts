@@ -132,6 +132,7 @@ export const STAGES: StageData[] = [
     summary: 'Connect the solution to the customer’s systems.',
     tagline: 'Connect real systems',
     fieldStories: [
+      { title: 'Enterprise AI Architecture Patterns: From Business Workflow to Solution Blueprint', date: 'Dec 31, 2026', readTime: '7 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-12-31-ai-architecture-patterns-before-you-say-agent.html' },
       { title: 'Who Is Your AI Agent, Really? The Zero Standing Privilege Fix for Agentic AI', date: 'Jul 14, 2026', readTime: '9 min read', url: 'https://portfolio.upendrakumar.com/blog/2026-07-14-ai-agent-zero-standing-privilege.html' },
       { title: 'The Universal Translator: Rewiring AI with MCP', date: 'Dec 27, 2025', readTime: '12 min read', url: 'https://portfolio.upendrakumar.com/blog/2025-12-27-model-context-protocol.html' },
     ],

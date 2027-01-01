@@ -15,7 +15,7 @@ test('XL-01: each stage page links to its field stories in the same tab', async 
     }
     total += stage.fieldStories!.length;
   }
-  expect(total).toBe(9);
+  expect(total).toBe(10);
 });
 
 test('XL-02: the way back to the portfolio is in the header, or in the menu on a phone', async ({ page }) => {
