@@ -54,6 +54,11 @@ export function ResourceLoading({ weekly, input, onInput, announce }: {
         ))}
       </dl>
 
+      <p className="prose-width text-sm">
+        This example assumes your company provides the Customer Success / Adoption Lead. The Practice roles table allows either
+        side, so if the customer provides this role, move its hours to customer time.
+      </p>
+
       <TableBox
         stack
         label="Effort totals by phase"
@@ -92,6 +97,21 @@ export function ResourceLoading({ weekly, input, onInput, announce }: {
         <Link to="/resources/calculator/" className="link">cost-per-task calculator</Link>. Role names follow the{' '}
         <Link to="/practice/#operating-model" className="link">Practice roles table</Link>; the business or domain consultant,
         FinOps analyst and pilot users are added for this example.
+      </p>
+
+      <h3 className="!text-lg">We are paying for an FDE. Why pay for other roles?</h3>
+      <p className="prose-width text-sm">
+        An FDE’s work overlaps with other roles but does not replace them all. The FDE leads and covers what one person safely can.
+      </p>
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        <li><strong>Time:</strong> one person cannot supply all the hours a build needs.</li>
+        <li><strong>Independent checks:</strong> the builder should not be the only one approving security or release.</li>
+        <li><strong>Depth:</strong> hard security, data or cloud problems can still need a specialist.</li>
+        <li><strong>Customer decisions:</strong> only your own people can grant data access, accept business risk and approve the release.</li>
+      </ul>
+      <p className="prose-width text-sm">
+        Do not pay twice for the same task: each added role should show what it does and for how many hours. A small prototype with
+        sample data may need only one or two people.
       </p>
 
       <h3 className="!text-lg">Review after discovery</h3>
