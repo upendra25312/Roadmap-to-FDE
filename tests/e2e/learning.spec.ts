@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { STAGES } from '../../src/data/stages';
 import { PRESALES_ARTIFACTS } from '../../src/data/presales';
+import { LOADING_ROLES, PHASES, totals } from '../../src/data/resourceLoading';
 import { TEMPLATES } from '../../src/data/templates';
 import { STAGE_LEARNING } from '../../src/data/stageLearning';
 
@@ -36,7 +37,8 @@ test.describe('core learning without JavaScript', () => {
   });
 });
 
-test('optional toolkit is deep linked, searchable, and has eight complete artifacts', async ({ page }) => {
+test('optional toolkit is deep linked, searchable, and has nine complete artifacts', async ({ page }) => {
+  expect(PRESALES_ARTIFACTS).toHaveLength(9);
   await page.goto('./resources/presales/#proof-of-value-charter');
   await expect(page.locator('#proof-of-value-charter')).toBeInViewport();
   for (const artifact of PRESALES_ARTIFACTS) {
@@ -48,6 +50,42 @@ test('optional toolkit is deep linked, searchable, and has eight complete artifa
   await page.getByRole('button', { name: /Search/ }).first().click();
   await page.getByRole('textbox', { name: /Search/ }).fill('qualification brief');
   await expect(page.getByText('Qualification brief').first()).toBeVisible();
+});
+
+test('resource loading keeps customer hours out of the vendor total and downloads CSV', async ({ page }) => {
+  // Independent of the page's own arithmetic: sum weeks x hours x FTE from the role data.
+  const sum = (customer: boolean) =>
+    LOADING_ROLES.filter((r) => (r.by === 'Customer') === customer)
+      .reduce((total, r) => total + r.cells.reduce((s, [fte], i) => s + PHASES[i].weeks * 40 * fte, 0), 0);
+  const [vendor, customer] = [Math.round(sum(false)), Math.round(sum(true))];
+  expect(totals(40)).toMatchObject({ vendor, customer });
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('./practice/#operating-model');
+  await page.getByText(/^Roles \(/).click();
+  await page.getByRole('link', { name: 'Resource loading by phase (synthetic example)' }).click();
+  const section = page.locator('#resource-loading');
+  await expect(section).toBeInViewport();
+  await expect(section).toContainText('7 of 9');
+  const all = section.getByRole('region', { name: 'Effort totals by phase' }).getByRole('row').last();
+  await expect(all.getByRole('cell').nth(3)).toHaveText(String(vendor));
+  await expect(all.getByRole('cell').nth(4)).toHaveText(String(customer));
+
+  await section.getByLabel('Weekly hours per FTE (assumption)').fill('20');
+  await expect(all.getByRole('cell').nth(3)).toHaveText(String(vendor / 2));
+  await section.getByText('Build: 6 weeks').click();
+  await expect(section.getByRole('region', { name: 'Build loading by role' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  for (const [name, file] of [['template', 'template'], ['example', 'synthetic-example']]) {
+    const started = page.waitForEvent('download');
+    await section.getByRole('button', { name: `Download ${name} (CSV)` }).press('Enter');
+    const download = await started;
+    expect(download.suggestedFilename()).toBe(`presales-resource-loading-${file}.csv`);
+    const csv = readFileSync(await download.path(), 'utf8');
+    expect(csv.split('\r\n')).toHaveLength(1 + PHASES.length * LOADING_ROLES.length);
+    if (name === 'example') expect(csv).toContain('"Discover","FDE Lead","Delivery team","3","20","0.8","48"');
+  }
 });
 
 test('control demo exposes identity, source, decision, limitation, and reset', async ({ page }) => {

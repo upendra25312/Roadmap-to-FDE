@@ -39,7 +39,8 @@ function assemble(kind: ArtifactKind, intro: string[], fields: string[], checks:
 
 export function presalesDoc(artifact: PresalesArtifact, kind: ArtifactKind) {
   const fields = body(artifact[kind]).flatMap((line) => {
-    if (kind === 'starter') return [line];
+    // Headings, tables and blank lines are not "label: answer" pairs.
+    if (kind === 'starter' || !/^[^|#]+: /.test(line)) return [line];
     const [label, ...answer] = line.split(': ');
     return [`**${label}**`, answer.join(': '), ''];
   });

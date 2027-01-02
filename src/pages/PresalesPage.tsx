@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ResourceLoading } from '../components/ResourceLoading';
 import { CopyButton, Disclosure, DownloadButton, PageHeader } from '../components/ui/Primitives';
 import { WhoDelivers } from '../components/WhoDelivers';
 import { useApp } from '../context/app';
 import { PRESALES_ARTIFACTS } from '../data/presales';
+import { DEFAULT_WEEKLY_HOURS, loadingText } from '../data/resourceLoading';
 import { stageById, stagePath } from '../data/stages';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { presalesDoc } from '../lib/artifactDoc';
@@ -10,13 +13,16 @@ import { presalesDoc } from '../lib/artifactDoc';
 export default function PresalesPage() {
   const { announce } = useApp();
   useItemFocus();
+  const [hoursInput, setHoursInput] = useState(String(DEFAULT_WEEKLY_HOURS));
+  const typed = Number(hoursInput);
+  const weekly = typed >= 1 && typed <= 80 ? typed : DEFAULT_WEEKLY_HOURS;
 
   return (
     <div className="space-y-10">
       <PageHeader
         eyebrow="Optional resource"
         title="Pre-sales Toolkit"
-        lead="Use these eight starters to make discovery, feasibility, scope, and handover decisions explicit. Start with the artifact for the stage you are working on."
+        lead="Use these nine starters to make discovery, feasibility, scope, and handover decisions explicit. Start with the artifact for the stage you are working on."
       />
       <p className="prose-width text-sm muted">
         Engineering work and evidence remain in the <Link to="/roadmap/" className="link">five-stage roadmap</Link>.
@@ -36,7 +42,10 @@ export default function PresalesPage() {
         <p className="mt-3 text-sm">Also: <Link to={{ hash: 'who-delivers' }} className="link">Vendor, partner or your own team?</Link></p>
       </nav>
 
-      {PRESALES_ARTIFACTS.map((artifact, index) => {
+      {PRESALES_ARTIFACTS.map((item, index) => {
+        const loading = item.id === 'resource-loading';
+        // Copy and PDF follow the weekly hours typed on the page.
+        const artifact = loading ? { ...item, example: loadingText('example', weekly) } : item;
         const stage = stageById(artifact.stageId);
         const basename = `presales-${artifact.id}`;
         const starter = presalesDoc(artifact, 'starter');
@@ -64,7 +73,7 @@ export default function PresalesPage() {
               <CopyButton text={artifact.example} label="Copy example" onCopied={() => announce(`Copied ${artifact.title} example`)} />
             </div>
 
-            <Disclosure title="Completed synthetic example" open={index === 0}>
+            {loading ? <ResourceLoading weekly={weekly} input={hoursInput} onInput={setHoursInput} announce={announce} /> : <Disclosure title="Completed synthetic example" open={index === 0}>
               <p className="muted">Invented support-assistant engagement. Unverified fields stay labelled.</p>
               <dl className="mt-3 grid gap-x-4 sm:grid-cols-[12rem_1fr]">
                 {artifact.example.split('\n').filter((line) => !line.startsWith('# ')).map((line, i) => {
@@ -77,7 +86,7 @@ export default function PresalesPage() {
                   );
                 })}
               </dl>
-            </Disclosure>
+            </Disclosure>}
 
             <Disclosure title="What good looks like">
               <ul className="list-disc space-y-1 pl-5">

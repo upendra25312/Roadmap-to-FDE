@@ -327,6 +327,9 @@ export default function PracticePage() {
             head={['Role', 'Group', 'Typical allocation', 'Primary accountability']}
             rows={PRACTICE_ROLES.map((r) => [r.role, r.group, r.allocation, r.owns])}
           />
+          <p className="mt-2 text-sm">
+            <Link to="/resources/presales/#resource-loading" className="link inline-block py-1">Resource loading by phase (synthetic example)</Link>
+          </p>
         </Disclosure>
 
         <Disclosure title="Decision rights & RACI across Discover → Operate">

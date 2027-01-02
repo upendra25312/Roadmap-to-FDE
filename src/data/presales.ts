@@ -1,4 +1,5 @@
 import type { StageId } from '../types/roadmap';
+import { loadingText } from './resourceLoading';
 
 export interface PresalesArtifact {
   id: string;
@@ -67,6 +68,15 @@ export const PRESALES_ARTIFACTS: PresalesArtifact[] = [
     mistake: 'Double-counting saved time and avoided staffing as separate benefits.',
     starter: `# Business-case and estimate\nPeriod and eligible volume: [ ]\nMeasured baseline and source: [ ]\nOne-time delivery cost: [ ]\nRecurring fixed cost: [ ]\nVariable cost per question: [ ]\nHuman review and escalation cost: [ ]\nSupport and content upkeep: [ ]\nBenefit type: capacity / cash / service quality [ ]\nExpected, optimistic, adverse assumptions: [ ]\nDependency, range, and owner: [ ]`,
     example: `# Synthetic example: support assistant\nPeriod: Monthly; eligible ticket volume is unverified.\nBaseline: Search and handling time must be measured before estimating savings.\nOne-time: Integration, access testing, evaluation, training, and rollout.\nRecurring fixed: Hosting, monitoring, and support ownership.\nVariable: Model and retrieval calls per question plus retries.\nHuman: Every draft is reviewed; escalations retain manual handling cost.\nBenefit: Potential agent capacity released, not assumed cash saved.\nScenarios: Vary eligible volume, source match, adoption, review time, and retries.\nDependency: Security approval and real document access may extend implementation.\nDecision: Do not quote payback until baseline, cost, and benefit inputs are validated.`,
+  },
+  {
+    id: 'resource-loading', title: 'Resource loading by phase', stageId: 'build',
+    decision: 'Can the planned roles and customer time support this scope, phase by phase?',
+    reviewer: 'Delivery manager, FDE lead, and customer product owner',
+    good: ['States scope, unknowns, and weekly hours before any total.', 'Keeps customer time visible and outside vendor services hours.', 'Is revised after discovery and reviewed before any commitment.'],
+    mistake: 'Turning example FTE values into a price, a firm range, or one full-time person per title.',
+    starter: loadingText('starter'),
+    example: loadingText('example'),
   },
   {
     id: 'proposal-scope', title: 'Proposal and scope template', stageId: 'build',

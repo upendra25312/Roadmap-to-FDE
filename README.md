@@ -10,7 +10,7 @@ An open-source, practical guide to delivering enterprise AI systems as a Forward
 ## What is here
 - **Five stages**, each with a first task, decision visual, synthetic artifact, blank starter and quality criteria: Discover, Prototype, Build, Launch, Operate (`/roadmap/<stage>/`).
 - **Worked example** (`/example/`): an illustrative support assistant with synthetic data. Its thin slice is real code in `src/example/thinSlice.ts`, tested in `tests/e2e/example.spec.ts`.
-- **Resources:** 8 engineering templates (copy or PDF), an optional 8-artifact Pre-sales Toolkit (`/resources/presales/`), tools by capability, governance and safety, deployment lessons, a cost-per-task calculator, career context.
+- **Resources:** 8 engineering templates (copy or PDF), an optional 9-artifact Pre-sales Toolkit (`/resources/presales/`), tools by capability, governance and safety, deployment lessons, a cost-per-task calculator, career context.
 - **FDE practice playbook** (`/practice/`), for technology leaders: operating model, vendor ecosystems, service portfolio, delivery governance, a practice economics calculator, a readiness assessment saved in the browser, a 90-day roadmap and a claim-to-source evidence register.
 - **Examples: General / Azure** on the pages where it matters; `?examples=azure` in a link keeps the view. See `VERIFICATION_CHECKLIST.md` before changing Azure content.
 - **Checklist** saved in the browser, with backup and restore. No backend, accounts or tracking.
